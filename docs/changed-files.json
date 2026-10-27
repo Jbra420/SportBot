@@ -1,0 +1,203 @@
+{
+  "baseline": "/private/tmp/sportbot-before-risk-20261027/source.tar.gz",
+  "changes": [
+    {
+      "file": "README.md",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/ai/chat.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/ai/tools.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/api/v1/routes.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/core/config.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/db/models.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/db/session.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/jobs/pipeline.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/jobs/runner.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/predictions/football/poisson.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/providers/api_football.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/repositories/risk.py",
+      "state": "added"
+    },
+    {
+      "file": "backend/app/repositories/store.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/schemas/domain.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/schemas/risk.py",
+      "state": "added"
+    },
+    {
+      "file": "backend/app/services/accumulators.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/app/services/odds.py",
+      "state": "added"
+    },
+    {
+      "file": "backend/app/services/risk.py",
+      "state": "added"
+    },
+    {
+      "file": "backend/app/services/sports.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/tests/conftest.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/tests/test_jobs_and_chat.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/tests/test_league_ingestion.py",
+      "state": "added"
+    },
+    {
+      "file": "backend/tests/test_persistence.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/tests/test_postgres.py",
+      "state": "modified"
+    },
+    {
+      "file": "backend/tests/test_risk.py",
+      "state": "added"
+    },
+    {
+      "file": "frontend/e2e/live.spec.ts",
+      "state": "added"
+    },
+    {
+      "file": "frontend/e2e/sportbot.spec.ts",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/package-lock.json",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/package.json",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/playwright.config.ts",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/app/analisis/page.tsx",
+      "state": "added"
+    },
+    {
+      "file": "frontend/src/app/pronosticos/page.tsx",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/components/probability-chart.tsx",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/components/shell.tsx",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/features/accumulators/accumulator.tsx",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/features/chat/chat.tsx",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/features/dashboard/dashboard.tsx",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/features/games/game-detail.tsx",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/features/predictions/predictions.tsx",
+      "state": "removed"
+    },
+    {
+      "file": "frontend/src/features/risk/risk-card.tsx",
+      "state": "added"
+    },
+    {
+      "file": "frontend/src/features/risk/risk.tsx",
+      "state": "added"
+    },
+    {
+      "file": "frontend/src/features/settings/settings.tsx",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/types/chat-types.ts",
+      "state": "removed"
+    },
+    {
+      "file": "frontend/src/types/domain.ts",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/src/types/risk.ts",
+      "state": "added"
+    },
+    {
+      "file": "frontend/tests/fixtures.ts",
+      "state": "modified"
+    },
+    {
+      "file": "frontend/tests/risk.test.tsx",
+      "state": "added"
+    },
+    {
+      "file": "supabase/migrations/202610270003_risk_assessments.sql",
+      "state": "added"
+    },
+    {
+      "file": "backend/.env.example",
+      "state": "modified",
+      "evidence": "Inspecci\u00f3n inicial y cambio de modo/alcance configurables; el ejemplo no estaba en el archivo tar."
+    }
+  ],
+  "scope": "Fuentes/configuraci\u00f3n comparadas con el snapshot previo; documentaci\u00f3n y capturas se describen en README/AUDIT."
+}

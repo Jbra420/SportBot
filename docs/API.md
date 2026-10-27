@@ -1,0 +1,51 @@
+# API REST v1
+
+Base: `http://localhost:8000/api/v1`; Swagger `/docs`; contrato completo `/openapi.json`.
+
+| Método | Ruta | Comportamiento |
+|---|---|---|
+| GET | `/health` | Modo, configuración sin validar, liga/temporada, mensaje de disponibilidad; nunca revela claves |
+| GET | `/sports`, `/countries`, `/competitions` | Catálogo almacenado; NBA reservado; competiciones con country/page/page_size |
+| GET | `/games` | date, competition UUID, country, search literal, status, sport, page/page_size; filtros SQL |
+| GET | `/games/{id}` | Identidad, marcador, fuente, actualización y fecha observada de finalización |
+| GET | `/games/{id}/form` | Historial de misma liga/temporada y corte temporal; limit 1–20 |
+| GET | `/games/{id}/statistics`, `/injuries`, `/lineups` | Bloques disponibles o vacíos explícitos |
+| GET | `/games/{id}/predictions` | Snapshot original publicado, sin entradas voluminosas; no calcula ni escribe |
+| GET | `/games/{id}/risk?market=home` | Vista previa de riesgo; no guarda ni publica |
+| POST | `/risk/analyze` | Analiza y guarda 1–4 informes por selección, en una transacción |
+| GET | `/risk/{id}` | Informe guardado original, solo del modo activo |
+| GET | `/predictions/history` | Versiones y evaluación; competition, market, date de generación, page/page_size |
+| POST | `/accumulators/analyze` | Cuotas manuales y simulación aritmética, sin estimación conjunta |
+| POST | `/chat` | Responses + herramientas internas de lectura; 503 sin configuración |
+| GET | `/sync/status` | Últimos 20 trabajos y errores saneados |
+| POST | `/admin/sync` | Token Bearer ADMIN_TOKEN; trabajo manual, incluye `league` |
+
+`date` usa YYYY-MM-DD en APP_TIMEZONE (America/Guayaquil). Timestamps con offset; page desde 1 y page_size hasta 100. `items`, `total`, `page`, `page_size`, `demo` describen listas. Los bloques opcionales usan `available`, `items`, `message`, `source`. Ausencia de registros no demuestra ausencia de lesiones.
+
+El marcador final `home_score`/`away_score` se distingue de `regulation_home`/`regulation_away`, utilizados por el modelo y la forma de 90 minutos. Nunca se entrenan prórrogas o penaltis como goles reglamentarios.
+
+## Riesgo
+
+```json
+{"selections":[{"game_id":"UUID_DEL_PARTIDO","market":"home"},{"game_id":"UUID_DEL_PARTIDO","market":"draw"}]}
+```
+
+Rechaza duplicados y más de cuatro selecciones. Cada informe incluye `id`, `risk_version`, `prediction_id`, `model_version`, `assessed_at`, reglas, probabilidad, `failure_probability`, `fair_odds`, evidencia de localía/cantidad/antigüedad/cobertura, validación experimental, observaciones a favor/en contra, limitaciones y fuentes. Sin base devuelve `available=false`, motivo y los tres números nulos. Identidad inexistente devuelve 404. Un mercado desconocido es no evaluable, no genera un complemento inventado.
+
+La comparación conserva el orden solicitado. `comparable` solo es true para alternativas disponibles del mismo evento, snapshot y familia (1X2, doble oportunidad, total 2.5, ambos marcan). Eso permite contrastarlas descriptivamente; no establece ranking ni independencia. `joint_probability` y `joint_fair_odds` son null. Las incompatibilidades de alternativas no impiden compararlas; sí se explican al considerar una combinada.
+
+GET devuelve una vista previa con ID efímero; solo los IDs del POST son recuperables en `/risk/{id}`. La herramienta IA consulta el mismo dominio sin guardar informes.
+
+## Simulador y administración
+
+```json
+{"stake":10,"selections":[{"game_id":"UUID_DEL_PARTIDO","market":"home","odds":2.1}]}
+```
+
+1–12 selecciones, cuotas finitas >1 y <=1000, importe >0 y <=100000. Exige selección evaluable antes del inicio. Cada cuota se etiqueta manual, con fecha de ingreso al análisis (no fecha verificada de un operador); la cuota justa individual es independiente de ese input. Implícita = 1/cuota manual; EV condicional = p*cuota−1. No se calcula margen sin mercado completo ni se presenta EV de la propia cuota justa como evidencia de valor. Producto de cuotas y retornos no equivalen a cuota/probabilidad conjunta.
+
+Administración: `{"kind":"league","league":39,"season":2024}`; valores omitidos usan configuración. fixtures/results diarios usan la liga/temporada configuradas. `league` devuelve resumen saneado del plan, cobertura, equipos, fixtures y observación. Sin acceso falla explícitamente y conserva el log de error. HTTP requiere token; CLI local no necesita token.
+
+Chat: `{"message":"Explica el riesgo del partido…","thread_id":null}`. Máximo 2000 caracteres, contexto 32KB, salida y herramientas presupuestadas. No se aceptan propietarios arbitrarios del navegador.
+
+Errores: `{"error":{"code":"...","message":"..."}}`. 401 token, 403 acceso/origen, 404 identidad, 413 contexto, 422 validación, 429 cuota, 502 proveedor y 503 configuración. X-Request-ID relaciona logs. Los cuerpos inválidos y secretos no se reflejan en respuestas.

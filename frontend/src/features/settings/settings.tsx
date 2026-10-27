@@ -1,0 +1,227 @@
+"use client";
+import { useState } from "react";
+import { z } from "zod";
+import {
+  CheckCircle2,
+  Database,
+  KeyRound,
+  Server,
+  ShieldCheck,
+} from "lucide-react";
+import { useApi } from "@/hooks/use-api";
+import { useCompactPreference } from "@/hooks/use-preferences";
+import { healthSchema } from "@/types/domain";
+import { API_BASE } from "@/services/api";
+import { formatDate } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ErrorState, Loading } from "@/components/states";
+const syncSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.string(),
+      status: z.string(),
+      started_at: z.string(),
+      processed: z.number(),
+      error: z.string().nullable(),
+    }),
+  ),
+  demo: z.boolean(),
+});
+export function Settings() {
+  const health = useApi("/health", healthSchema);
+  const sync = useApi("/sync/status", syncSchema);
+  const [storedCompact, saveCompact] = useCompactPreference();
+  const [draftCompact, setCompact] = useState<boolean | null>(null);
+  const compact = draftCompact ?? storedCompact;
+  const [saved, setSaved] = useState(false);
+  function save() {
+    saveCompact(compact);
+    setSaved(true);
+  }
+  if (health.loading) return <Loading />;
+  if (health.error || !health.data)
+    return (
+      <ErrorState
+        message={health.error || "Sin conexión"}
+        retry={health.reload}
+      />
+    );
+  const h = health.data;
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <div className="section-eyebrow mb-2 text-blue-400">
+            TU ESPACIO DE TRABAJO
+          </div>
+          <h1>Configuración</h1>
+          <p>
+            Estado de las conexiones, preferencias y procesos de actualización.
+          </p>
+        </div>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card className="p-6">
+          <h2 className="mb-5 flex items-center gap-2 font-semibold">
+            <Server size={18} className="text-blue-400" />
+            Estado del sistema
+          </h2>
+          <div className="coverage-line">
+            <span>API FastAPI</span>
+            <strong className="flex items-center gap-1 text-emerald-400">
+              <CheckCircle2 size={13} />
+              Conectada
+            </strong>
+          </div>
+          <div className="coverage-line">
+            <span>Dirección</span>
+            <strong className="break-all text-xs">{API_BASE}</strong>
+          </div>
+          <div className="coverage-line">
+            <span>Fútbol</span>
+            <strong>
+              {h.demo
+                ? "Proveedor demo · Ficticio"
+                : h.providers.football === "not_configured"
+                  ? "Configuración pendiente"
+                  : "API-Football · acceso sin verificar"}
+            </strong>
+          </div>
+          <p className="mt-4 text-xs leading-5 text-slate-400">
+            {h.data.message} Liga {h.data.league} · temporada {h.data.season}.
+          </p>
+          <div className="coverage-line">
+            <span>Persistencia</span>
+            <strong>{h.storage}</strong>
+          </div>
+          <div className="coverage-line">
+            <span>OpenAI</span>
+            <strong>
+              {h.providers.openai === "configured"
+                ? "Configurado · acceso sin verificar"
+                : "Pendiente de configuración"}
+            </strong>
+          </div>
+          <div className="coverage-line">
+            <span>NBA</span>
+            <strong>Próximamente</strong>
+          </div>
+          <p className="mt-4 text-xs text-slate-500">
+            Comprobado {formatDate(h.server_time)}. El estado configurado no
+            valida credenciales ni cuota externa.
+          </p>
+        </Card>
+        <Card className="p-6">
+          <h2 className="mb-5 font-semibold">Preferencias de visualización</h2>
+          <label className="mb-2 block text-sm" htmlFor="timezone">
+            Zona horaria de las jornadas
+          </label>
+          <select
+            id="timezone"
+            value={h.timezone}
+            disabled
+            className="native-select w-full"
+          >
+            <option value={h.timezone}>{h.timezone}</option>
+          </select>
+          <p className="mt-2 text-xs text-slate-500">
+            Se configura con APP_TIMEZONE en el backend. Esta interfaz está
+            preparada inicialmente para America/Guayaquil.
+          </p>
+          <label className="my-6 flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={compact}
+              onChange={(e) => {
+                setCompact(e.target.checked);
+                setSaved(false);
+              }}
+            />
+            Tarjetas de partidos compactas
+          </label>
+          <Button onClick={save}>Guardar preferencia</Button>
+          {saved && (
+            <span role="status" className="ml-3 text-xs text-emerald-400">
+              Guardada en este navegador
+            </span>
+          )}
+        </Card>
+        <Card className="p-6">
+          <h2 className="mb-4 flex items-center gap-2 font-semibold">
+            <KeyRound size={18} className="text-blue-400" />
+            Conectar tus proveedores
+          </h2>
+          <p className="text-sm leading-7 text-slate-400">
+            Configura las credenciales únicamente en <code>backend/.env</code>.
+            API-Football requiere su clave y{" "}
+            <code>DATA_PROVIDER_MODE=live</code>. Supabase utiliza la conexión
+            PostgreSQL de <code>DATABASE_URL</code>. El asistente necesita una
+            clave OpenAI y un modelo disponible en tu cuenta.
+          </p>
+          <p className="mt-4 text-xs leading-6 text-slate-500">
+            Reinicia el backend después de cambiar la configuración. Las claves
+            no se solicitan ni se guardan en el navegador. Consulta README.md
+            para aplicar las migraciones y ejecutar los trabajos.
+          </p>
+        </Card>
+        <Card className="p-6">
+          <h2 className="mb-4 flex items-center gap-2 font-semibold">
+            <ShieldCheck size={18} className="text-blue-400" />
+            Acceso local
+          </h2>
+          <p className="text-sm leading-7 text-slate-400">
+            Esta versión acepta conexiones de loopback. El modo producción está
+            bloqueado hasta integrar autenticación, autorización y cuotas por
+            usuario. Las rutas administrativas requieren un token del backend.
+          </p>
+          <p className="mt-4 text-xs text-slate-500">
+            Las predicciones conservan su cálculo original. Las evaluaciones se
+            almacenan por separado.
+          </p>
+        </Card>
+      </div>
+      <Card className="mt-5 overflow-hidden">
+        <h2 className="flex items-center gap-2 p-5 font-semibold">
+          <Database size={18} className="text-blue-400" />
+          Últimas sincronizaciones
+        </h2>
+        {sync.error ? (
+          <ErrorState message={sync.error} retry={sync.reload} />
+        ) : sync.data?.items.length ? (
+          <div className="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Proceso</th>
+                  <th>Inicio UTC</th>
+                  <th>Registros</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sync.data.items.map((r) => (
+                  <tr key={r.id}>
+                    <td>{r.kind}</td>
+                    <td>{r.started_at}</td>
+                    <td>{r.processed}</td>
+                    <td>
+                      {r.status}
+                      {r.error && <small>{r.error}</small>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="p-5 text-sm text-slate-400">
+            Sin trabajos manuales registrados. La inicialización demo se ejecuta
+            al arrancar.
+          </p>
+        )}
+      </Card>
+    </>
+  );
+}

@@ -1,0 +1,22 @@
+import { test, expect } from "@playwright/test";
+
+test("modo real sin credenciales muestra configuración pendiente y catálogo vacío", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByText(/Configuración pendiente: API_FOOTBALL_KEY/),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No hay partidos", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Modo demo.")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Analizar/ })).toHaveCount(0);
+  const health = await page.request.get("http://127.0.0.1:8000/api/v1/health");
+  expect((await health.json()).demo).toBe(false);
+  await page
+    .getByRole("link", { name: "Análisis de riesgo", exact: true })
+    .click();
+  await expect(page.getByText("Sin encuentros para analizar")).toBeVisible();
+  await page.screenshot({ path: "../docs/live-pending.png", fullPage: true });
+});

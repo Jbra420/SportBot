@@ -1,0 +1,155 @@
+"""Optional real PostgreSQL integration: requires an already migrated disposable DB.
+
+SPORTBOT_TEST_DATABASE_URL must never point at production. Tests use savepoints or
+read-only checks on the migrated dataset and do not drop databases/schemas.
+"""
+
+import os
+
+import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import DatabaseError
+
+URL = os.getenv("SPORTBOT_TEST_DATABASE_URL")
+pytestmark = pytest.mark.skipif(not URL, reason="PostgreSQL de prueba no configurado")
+
+
+@pytest.fixture
+def engine():
+    engine = create_engine(URL)
+    yield engine
+    engine.dispose()
+
+
+def test_all_domain_tables_and_rls(engine):
+    required = {
+        "sports",
+        "countries",
+        "competitions",
+        "seasons",
+        "teams",
+        "players",
+        "roster_memberships",
+        "games",
+        "game_team_statistics",
+        "player_game_statistics",
+        "player_availability",
+        "game_lineups",
+        "prediction_models",
+        "prediction_runs",
+        "prediction_markets",
+        "prediction_sources",
+        "prediction_results",
+        "risk_assessments",
+        "data_sources",
+        "market_odds",
+        "sync_runs",
+        "chat_threads",
+        "chat_messages",
+    }
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text("SELECT tablename,rowsecurity FROM pg_tables WHERE schemaname='public'")
+        )
+        tables = dict(rows.all())
+        assert required.issubset(tables)
+        assert all(tables[table] for table in required)
+
+
+def test_catalog_and_market_projections(engine):
+    with engine.connect() as conn:
+        assert conn.scalar(text("SELECT count(*) FROM games")) > 0
+        assert conn.scalar(text("SELECT count(*) FROM teams")) == 16
+        assert conn.scalar(text("SELECT count(*) FROM prediction_markets")) > 0
+        assert conn.scalar(text("SELECT count(*) FROM prediction_runs WHERE model_id IS NULL")) == 0
+
+
+def test_anon_cannot_read_or_write(engine):
+    with engine.connect() as conn:
+        for query in ("SELECT * FROM games", "DELETE FROM games", "SELECT * FROM risk_assessments"):
+            with conn.begin_nested():
+                with pytest.raises(DatabaseError, match="permission denied"):
+                    conn.execute(text("SET LOCAL ROLE anon"))
+                    conn.execute(text(query))
+                # Roll back failed savepoint before attempting the next statement.
+                conn.rollback()
+
+
+def test_postgres_rejects_mutating_forecast(engine):
+    with engine.connect() as conn, pytest.raises(DatabaseError, match="immutable"):
+        conn.execute(text("UPDATE prediction_runs SET payload='{}'::json"))
+
+
+def test_detail_projection_materializes_statistics(engine):
+    import json
+    from uuid import uuid4
+
+    with engine.connect() as conn:
+        transaction = conn.begin()
+        try:
+            game_id, team_id = conn.execute(text("SELECT id,home_id FROM games LIMIT 1")).one()
+            conn.execute(
+                text(
+                    "INSERT INTO external_ids(id,provider,kind,external_id,entity_id) VALUES(:id,'demo','team','projection-test',:team)"
+                ),
+                {"id": uuid4(), "team": team_id},
+            )
+            payload = {
+                "items": [
+                    {
+                        "team": {"id": "projection-test"},
+                        "statistics": [{"type": "Shots on Goal", "value": 4}],
+                    }
+                ],
+                "available": True,
+            }
+            conn.execute(
+                text(
+                    "INSERT INTO game_details(id,game_id,kind,payload) VALUES(:id,:game,'statistics',CAST(:payload AS json))"
+                ),
+                {"id": uuid4(), "game": game_id, "payload": json.dumps(payload)},
+            )
+            assert (
+                conn.scalar(
+                    text(
+                        "SELECT statistics->0->>'value' FROM game_team_statistics WHERE game_id=:game"
+                    ),
+                    {"game": game_id},
+                )
+                == "4"
+            )
+        finally:
+            transaction.rollback()
+
+
+def test_postgres_risk_persistence_and_sql_queries(engine):
+    from datetime import UTC, datetime
+    from uuid import uuid4
+
+    from sqlalchemy.orm import sessionmaker
+
+    from app.core.config import Settings
+    from app.predictions.football.poisson import predict
+    from app.repositories.risk import get_report, save_reports
+    from app.repositories.store import Store
+    from app.services.risk import analyze_risk
+    from app.services.sports import SportsService
+
+    store = Store(sessionmaker(engine, expire_on_commit=False))
+    service = SportsService(store, Settings(data_provider_mode="demo"))
+    original = next(g for g in store.games(True) if g.starts_at > datetime.now(UTC))
+    game = original.model_copy(update={"id": uuid4()})
+    store.save_game(game)
+    prediction = store.save_prediction(predict(game, store.games(True)))
+    assert store.latest_prediction(game.id, True).id == prediction.id
+    page = service.games(day=game.starts_at.astimezone(service.zone).date(), page_size=2)
+    assert len(page.items) == 2 and page.total > 2
+    assert service.games(search=game.home.name).total > 0
+    report = analyze_risk(service, game.id, "home")
+    assert report.available
+    save_reports(store.sessions, [report])
+    assert get_report(store.sessions, report.id, True) == report
+    with engine.connect() as conn, pytest.raises(DatabaseError, match="immutable"):
+        conn.execute(
+            text("UPDATE risk_assessments SET payload='{}'::json WHERE id=:id"), {"id": report.id}
+        )

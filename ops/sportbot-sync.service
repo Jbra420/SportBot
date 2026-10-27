@@ -1,0 +1,19 @@
+[Unit]
+Description=SportBot one-shot data synchronization
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=sportbot
+WorkingDirectory=/srv/sportbot/backend
+EnvironmentFile=/srv/sportbot/backend/.env
+ExecStart=/srv/sportbot/backend/.venv/bin/python -m app.jobs.pipeline
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/sportbot/backend
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,43 @@
+import { defineConfig, devices } from "@playwright/test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const database = join(mkdtempSync(join(tmpdir(), "sportbot-e2e-")), "test.db");
+const live = process.env.SPORTBOT_E2E_LIVE === "1";
+export default defineConfig({
+  testDir: "./e2e",
+  testMatch: live ? "live.spec.ts" : "sportbot.spec.ts",
+  fullyParallel: false,
+  workers: 1,
+  timeout: 30000,
+  use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"], channel: "chromium" },
+    },
+  ],
+  webServer: [
+    {
+      command:
+        "../backend/.venv/bin/uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000",
+      url: "http://127.0.0.1:8000/api/v1/health",
+      reuseExistingServer: false,
+      timeout: 60000,
+      env: {
+        DATABASE_URL: `sqlite:///${database}`,
+        DATA_PROVIDER_MODE: live ? "live" : "demo",
+        API_FOOTBALL_KEY: "",
+        APP_ENV: "test",
+        OPENAI_API_KEY: "",
+        OPENAI_MODEL: "",
+      },
+    },
+    {
+      command: "npm run start",
+      url: "http://localhost:3000",
+      reuseExistingServer: false,
+      timeout: 60000,
+    },
+  ],
+});

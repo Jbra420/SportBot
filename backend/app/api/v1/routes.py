@@ -1,0 +1,237 @@
+import secrets
+from datetime import date as Date
+from datetime import datetime
+from typing import Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Header, Query, Request
+from pydantic import BaseModel
+
+from app.ai.chat import respond
+from app.core.errors import DomainError
+from app.jobs.runner import run_job
+from app.repositories.risk import get_report, save_reports
+from app.schemas.domain import (
+    AccumulatorInput,
+    AccumulatorResult,
+    ChatInput,
+    ChatOutput,
+    Competition,
+    DetailBlock,
+    Game,
+    Page,
+    Prediction,
+    Status,
+)
+from app.schemas.risk import RiskComparison, RiskInput, RiskReport
+from app.services.accumulators import analyze_accumulator
+from app.services.risk import analyze_risk, compare_risks
+
+router = APIRouter(prefix="/api/v1")
+
+
+def service(request: Request):
+    return request.app.state.service
+
+
+@router.get("/health")
+def health(request: Request, svc=Depends(service)) -> dict:
+    return {
+        "status": "ok",
+        "version": "0.1.0",
+        "demo": svc.settings.demo,
+        "timezone": svc.settings.app_timezone,
+        "server_time": datetime.now(svc.zone).isoformat(),
+        "storage": "sqlite-local"
+        if svc.settings.database_url.startswith("sqlite")
+        else "postgresql",
+        "providers": {
+            "football": "demo"
+            if svc.settings.demo
+            else "configured_unverified"
+            if svc.settings.api_football_key.get_secret_value()
+            else "not_configured",
+            "openai": "configured"
+            if svc.settings.openai_api_key.get_secret_value() and svc.settings.openai_model
+            else "not_configured",
+            "nba": "coming_soon",
+        },
+        "local_only": True,
+        "data": {
+            "mode": svc.settings.data_provider_mode,
+            "league": svc.settings.football_league_id,
+            "season": svc.settings.football_season,
+            "message": "Datos ficticios de demostración."
+            if svc.settings.demo
+            else "Acceso externo sin verificar. Sincroniza la liga configurada."
+            if svc.settings.api_football_key.get_secret_value()
+            else "Configuración pendiente: API_FOOTBALL_KEY en backend/.env. No se cargan datos demo.",
+        },
+    }
+
+
+@router.get("/sports")
+def sports() -> list[dict]:
+    return [
+        {"id": "football", "name": "Fútbol", "available": True},
+        {"id": "basketball", "name": "NBA", "available": False},
+    ]
+
+
+@router.get("/countries")
+def countries(svc=Depends(service)) -> list[dict]:
+    return [{"name": c} for c in sorted({c.country for c in svc.competitions()})]
+
+
+@router.get("/competitions", response_model=Page[Competition])
+def competitions(
+    country: str | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=100),
+    svc=Depends(service),
+):
+    rows = [c for c in svc.competitions() if country is None or c.country == country]
+    return Page(
+        items=rows[(page - 1) * page_size : page * page_size],
+        total=len(rows),
+        page=page,
+        page_size=page_size,
+        demo=svc.settings.demo,
+    )
+
+
+@router.get("/games", response_model=Page[Game])
+def games(
+    date: Date | None = None,
+    competition: UUID | None = None,
+    country: str | None = Query(None, max_length=100),
+    search: str | None = Query(None, max_length=100),
+    status: Status | None = None,
+    sport: Literal["football", "basketball"] = "football",
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=100),
+    svc=Depends(service),
+):
+    return svc.games(
+        date or datetime.now(svc.zone).date(),
+        competition,
+        country,
+        search,
+        status,
+        sport,
+        page,
+        page_size,
+    )
+
+
+@router.get("/games/{id}", response_model=Game)
+def game(id: UUID, svc=Depends(service)):
+    return svc.game(id)
+
+
+@router.get("/games/{id}/statistics", response_model=DetailBlock)
+def statistics(id: UUID, svc=Depends(service)):
+    return svc.store.detail(svc.game(id), "statistics")
+
+
+@router.get("/games/{id}/form")
+def form(id: UUID, limit: int = Query(5, ge=1, le=20), svc=Depends(service)) -> dict:
+    return svc.form(id, limit)
+
+
+@router.get("/games/{id}/injuries", response_model=DetailBlock)
+def injuries(id: UUID, svc=Depends(service)):
+    return svc.store.detail(svc.game(id), "injuries")
+
+
+@router.get("/games/{id}/lineups", response_model=DetailBlock)
+def lineups(id: UUID, svc=Depends(service)):
+    return svc.store.detail(svc.game(id), "lineups")
+
+
+@router.get(
+    "/games/{id}/predictions", response_model=Prediction, response_model_exclude={"snapshot"}
+)
+def predictions(id: UUID, svc=Depends(service)):
+    return svc.prediction(id)
+
+
+@router.get("/games/{id}/risk", response_model=RiskReport)
+def game_risk(
+    id: UUID, market: str = Query("home", min_length=1, max_length=50), svc=Depends(service)
+):
+    return analyze_risk(svc, id, market)
+
+
+@router.post("/risk/analyze", response_model=RiskComparison)
+def risk_comparison(data: RiskInput, svc=Depends(service)):
+    items = [analyze_risk(svc, s.game_id, s.market) for s in data.selections]
+    save_reports(svc.store.sessions, items)
+    return compare_risks(items)
+
+
+@router.get("/risk/{id}", response_model=RiskReport)
+def saved_risk(id: UUID, svc=Depends(service)):
+    return get_report(svc.store.sessions, id, svc.settings.demo)
+
+
+@router.get("/predictions/history")
+def history(
+    competition: UUID | None = None,
+    market: str | None = Query(None, max_length=50),
+    date: Date | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=100),
+    svc=Depends(service),
+) -> dict:
+    result = svc.history(competition, market, date, page, page_size)
+    for row in result["items"]:
+        row["prediction"].pop("snapshot", None)
+    return result
+
+
+@router.post("/accumulators/analyze", response_model=AccumulatorResult)
+def accumulator(data: AccumulatorInput, svc=Depends(service)):
+    return analyze_accumulator(data, svc)
+
+
+@router.post("/chat", response_model=ChatOutput)
+async def chat(data: ChatInput, svc=Depends(service)):
+    return await respond(data, svc)
+
+
+@router.get("/sync/status")
+def sync_status(svc=Depends(service)) -> dict:
+    return {"items": svc.store.sync_status(), "demo": svc.settings.demo}
+
+
+def require_admin(request: Request, authorization: str | None = Header(None)):
+    token = request.app.state.service.settings.admin_token.get_secret_value()
+    supplied = (authorization or "").removeprefix("Bearer ")
+    if not token or not secrets.compare_digest(supplied, token):
+        raise DomainError("Se requiere un token administrativo válido", 401, "unauthorized")
+
+
+class SyncInput(BaseModel):
+    kind: Literal[
+        "league",
+        "catalog",
+        "fixtures",
+        "history",
+        "results",
+        "statistics",
+        "injuries",
+        "lineups",
+        "predictions",
+        "evaluate",
+    ]
+    date: Date | None = None
+    league: int | None = None
+    season: int | None = None
+
+
+@router.post("/admin/sync", dependencies=[Depends(require_admin)])
+async def sync(data: SyncInput, request: Request, svc=Depends(service)) -> dict:
+    return await run_job(
+        data.kind, svc, request.app.state.provider, data.date, data.league, data.season
+    )

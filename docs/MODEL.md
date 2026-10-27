@@ -1,0 +1,47 @@
+# Probabilidad, riesgo e incertidumbre
+
+## Modelo Poisson 1.1.0
+
+Se conserva el cálculo de goles independientes de 90 minutos. Solo utiliza resultados reglamentarios finalizados de la misma liga, temporada y modo, excluyendo el objetivo. El cutoff es min(instante de cálculo, inicio). `finished_at` debe precederlo; en datos reales también debe precederlo `source.updated_at`, evitando incorporar revisiones observadas más tarde. La demo sintética conserva su convención de disponibilidad simulada, siempre identificada y sin evidencia real de rendimiento.
+
+Las publicaciones 1.0.0 anteriores no cambian. Nuevas publicaciones 1.1.0 incluyen contexto del objetivo (equipos, liga, temporada, inicio, cobertura), además de las observaciones, parámetros y fuentes originales. Cambiar versión o entradas produce otra ejecución, nunca reescribe la anterior.
+
+Mínimos de implementación: 40 partidos de liga, 8 del local en casa y 8 del visitante fuera. No son umbrales de calibración ni confianza estadísticamente validados. Cada tasa se suaviza con tres observaciones estadísticas de la media de liga, sin inventar partidos de dominio.
+
+```text
+LH, LA = medias de goles local y visitante en liga
+suavizado = (suma_goles + 3*media_liga)/(n+3)
+lambda_home = GF_local_en_casa_suavizado * GC_visitante_fuera_suavizado / LH
+lambda_away = GF_visitante_fuera_suavizado * GC_local_en_casa_suavizado / LA
+P(H=i,A=j) = Poisson(i; lambda_home) * Poisson(j; lambda_away)
+```
+
+Medias degeneradas o tasas fuera de (0,8] causan abstención. La cuadrícula usa cuantiles 1−1e−12 y se normaliza. Sus regiones dan 1X2 y dobles oportunidades; total de goles usa Poisson suma; ambos marcan usa el producto de probabilidades de marcar. Se conservan once mercados y cinco marcadores puntuales. Goles esperados del modelo no son xG observados.
+
+## Método de riesgo 1.0.0
+
+Explica una publicación existente con ID, versión y muestra original. No vuelve a entrenar en una consulta. Un informe solicitado se almacena append-only y apunta a ese snapshot. Previews GET y consultas IA no se guardan.
+
+El riesgo del evento es la probabilidad de no cumplirse la selección bajo sus reglas. Para los once mercados actuales, cada selección es binaria sobre un resultado reglamentario completado: `fallo=1−p`. El hecho de que el mercado 1X2 tenga tres alternativas no impide definir el suceso binario «gana local» frente a «no gana local». Push y anulaciones no están modelados y condicionan el alcance; mercados desconocidos no reciben este complemento.
+
+La incertidumbre de esa probabilidad **no se cuantifica**. Se muestra «experimental / validación insuficiente». No hay índices, estrellas, intervalos ni categorías menor/mayor riesgo. Una p alta no recibe etiqueta de confianza. Los mínimos de muestra solo permiten ejecutar el modelo.
+
+Evidencia: número de partidos elegibles, localía pertinente, periodo, antigüedad del último evento y última observación. La cobertura procede del contexto original cuando existe; snapshots antiguos no se reconstruyen retroactivamente. Las observaciones a favor/en contra cuentan cumplimientos/incumplimientos del mismo mercado en la unión sin duplicados de partidos del local en casa y visitante fuera. Describen la muestra, no estiman causalidad ni son la fórmula Poisson.
+
+No evaluable si falta publicación, muestra pertinente, reglas, probabilidad interior finita o versión compatible; también si empezó/no está programado, o cambió la identidad/fecha respecto al contexto original. Modelos soportados: football-poisson 1.0.0 y 1.1.0; el anterior informa que carece de contexto completo. Ninguna clasificación de seguridad se deriva de ellos.
+
+Comparaciones conservan orden y explican muestras/reglas; solo alternativas del mismo snapshot y familia son comparables numéricamente. No se ordenan como mejores. Se advierten solapamiento, dependencia e incompatibilidades. Nunca se estima probabilidad ni cuota justa conjunta.
+
+## Cuota justa
+
+Única fórmula de negocio en `services/odds.py`: `1/p`. Admite solo 0<p<1 y valores finitos; cero, uno, NaN, infinitos y recíprocos no representables producen ausencia de cuota. Toda aritmética conserva precisión; solo la interfaz redondea. Es una cuota teórica individual y de margen cero, no ofrecida por operadores. Comparar el modelo con su propia cuota da EV cero por construcción y no aporta evidencia independiente.
+
+Cuotas manuales opcionales se identifican con origen y momento de ingreso al análisis; no son precios externos verificados. El producto y retornos son aritmética condicional. No se calcula overround a partir de un subconjunto de resultados.
+
+## Evaluación y límites
+
+Se evalúan publicaciones anteriores al inicio y resultados reglamentarios. Última versión elegible por partido evita contar recálculos como observaciones independientes. Brier multiclase = media de suma de errores cuadrados de las tres clases (rango 0–2); log loss usa probabilidad de la clase observada con recorte numérico. Calibración descriptiva en intervalos 0.1 desde 30 encuentros y 5 valores por intervalo; no son intervalos de confianza ni demuestran validación.
+
+En la ficha de riesgo, métricas filtradas por liga, temporada, modelo, versión y modo. Siempre experimentales; métricas 1X2 no validan automáticamente otros mercados. Se preserva backtest de ventana creciente; importación retrospectiva real observa hoy los resultados y no inventa disponibilidad histórica. Hacen falta publicaciones prospectivas o snapshots verificables para evaluar el pasado legítimamente.
+
+Independencia de goles, sin Dixon-Coles, ponderación temporal, lesiones/alineaciones ni incertidumbre paramétrica. No hay modelo conjunto ni NBA. Pruebas demo o métricas puntuales no prueban precisión, seguridad ni rentabilidad reales.

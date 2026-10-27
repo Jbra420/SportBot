@@ -1,0 +1,50 @@
+# Desarrollo y configuración
+
+Backend Python >=3.12 con FastAPI, Pydantic v2, SQLAlchemy 2/psycopg, httpx, numpy/scipy/pandas y SDK oficial OpenAI. Frontend Next.js 16.4.3, React 19.3.1, Zod 4.6.7, Recharts 3.10.1, Vitest 3.2.7 y Playwright 1.64.1. Los lockfiles fijan versiones; esta evolución no agrega paquetes ni actualiza dependencias. Se sustituyen declaraciones `latest` por sus versiones bloqueadas.
+
+Un solo Git raíz, backend/frontend independientes. No hay commits todavía: revisar y crear un primer commit es trabajo pendiente. `.env`, SQLite, cachés, virtualenv, node_modules, builds y resultados temporales están ignorados. No se deben borrar para cambiar de modo: configura otra DATABASE_URL si quieres otra base.
+
+| Variable backend | Uso |
+|---|---|
+| APP_ENV | development/test; production bloquea la API |
+| DATA_PROVIDER_MODE | live predeterminado o demo explícito, sin fallback automático |
+| API_FOOTBALL_KEY | Secreto de servidor, x-apisports-key; ausencia deja live pendiente |
+| FOOTBALL_LEAGUE_ID | Una liga inicial, 39 por defecto |
+| FOOTBALL_SEASON | Año inicial de temporada, 2024 por defecto; ejemplo histórico, verificar plan |
+| DATABASE_URL | SQLite local o PostgreSQL psycopg servidor; conservar bases anteriores |
+| SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY | Reservadas para futura Auth/REST; no configuran esta conexión SQL |
+| OPENAI_API_KEY / OPENAI_MODEL | Activan chat si ambos configurados; acceso todavía debe validarse |
+| FRONTEND_ORIGIN | http://localhost:3000 por defecto; único origen CORS |
+| APP_TIMEZONE | America/Guayaquil; jornadas locales, UTC al consultar SQL |
+| ADMIN_TOKEN | Bearer para POST /admin/sync; vacío cierra esa ruta |
+| API_DAILY_BUDGET | 80 solicitudes/día UTC compartidas, reintentos incluidos |
+| CHAT_REQUESTS_PER_HOUR | 10 por hora UTC del espacio local |
+| CHAT_DAILY_TOKEN_BUDGET | 100000 unidades conservadoras reservadas, no facturación exacta |
+| CHAT_MAX_TOOL_CALLS | 6 por consulta, rango 1–12; catálogo de 13 herramientas |
+| CHAT_MAX_OUTPUT_TOKENS | 1200 por llamada, rango 100–4000 |
+
+Frontend solo recibe `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1`. Nunca introducir claves con NEXT_PUBLIC. Configuración no equivale a conexión externa validada. Formateo de fecha/hora centralizado en lib/utils; preferencia compacta en localStorage.
+
+## Trabajo local
+
+Arranque/sync en README y OPERATIONS. Si no hay .env, copia el ejemplo sin sobrescribir uno existente. Para demo deliberado usa DATABASE_URL de desarrollo separada y DATA_PROVIDER_MODE=demo. Las ocho pantallas funcionales se conservan, con `/analisis` reemplazando `/pronosticos` mediante redirección.
+
+```bash
+cd backend
+.venv/bin/pytest -q
+.venv/bin/ruff check app tests
+.venv/bin/ruff format --check app tests
+cd ../frontend
+npm run test
+npm run typecheck
+npm run lint
+npm run build
+PLAYWRIGHT_BROWSERS_PATH=../.playwright npm run test:e2e
+PLAYWRIGHT_BROWSERS_PATH=../.playwright npm run test:e2e:live
+```
+
+Si falta Chromium: `PLAYWRIGHT_BROWSERS_PATH=../.playwright npx playwright install chromium`. Usa Chromium completo (headless shell falló con ICU en esta Mac). Build con Webpack; no instala fuentes remotas. Playwright requiere 8000/3000 libres, arranca servidores propios y no reutiliza instancias ajenas. Cada ejecución crea una SQLite en tmpdir, vacía antes de iniciar. Live E2E elimina claves y comprueba configuración pendiente; no prueba una cuenta externa.
+
+Pruebas PostgreSQL: apunta SPORTBOT_TEST_DATABASE_URL solo a instancia desechable, aplica migraciones/seed y carga demo con CLI, DATA_PROVIDER_MODE=demo y DATABASE_URL de esa instancia. Roles anon/authenticated y auth.uid() sustitutos se preparan solo en el cluster local de prueba. Las pruebas no deben usar datos del usuario. El aviso Starlette/httpx previo permanece visible; no se cambia el stack para ocultarlo.
+
+Pruebas nuevas cubren bordes numéricos, informes inmutables, FK/versionado, exclusión demo, modo real vacío, snapshots ausentes, corte de revisiones, evento cambiado/iniciado, comparación e incompatibilidades y lectura SQL. Los transportes API-Football/OpenAI simulados son fixtures y se identifican como tales; no demuestran acceso real.

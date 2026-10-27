@@ -1,0 +1,11 @@
+# Referencias de producto
+
+Consulta: **27 de octubre de 2026**, America/Guayaquil. Se eligieron tres categorías: análisis estadístico, centro de resultados y explicación de cuotas de un exchange. Son referencias UX, no fuentes de datos importados ni recomendaciones de dónde apostar. No se consultaron cuentas ni se copiaron picks, marcas o diseños.
+
+| Referencia oficial | Patrón observado y criterio | Aplicación concreta en SportBot | Limitación |
+|---|---|---|---|
+| [Opta Analyst: Premier League](https://theanalyst.com/competition/premier-league) | Separa overview, estadísticas, predicciones y fixtures; identifica temporada y actualización. Útil para distinguir observación/modelo. | Ficha con contexto de liga/temporada, trazabilidad de publicación y evidencia separadas; comparaciones descriptivas en /analisis. | Su modelo y cobertura son propios. Su presentación no valida Poisson ni autoriza copiar datos. No se reproducen sus probabilidades. |
+| [Sofascore: fútbol](https://www.sofascore.com/) | Navegación por jornada, estado y competición; acceso a ficha y comparación. Útil para un espacio de trabajo centrado en encuentros. | Se conservan filtros y navegación móvil; cada ficha incorpora selector de mercado y análisis. El dashboard deja de llamar destacado al encuentro elegido por orden cronológico. | Livescores y ratings no equivalen a certeza; no se integran sus endpoints ni se scrapea su contenido. |
+| [Smarkets: probabilidad implícita](https://help.smarkets.com/hc/en-gb/articles/214058369-How-to-calculate-implied-probability-in-betting) | Distingue formato decimal y conversión a probabilidad implícita. Útil para nombrar números y su origen. | Cuota justa individual rotulada teórica/margen cero; cuota manual identificada con fecha de ingreso; implícita separada de estimada; sin margen inventado ni EV independiente de la propia cuota. | Es material educativo/comercial de un exchange. Sus afirmaciones sobre valor no demuestran rentabilidad ni calibración del modelo. No se conectan operaciones ni precios. |
+
+Cambios aplicados: ruta de análisis, selección de escenarios, ficha de riesgo compartida, reglas de 90 minutos, evidencia y limitaciones visibles, cuotas backend, comparación sin ranking y configuración pendiente honesta. No se añade una integración solo por haber estudiado una referencia.
