@@ -22,6 +22,8 @@ La instalación inicial de paquetes y Chromium de pruebas puede necesitar Intern
 
 ## Funciones implementadas
 
+El flujo principal empieza por los equipos: **Dashboard → Seleccionar equipos** o **Analizar equipos**. Elige local/visitante y pulsa **Analizar enfrentamiento**. Reúne últimos cinco, duelos directos e historial sin tener que elegir una liga previamente. Las lecturas no actualizan proveedores, crean encuentros ni publican pronósticos. Detalles en [TEAM_MATCHUPS.md](TEAM_MATCHUPS.md).
+
 En **Competiciones → Premier League → Analizar competición**, el explorador permite:
 
 - Elegir goles a favor, recibidos o totales, localía y últimos 5/10/20 encuentros o temporada.

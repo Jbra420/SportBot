@@ -24,10 +24,12 @@ from app.schemas.domain import (
     Status,
 )
 from app.schemas.explorer import ExplorerFilters, ExplorerReport
+from app.schemas.matchup import MatchupInput, MatchupReport, MatchupTeams
 from app.schemas.risk import RiskComparison, RiskInput, RiskReport
 from app.services.accumulators import analyze_accumulator
 from app.services.analysis import analyze_competition
 from app.services.explorer import explore_competition
+from app.services.matchup import analyze_matchup, matchup_teams
 from app.services.risk import analyze_risk, compare_risks
 
 router = APIRouter(prefix="/api/v1")
@@ -141,6 +143,16 @@ def competition_analysis(
     svc=Depends(service),
 ):
     return analyze_competition(svc, id, season, window)
+
+
+@router.get("/matchups/teams", response_model=MatchupTeams)
+def matchup_catalog(svc=Depends(service)):
+    return matchup_teams(svc)
+
+
+@router.post("/matchups/analyze", response_model=MatchupReport)
+def matchup_analysis(data: MatchupInput, svc=Depends(service)):
+    return analyze_matchup(svc, data)
 
 
 @router.get("/competitions/{id}/explorer", response_model=ExplorerReport)

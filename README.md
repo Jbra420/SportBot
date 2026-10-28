@@ -67,6 +67,12 @@ cd "$HOME/Desktop/sportbot/backend"
 
 Para explorar ficción explícita, usa `DATA_PROVIDER_MODE=demo` y preferiblemente `DATABASE_URL=sqlite:///./sportbot.demo.db`, conservando cualquier base anterior.
 
+## Analizar dos equipos
+
+Desde el Dashboard pulsa **Seleccionar equipos**, o entra en **Analizar equipos** del menú. En `/enfrentamientos` elige local y visitante y pulsa **Analizar enfrentamiento**. No hace falta escoger primero una competición ni un partido programado.
+
+El informe reúne los últimos cinco encuentros de cada equipo, duelos directos de ambas localías, resumen de todo el historial y de la localía elegida, próximos encuentros almacenados, cobertura y fuentes. Consulta todas las temporadas y competiciones disponibles de esos equipos, sin actualizar Internet. Muestra fechas y ausencias; seleccionar rivales no crea un partido ni publica un pronóstico. Cambiar equipos retira el resultado anterior y exige otro clic. [Contrato y límites](docs/TEAM_MATCHUPS.md).
+
 ## Explorador deportivo
 
 En la vista de competición elige equipo, goles a favor/recibidos/totales, últimos 5/10/20 o temporada, localía y umbral. Las barras abren encuentros reales; el backend calcula los indicadores de esa muestra y separa el resumen de temporada. Puedes comparar otro equipo, conservar filtros en la URL, guardar capturas locales, exportar JSON/Markdown y explicar la muestra con el asistente. Se muestran denominadores y ausencias; frecuencia histórica no equivale a probabilidad futura.

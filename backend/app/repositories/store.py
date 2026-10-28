@@ -244,6 +244,36 @@ class Store:
                 )
             ]
 
+    def team_games(self, demo: bool, team_ids=None) -> list[Game]:
+        conditions = [
+            self._provider_filter(demo),
+            GameRecord.payload["sport"].as_string() == "football",
+        ]
+        if team_ids is not None:
+            ids = [str(identity) for identity in team_ids]
+            conditions.append(or_(GameRecord.home_id.in_(ids), GameRecord.away_id.in_(ids)))
+        with self.sessions() as db:
+            return [
+                Game.model_validate(row.payload)
+                for row in db.scalars(
+                    select(GameRecord)
+                    .where(*conditions)
+                    .order_by(GameRecord.starts_at.desc(), GameRecord.id.desc())
+                )
+            ]
+
+    def details_for_games(self, game_ids):
+        with self.sessions() as db:
+            rows = db.execute(
+                select(DetailRecord.game_id, DetailRecord.kind, DetailRecord.payload).where(
+                    DetailRecord.game_id.in_([str(identity) for identity in game_ids])
+                )
+            )
+            return [
+                (identity, kind, DetailBlock.model_validate(payload))
+                for identity, kind, payload in rows
+            ]
+
     def game(self, identity: UUID | str, demo: bool) -> Game:
         with self.sessions() as db:
             row = db.get(GameRecord, str(identity))

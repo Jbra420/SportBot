@@ -1,0 +1,342 @@
+import Link from "next/link";
+import { Card } from "@/components/ui/card";
+import { TeamBadge } from "@/components/game-card";
+import { formatDate, formatEventDate } from "@/lib/utils";
+import type { Game } from "@/types/domain";
+import type {
+  MatchupReport,
+  MatchupSample,
+  MatchupTeam,
+} from "@/types/matchup";
+
+function MatchList({ sample }: { sample: MatchupSample }) {
+  return (
+    <div className="space-y-2">
+      {sample.games.map((game) => {
+        const result = sample.performance.form.find(
+          (r) => r.game_id === game.id,
+        );
+        const missing = sample.excluded.find((r) => r.game_id === game.id);
+        return (
+          <Link
+            key={game.id}
+            href={`/partidos/${game.id}`}
+            className="block rounded-lg border border-slate-800 bg-slate-950/30 p-3 text-sm hover:border-blue-400/50"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0">
+                {game.home.name} — {game.away.name}
+              </span>
+              <strong className="shrink-0 tabular-nums">
+                {game.regulation_home ?? "—"} : {game.regulation_away ?? "—"}
+              </strong>
+            </div>
+            <p className="mt-2 text-xs text-slate-400">
+              {formatEventDate(game)} · {game.competition.name} · temporada{" "}
+              {game.competition.season}
+            </p>
+            <p className="mt-2 text-xs text-slate-400">
+              {result
+                ? `${result.result === "win" ? "Victoria" : result.result === "draw" ? "Empate" : "Derrota"} · ${result.venue === "home" ? "en casa" : "fuera de casa"}`
+                : missing?.reason}
+            </p>
+            <p className="mt-2 text-[11px] text-slate-500">
+              {game.source.name} · observado{" "}
+              {formatDate(game.source.updated_at)}
+            </p>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function RecentTeam({
+  data,
+  side,
+}: {
+  data: MatchupTeam;
+  side: "home" | "away";
+}) {
+  const recent = data.recent,
+    p = recent.performance;
+  return (
+    <Card className="min-w-0 space-y-4 p-5" data-testid={`matchup-${side}`}>
+      <div className="flex items-center gap-3">
+        <TeamBadge team={data.team} size="sm" />
+        <div>
+          <h2 className="font-semibold">Últimos 5 · {data.team.name}</h2>
+          <p className="mt-1 text-xs text-slate-400">
+            Todas las competiciones y localías almacenadas
+          </p>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-950/40 p-4 text-sm">
+        {[
+          ["Resultados válidos", `${p.played} de ${recent.selected_games}`],
+          ["G / E / P", `${p.wins} / ${p.draws} / ${p.losses}`],
+          ["Goles a favor / recibidos", `${p.goals_for} / ${p.goals_against}`],
+          [
+            "GF / GC por partido",
+            `${p.goals_for_per_game?.toFixed(2) ?? "—"} / ${p.goals_against_per_game?.toFixed(2) ?? "—"}`,
+          ],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <p className="text-xs text-slate-400">{label}</p>
+            <strong className="mt-1 block">{value}</strong>
+          </div>
+        ))}
+      </div>
+      {recent.selected_games < 5 && (
+        <p className="text-sm text-amber-300">
+          Solo hay {recent.selected_games} encuentros finalizados observados de
+          los 5 solicitados.
+        </p>
+      )}
+      {recent.excluded.length > 0 && (
+        <p className="text-sm text-amber-300">
+          {recent.excluded.length} encuentros sin resultado utilizable. No se
+          rellenan con ceros ni con partidos anteriores.
+        </p>
+      )}
+      {recent.games.length ? (
+        <MatchList sample={recent} />
+      ) : (
+        <p className="text-sm text-slate-400">
+          Sin resultados anteriores disponibles.
+        </p>
+      )}
+      <details className="rounded-lg border border-slate-800 p-3 text-xs">
+        <summary className="cursor-pointer">
+          Historial completo y localía elegida
+        </summary>
+        <div className="mt-3 overflow-x-auto">
+          <table>
+            <caption className="sr-only">
+              Resumen de todo el historial y{" "}
+              {side === "home" ? "partidos en casa" : "partidos fuera de casa"}
+            </caption>
+            <thead>
+              <tr>
+                <th>Alcance</th>
+                <th>PJ</th>
+                <th>G/E/P</th>
+                <th>GF/GC</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                { label: "Historial completo", value: data.overall },
+                {
+                  label: side === "home" ? "En casa" : "Fuera de casa",
+                  value: data.at_venue,
+                },
+              ].map(({ label, value }) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>{value.played}</td>
+                  <td>
+                    {value.wins}/{value.draws}/{value.losses}
+                  </td>
+                  <td>
+                    {value.goals_for}/{value.goals_against}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 leading-6 text-slate-400">
+          Competiciones y temporadas:{" "}
+          {data.competitions.map((c) => `${c.name} ${c.season}`).join(" · ")}.
+          Las muestras de distintos torneos pueden tener contextos diferentes.
+        </p>
+      </details>
+    </Card>
+  );
+}
+
+function ScheduledList({ games }: { games: Game[] }) {
+  return (
+    <ul className="space-y-2 text-sm">
+      {games.map((g) => (
+        <li key={g.id}>
+          <Link className="text-blue-300" href={`/partidos/${g.id}`}>
+            {g.home.name} — {g.away.name} · {formatEventDate(g)}
+          </Link>
+          <p className="mt-1 text-xs text-slate-500">
+            {g.competition.name} ·{" "}
+            {g.time_precision === "date"
+              ? "hora sin verificar"
+              : "hora según fuente"}{" "}
+            · observado {formatDate(g.source.updated_at)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
+  const h2h = report.head_to_head,
+    p = h2h.performance;
+  return (
+    <div
+      className="min-w-0 space-y-5"
+      data-testid="matchup-report"
+      aria-live="polite"
+    >
+      <Card className="space-y-3 border-blue-500/20 bg-blue-500/5 p-5">
+        <h2 className="text-lg font-semibold">
+          {report.home.team.name} vs {report.away.team.name}
+        </h2>
+        <p className="text-sm leading-6 text-slate-300">
+          Análisis descriptivo de datos almacenados ·{" "}
+          {report.demo ? "DEMO FICTICIO" : "Datos reales"} · corte{" "}
+          {formatDate(report.as_of)}.
+        </p>
+        <p className="text-sm leading-6 text-amber-200">
+          No se han actualizado proveedores externos. Último resultado
+          utilizable: {report.home.team.name},{" "}
+          {report.home.latest_result
+            ? formatEventDate(report.home.latest_result)
+            : "sin muestra"}
+          ; {report.away.team.name},{" "}
+          {report.away.latest_result
+            ? formatEventDate(report.away.latest_result)
+            : "sin muestra"}
+          .
+        </p>
+        <p className="text-xs leading-6 text-slate-400">
+          Local y visitante son las posiciones elegidas para comparar. La
+          selección no confirma un partido programado. Estos resultados no
+          estiman probabilidades futuras.
+        </p>
+      </Card>
+      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+        <RecentTeam data={report.home} side="home" />
+        <RecentTeam data={report.away} side="away" />
+      </div>
+      <Card className="space-y-4 p-5" data-testid="matchup-head-to-head">
+        <h2 className="font-semibold">Enfrentamientos directos</h2>
+        <p className="text-sm leading-6 text-slate-400">
+          Ambas localías y todas las temporadas almacenadas. Resumen desde{" "}
+          {report.home.team.name}.
+        </p>
+        {h2h.selected_games ? (
+          <>
+            <p className="text-sm">
+              {p.played} resultados válidos de {h2h.selected_games} encuentros ·{" "}
+              {p.wins} victorias de {report.home.team.name} · {p.draws} empates
+              · {p.losses} victorias de {report.away.team.name}.
+            </p>
+            {h2h.excluded.length > 0 && (
+              <p className="text-sm text-amber-300">
+                {h2h.excluded.length} resultados excluidos por falta de marcador
+                reglamentario o finalización verificada.
+              </p>
+            )}
+            <MatchList sample={h2h} />
+          </>
+        ) : (
+          <p className="text-sm text-slate-300">
+            No hay enfrentamientos directos finalizados almacenados entre estos
+            equipos.
+          </p>
+        )}
+      </Card>
+      <Card className="space-y-4 p-5">
+        <h2 className="font-semibold">
+          Encuentros programados y datos adicionales
+        </h2>
+        {report.scheduled_meetings.length ? (
+          <ScheduledList games={report.scheduled_meetings} />
+        ) : (
+          <p className="text-sm text-slate-400">
+            No hay un próximo encuentro entre estos equipos confirmado en los
+            datos almacenados.
+          </p>
+        )}
+        <div className="overflow-x-auto">
+          <table>
+            <caption className="mb-3 text-left text-xs text-slate-400">
+              Encuentros con registros históricos adicionales. Consulta sus
+              fichas para ver el detalle; no describen el estado actual de los
+              jugadores.
+            </caption>
+            <thead>
+              <tr>
+                <th>Datos</th>
+                <th>{report.home.team.name}</th>
+                <th>{report.away.team.name}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.coverage.map((c) => (
+                <tr key={c.kind}>
+                  <th scope="row">{c.label}</th>
+                  <td>{c.home_games_with_records || "Sin registros"}</td>
+                  <td>{c.away_games_with_records || "Sin registros"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-slate-400">
+          Sin registros de lesiones no significa que no haya bajas. No se
+          inventan alineaciones ni estadísticas ausentes.
+        </p>
+        <details className="text-sm">
+          <summary className="cursor-pointer">
+            Próximos encuentros almacenados de cada equipo
+          </summary>
+          <div className="mt-4 grid gap-5 lg:grid-cols-2">
+            {[report.home, report.away].map((t) => (
+              <div key={t.team.id}>
+                <h3 className="mb-3 font-medium">{t.team.name} · hasta 5</h3>
+                {t.upcoming.length ? (
+                  <ScheduledList games={t.upcoming} />
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    Sin próximos encuentros almacenados.
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </details>
+      </Card>
+      <Card className="space-y-4 p-5 text-xs leading-6 text-slate-400">
+        <h2 className="font-semibold text-slate-200">
+          Fuentes y límites del análisis
+        </h2>
+        {report.sources.map((source) => (
+          <p key={`${source.name}:${source.url}`}>
+            {source.url ? (
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-blue-300"
+              >
+                {source.name}
+              </a>
+            ) : (
+              source.name
+            )}{" "}
+            · observado {formatDate(source.updated_at)}
+          </p>
+        ))}
+        <ul className="list-disc space-y-2 pl-5">
+          {report.limitations.map((limit) => (
+            <li key={limit}>{limit}</li>
+          ))}
+        </ul>
+        <p>
+          Método descriptivo {report.version}. No publica ni modifica
+          pronósticos anteriores.
+        </p>
+      </Card>
+    </div>
+  );
+}

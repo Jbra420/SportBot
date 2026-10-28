@@ -210,13 +210,13 @@ export function Dashboard() {
           <span className="hero-pill">
             <Activity size={13} /> SPORTBOT INSIGHTS
           </span>
-          <h2>La jornada, en perspectiva.</h2>
+          <h2>Elige los equipos. Inicia el análisis.</h2>
           <p>
-            {games.data?.total ?? "—"} encuentros · {Object.keys(groups).length}{" "}
-            competiciones · Análisis de 90 minutos
+            Compara sus últimos cinco partidos, enfrentamientos directos y el
+            historial disponible.
           </p>
-          <Link href="/analisis" className="hero-link">
-            Explorar riesgo y evidencia <ArrowRight size={16} />
+          <Link href="/enfrentamientos" className="hero-link">
+            Seleccionar equipos <ArrowRight size={16} />
           </Link>
         </div>
         <div className="hero-graphic" aria-hidden="true">

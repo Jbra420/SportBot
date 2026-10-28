@@ -64,3 +64,9 @@ Línea base repetida antes de editar: pytest 75 passed/7 skipped, Vitest 14 pass
 | Baja | Insignia IA del enlace del asistente forma parte del nombre accesible | El enlace no se identificaba como Asistente y sugería LLM en modo local | Insignia Local según modo y aria-hidden; comprobado en navegador |
 
 No se promete lenguaje natural general ni se confunden cálculos con IA generativa. La falta de calendario vigente, estadísticas detalladas y calibración real sigue abierta. No se instalaron modelos, activaron servicios ni añadieron dependencias o migraciones. Evidencia de pruebas, revisión visual y conservación en VERIFICATION.md.
+
+## Flujo por equipos solicitado (2026-10-28)
+
+Línea base repetida: pytest 95 passed/7 skipped, Vitest 21 passed; árbol limpio en e244efa. Respaldo consistente previo. La comparación existente exige entrar a una competición o disponer de un fixture, lo que no satisface la selección directa de rivales. Se implementa /enfrentamientos y un contrato de consulta propio sin crear eventos ficticios. Se preserva el significado de los contratos anteriores.
+
+Controles verificados: cinco encuentros antes de excluir ausencias, muestra de temporada separada, todos los duelos almacenados con ambas localías, fuente/precisión, corte de observaciones, aislamiento demo, POST sin escrituras y respuestas tardías invalidadas al cambiar equipos. El catálogo no es un índice mundial: materializa el fútbol local del modo activo. La antigüedad de los datos sigue siendo un límite externo explícito; no se promete actualización al pulsar Analizar. La consulta no toca probabilidades, cuotas ni snapshots históricos.

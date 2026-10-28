@@ -18,12 +18,16 @@ test("dashboard conectado, filtros, ficha, navegación y vista móvil", async ({
   ).toBeVisible();
   await expect(page.getByText("Modo demo.")).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /Analizar/ }).first(),
+    page.getByRole("link", { name: /^Analizar .+ contra / }).first(),
   ).toBeVisible();
   await page.getByLabel("Filtrar país").selectOption("Ecuador");
-  await expect(page.getByRole("link", { name: /Analizar/ })).toHaveCount(4);
+  await expect(
+    page.getByRole("link", { name: /^Analizar .+ contra / }),
+  ).toHaveCount(4);
   await page.getByLabel("Filtrar país").selectOption("");
-  await expect(page.getByRole("link", { name: /Analizar/ })).toHaveCount(8);
+  await expect(
+    page.getByRole("link", { name: /^Analizar .+ contra / }),
+  ).toHaveCount(8);
   await page.screenshot({
     path: "../docs/dashboard-desktop.png",
     fullPage: true,
@@ -33,7 +37,7 @@ test("dashboard conectado, filtros, ficha, navegación y vista móvil", async ({
   await page.getByLabel("Buscar equipo").fill("");
   await page.getByRole("button", { name: "Próximos", exact: true }).click();
   await page
-    .getByRole("link", { name: /Analizar/ })
+    .getByRole("link", { name: /^Analizar .+ contra / })
     .first()
     .click();
   await expect(
@@ -56,7 +60,7 @@ test("dashboard conectado, filtros, ficha, navegación y vista móvil", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("link", { name: /Analizar/ }).first(),
+    page.getByRole("link", { name: /^Analizar .+ contra / }).first(),
   ).toBeVisible();
   await page.screenshot({
     path: "../docs/dashboard-mobile.png",
@@ -91,7 +95,7 @@ test("preferencias persistentes y módulo NBA reservado", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("button", { name: "⚽ Fútbol" }).click();
   await expect(
-    page.getByRole("link", { name: /Analizar/ }).first(),
+    page.getByRole("link", { name: /^Analizar .+ contra / }).first(),
   ).toBeVisible();
 });
 
@@ -143,7 +147,7 @@ test("error de API y reintento", async ({ page }) => {
   await page.unroute("**/api/v1/games?**");
   await page.getByRole("button", { name: "Reintentar" }).click();
   await expect(
-    page.getByRole("link", { name: /Analizar/ }).first(),
+    page.getByRole("link", { name: /^Analizar .+ contra / }).first(),
   ).toBeVisible();
 });
 
@@ -172,7 +176,7 @@ test("riesgo y cuotas teóricas: comparación explicada, histórico y móvil", a
   await page.getByLabel("Fecha de partidos").fill(tomorrow());
   await page.getByRole("button", { name: "Próximos", exact: true }).click();
   await page
-    .getByRole("link", { name: /Analizar/ })
+    .getByRole("link", { name: /^Analizar .+ contra / })
     .first()
     .click();
   const card = page.getByTestId("risk-card");

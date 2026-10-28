@@ -17,6 +17,7 @@ import {
   Trophy,
   X,
   Layers3,
+  ArrowLeftRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useApi } from "@/hooks/use-api";
@@ -24,6 +25,7 @@ import { useCompactPreference } from "@/hooks/use-preferences";
 import { healthSchema } from "@/types/domain";
 const links = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/enfrentamientos", label: "Analizar equipos", icon: ArrowLeftRight },
   { href: "/competiciones", label: "Competiciones", icon: Trophy },
   { href: "/analisis", label: "Análisis de riesgo", icon: ChartNoAxesCombined },
   { href: "/combinadas", label: "Combinadas", icon: Layers3 },

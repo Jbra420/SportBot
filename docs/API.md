@@ -6,6 +6,8 @@ Base: `http://localhost:8000/api/v1`; Swagger `/docs`; contrato completo `/opena
 |---|---|---|
 | GET | `/health` | Modo, stored_games, configuración sin validar y disponibilidad almacenada; nunca revela claves |
 | GET | `/sports`, `/countries`, `/competitions` | Catálogo almacenado; competiciones con country/search literal/page/page_size |
+| GET | `/matchups/teams` | Equipos de fútbol observados del modo activo, ordenados por nombre; sin elegir competición |
+| POST | `/matchups/analyze` | home_team y away_team UUID distintos; informe descriptivo de solo lectura, sin publicación ni actualización externa |
 | GET | `/competitions/{id}/analysis` | season opcional, window 1–20 (defecto 5); rendimiento descriptivo, localías, forma y cobertura |
 | GET | `/competitions/{id}/explorer` | team obligatorio, season, metric, sample, venue, threshold y comparación opcional; informe descriptivo de solo lectura |
 | GET | `/competitions/{id}/games` | season, period upcoming/finished/all, team UUID, page/page_size; calendario independiente de la jornada actual |
@@ -75,3 +77,15 @@ Cada muestra incluye ventana solicitada, encuentros seleccionados, válidos/excl
 ```
 
 Performance requiere competición y filtros; los demás campos siguen validados. La respuesta añade `mode=local|openai`. Local usa servicios y plantillas sin SDK/red; sin consulta tipada acepta las preguntas guiadas de la interfaz y reconoce su alcance limitado. Persiste mensajes en las tablas originales y aplica LOCAL_CHAT_REQUESTS_PER_HOUR. OpenAI requiere ASSISTANT_MODE=openai, EXTERNAL_SERVICES_ENABLED=true y clave/modelo; no se activa como fallback.
+
+## Análisis de dos equipos
+
+```json
+{"home_team":"UUID_LOCAL","away_team":"UUID_VISITANTE"}
+```
+
+`POST /matchups/analyze` devuelve versión 1.0.0, as_of, home/away, head_to_head, scheduled_meetings, coverage, sources, limitations y demo. Equipo desconocido/no observado en este modo: 404; UUID/campos inválidos o mismo equipo: 422. No se exige un fixture existente y no se crea uno. El catálogo `/matchups/teams` devuelve items, updated_at y demo; vacío significa ausencia de equipos observados, sin fallback.
+
+Cada equipo incluye recent (hasta cinco encuentros finalizados seleccionados, performance y excluded), overall, at_venue (casa para el primero, fuera para el segundo), competiciones/temporadas, último resultado utilizable, última observación y hasta cinco próximos almacenados. Los duelos directos incluyen todos los finalizados almacenados entre ambos, desde la perspectiva del primer equipo y con las dos localías. Los partidos conservan marcador reglamentario, fuente y precisión de fecha; datos no utilizables se identifican sin imputar cero ni completar la muestra con otros eventos. Nulos sin muestra.
+
+Los registros futuros de observación, otros deportes y otro modo quedan excluidos. La cobertura cuenta encuentros con items disponibles y observados de statistics/injuries/lineups; no declara estado actual de jugadores ni infiere ausencia de bajas. Las fechas de observación y evento permanecen separadas. Este POST no escribe en la base, llama proveedores ni genera cuotas/pronósticos. Alcance completo en TEAM_MATCHUPS.md.

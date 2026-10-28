@@ -164,8 +164,10 @@ def test_postgres_real_history_and_analysis_with_rollback(engine):
     from app.jobs.import_openfootball import import_dataset
     from app.repositories.store import Store
     from app.schemas.explorer import ExplorerFilters
+    from app.schemas.matchup import MatchupInput
     from app.services.analysis import analyze_competition
     from app.services.explorer import explore_competition
+    from app.services.matchup import analyze_matchup, matchup_teams
     from app.services.sports import SportsService
 
     # Every Store transaction joins a savepoint; all imported data rolls back.
@@ -195,6 +197,14 @@ def test_postgres_real_history_and_analysis_with_rollback(engine):
                 ),
             )
             assert report.primary.n == 5 and report.primary.season_performance.played == 19
+            teams = matchup_teams(svc).items
+            assert len(teams) == 20
+            matchup = analyze_matchup(
+                svc, MatchupInput(home_team=teams[0].id, away_team=teams[1].id)
+            )
+            assert matchup.home.recent.performance.played == 5
+            assert matchup.away.overall.played == 38
+            assert matchup.head_to_head.selected_games == 2
             assert store.query_competitions(False, search="Premier League England")[1] == 1
             assert store.query_competitions(False, search="%")[1] == 0
             games = svc.games(
