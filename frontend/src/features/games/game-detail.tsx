@@ -9,10 +9,8 @@ import {
   gameSchema,
   predictionSchema,
   type Detail,
-  type Game,
-  type Team,
 } from "@/types/domain";
-import { formatDate, percent } from "@/lib/utils";
+import { formatDate, formatEventDate, percent } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,51 +23,8 @@ import { GameCard, StatusBadge, TeamBadge } from "@/components/game-card";
 import { ProbabilityChart } from "@/components/probability-chart";
 import { riskSchema } from "@/types/risk";
 import { RiskCard } from "@/features/risk/risk-card";
+import { GameContext } from "@/features/analysis/game-context";
 
-function FormList({ team, games }: { team: Team; games: Game[] }) {
-  return (
-    <div>
-      <h3 className="mb-3 flex items-center gap-2 font-medium">
-        <TeamBadge team={team} size="sm" />
-        {team.name}
-      </h3>
-      {games.length ? (
-        games.map((g) => {
-          const isHome = g.home.id === team.id;
-          const scored = isHome ? g.regulation_home : g.regulation_away;
-          const conceded = isHome ? g.regulation_away : g.regulation_home;
-          const result =
-            scored === null || conceded === null
-              ? "—"
-              : scored > conceded
-                ? "G"
-                : scored === conceded
-                  ? "E"
-                  : "P";
-          return (
-            <div key={g.id} className="form-row">
-              <span className={`form-result ${result}`}>{result}</span>
-              <span className="text-xs text-slate-500">
-                {formatDate(g.starts_at).split(",")[0]}
-              </span>
-              <span className="flex-1 text-xs text-slate-300">
-                {isHome ? g.away.name : g.home.name}
-              </span>
-              <strong className="text-xs">
-                {g.regulation_home ?? "—"} : {g.regulation_away ?? "—"}
-              </strong>
-            </div>
-          );
-        })
-      ) : (
-        <EmptyState
-          title="Sin historial"
-          message="Sin partidos anteriores sincronizados."
-        />
-      )}
-    </div>
-  );
-}
 function DataBlock({
   title,
   detail,
@@ -163,7 +118,9 @@ export function GameDetail({ id }: { id: string }) {
       {g.source.demo && <DemoNotice />}
       <Card className="match-hero">
         <p className="section-eyebrow text-blue-400">
-          {g.competition.name} · {g.competition.country}
+          <Link href={`/competiciones/${g.competition.id}`}>
+            {g.competition.name} · {g.competition.country} ↗
+          </Link>
         </p>
         <div className="match-hero-teams">
           <div>
@@ -178,7 +135,7 @@ export function GameDetail({ id }: { id: string }) {
                 ? `${g.home_score} : ${g.away_score}`
                 : "VS"}
             </strong>
-            <span>{formatDate(g.starts_at)}</span>
+            <span>{formatEventDate(g)}</span>
           </div>
           <div>
             <TeamBadge team={g.away} size="lg" />
@@ -193,7 +150,9 @@ export function GameDetail({ id }: { id: string }) {
           </span>
           <span className="flex items-center gap-1">
             <Clock3 size={13} />
-            UTC−5 · America/Guayaquil
+            {g.time_precision === "date"
+              ? "Hora sin verificar · solo fecha"
+              : "UTC−5 · America/Guayaquil"}
           </span>
         </div>
         {g.home_score !== null && (
@@ -205,6 +164,20 @@ export function GameDetail({ id }: { id: string }) {
           </p>
         )}
       </Card>
+      <GameContext game={g} window={limit} onWindowChange={setLimit} />
+      <Card className="mt-5 overflow-hidden">
+        <h2 className="p-5 font-semibold">Enfrentamientos directos</h2>
+        {form.data?.head_to_head.length ? (
+          form.data.head_to_head.map((h) => <GameCard game={h} key={h.id} />)
+        ) : (
+          <EmptyState title="Sin enfrentamientos sincronizados" />
+        )}
+      </Card>
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-3">
+        <DataBlock title="Estadísticas observadas" detail={statistics.data} />
+        <DataBlock title="Lesiones y suspensiones" detail={injuries.data} />
+        <DataBlock title="Alineaciones del proveedor" detail={lineups.data} />
+      </div>
       <section className="my-5 space-y-4" aria-label="Riesgo de la selección">
         <div className="section-title">
           <div>
@@ -347,81 +320,6 @@ export function GameDetail({ id }: { id: string }) {
             <Link href="/combinadas">Comparar una cuota manual</Link>
           </Button>
         </Card>
-      </div>
-      <Card className="mt-5 p-6">
-        <div className="section-title">
-          <div>
-            <h2>Forma reciente</h2>
-            <p>
-              Goles de 90 minutos; misma liga y temporada, disponibles antes del
-              corte
-            </p>
-          </div>
-          <select
-            aria-label="Número de partidos históricos"
-            className="native-select"
-            value={limit}
-            onChange={(e) => setLimit(Number(e.target.value))}
-          >
-            {[5, 10, 20].map((n) => (
-              <option key={n} value={n}>
-                Últimos {n}
-              </option>
-            ))}
-          </select>
-        </div>
-        {form.error ? (
-          <ErrorState message={form.error} retry={form.reload} />
-        ) : form.data ? (
-          <>
-            <div className="grid gap-8 md:grid-cols-2">
-              <FormList team={g.home} games={form.data.home.recent} />
-              <FormList team={g.away} games={form.data.away.recent} />
-            </div>
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                [g.home.name, form.data.home],
-                [g.away.name, form.data.away],
-              ].map(
-                ([name, f]) =>
-                  typeof f !== "string" && (
-                    <div
-                      key={String(name)}
-                      className="rounded-lg bg-slate-950/40 p-4"
-                    >
-                      <h3 className="mb-3 text-sm font-medium">
-                        {String(name)} · Temporada sincronizada
-                      </h3>
-                      {["home", "away"].map((v) => {
-                        const s = f[v as "home" | "away"];
-                        return (
-                          <p className="mb-2 text-xs text-slate-400" key={v}>
-                            {v === "home" ? "En casa" : "Fuera"}: {s.games}{" "}
-                            partidos · {s.goals_for} GF / {s.goals_against} GC
-                          </p>
-                        );
-                      })}
-                    </div>
-                  ),
-              )}
-            </div>
-          </>
-        ) : (
-          <Loading />
-        )}
-      </Card>
-      <Card className="mt-5 overflow-hidden">
-        <h2 className="p-5 font-semibold">Enfrentamientos directos</h2>
-        {form.data?.head_to_head.length ? (
-          form.data.head_to_head.map((h) => <GameCard game={h} key={h.id} />)
-        ) : (
-          <EmptyState title="Sin enfrentamientos sincronizados" />
-        )}
-      </Card>
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-3">
-        <DataBlock title="Estadísticas observadas" detail={statistics.data} />
-        <DataBlock title="Lesiones y suspensiones" detail={injuries.data} />
-        <DataBlock title="Alineaciones del proveedor" detail={lineups.data} />
       </div>
     </>
   );

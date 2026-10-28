@@ -90,7 +90,9 @@ export function Settings() {
             </strong>
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-400">
-            {h.data.message} Liga {h.data.league} · temporada {h.data.season}.
+            {h.data.message} {h.data.stored_games} encuentros almacenados en
+            este modo. Configuración API: liga {h.data.league} · temporada{" "}
+            {h.data.season}.
           </p>
           <div className="coverage-line">
             <span>Persistencia</span>

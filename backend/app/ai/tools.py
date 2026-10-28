@@ -7,6 +7,7 @@ from app.core.errors import DomainError
 from app.schemas.domain import AccumulatorInput, StrictModel
 from app.schemas.risk import RiskInput
 from app.services.accumulators import analyze_accumulator
+from app.services.analysis import analyze_competition
 from app.services.risk import analyze_risk, compare_risks
 
 
@@ -31,7 +32,18 @@ class CompareArgs(StrictModel):
     game_ids: list[UUID] = Field(min_length=2, max_length=4)
 
 
+class CompetitionArgs(StrictModel):
+    competition_id: UUID
+    season: int | None = Field(default=None, ge=2000, le=2100)
+    team_ids: list[UUID] = Field(default_factory=list, max_length=2)
+    window: int = Field(default=5, ge=1, le=10)
+
+
 TOOL_MODELS = {
+    "get_competition_analysis": (
+        CompetitionArgs,
+        "Rendimiento observado de una liga/temporada, cobertura y hasta dos equipos para comparar. No es una clasificación oficial ni un pronóstico.",
+    ),
     "analyze_selection_risk": (
         RiskInput,
         "Analiza o compara hasta cuatro selecciones: riesgo, incertidumbre, evidencia, cuota justa y abstención. Solo lectura.",
@@ -75,6 +87,21 @@ def execute(name: str, args: dict, service):
     if name not in TOOL_MODELS:
         raise DomainError("Herramienta no permitida", 403)
     parsed = TOOL_MODELS[name][0].model_validate(args)
+    if name == "get_competition_analysis":
+        report = analyze_competition(service, parsed.competition_id, parsed.season, parsed.window)
+        teams = {row.team.id: row for row in report.teams}
+        if any(identity not in teams for identity in parsed.team_ids):
+            raise DomainError("Equipo sin observaciones en esta liga y temporada", 404)
+        return {
+            **report.model_dump(mode="json", exclude={"teams"}),
+            "available_teams": [{"id": str(t.team.id), "name": t.team.name} for t in report.teams],
+            "teams": [
+                teams[identity].model_dump(
+                    mode="json", exclude={"home": {"form"}, "away": {"form"}}
+                )
+                for identity in parsed.team_ids
+            ],
+        }
     if name == "analyze_selection_risk":
         return compare_risks(
             [analyze_risk(service, s.game_id, s.market) for s in parsed.selections]

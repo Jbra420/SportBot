@@ -31,6 +31,7 @@ export const gameSchema = z.object({
   home: teamSchema,
   away: teamSchema,
   starts_at: z.string(),
+  time_precision: z.enum(["exact", "date"]).default("exact"),
   status: z.enum(["scheduled", "live", "finished", "postponed", "cancelled"]),
   home_score: z.number().nullable(),
   away_score: z.number().nullable(),
@@ -84,6 +85,7 @@ export const healthSchema = z.object({
   server_time: z.string(),
   storage: z.string(),
   data: z.object({
+    stored_games: z.number().default(0),
     mode: z.enum(["demo", "live"]),
     league: z.number(),
     season: z.number(),

@@ -153,3 +153,47 @@ def test_postgres_risk_persistence_and_sql_queries(engine):
         conn.execute(
             text("UPDATE risk_assessments SET payload='{}'::json WHERE id=:id"), {"id": report.id}
         )
+
+
+def test_postgres_real_history_and_analysis_with_rollback(engine):
+    from uuid import UUID
+
+    from sqlalchemy.orm import sessionmaker
+
+    from app.core.config import Settings
+    from app.jobs.import_openfootball import import_dataset
+    from app.repositories.store import Store
+    from app.services.analysis import analyze_competition
+    from app.services.sports import SportsService
+
+    # Every Store transaction joins a savepoint; all imported data rolls back.
+    with engine.connect() as conn:
+        outer = conn.begin()
+        try:
+            assert (
+                conn.scalar(text("SELECT count(*) FROM data_sources WHERE code='openfootball'"))
+                == 1
+            )
+            sessions = sessionmaker(
+                bind=conn, expire_on_commit=False, join_transaction_mode="create_savepoint"
+            )
+            store = Store(sessions)
+            svc = SportsService(
+                store, Settings(_env_file=None, data_provider_mode="live", api_football_key="")
+            )
+            result = import_dataset(store)
+            competition_id = UUID(result["competition_id"])
+            analysis = analyze_competition(svc, competition_id)
+            assert analysis.counts.usable_results == 380 and analysis.counts.teams == 20
+            assert store.query_competitions(False, search="Premier League England")[1] == 1
+            assert store.query_competitions(False, search="%")[1] == 0
+            games = svc.games(
+                competition=competition_id, season=2024, team=analysis.teams[0].team.id, page_size=2
+            )
+            assert games.total == 38 and len(games.items) == 2
+            assert (
+                conn.scalar(text("SELECT count(*) FROM games WHERE provider='openfootball'")) == 380
+            )
+            assert len(store.games(True)) > 0
+        finally:
+            outer.rollback()

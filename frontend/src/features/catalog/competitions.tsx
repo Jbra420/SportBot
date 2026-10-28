@@ -17,13 +17,10 @@ export function Competitions() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const competitions = useApi(
-    `/competitions?page=${page}&page_size=50`,
+    `/competitions?page=${page}&page_size=50&search=${encodeURIComponent(search)}`,
     competitionPageSchema,
   );
-  const rows =
-    competitions.data?.items.filter((c) =>
-      `${c.name} ${c.country}`.toLowerCase().includes(search.toLowerCase()),
-    ) || [];
+  const rows = competitions.data?.items || [];
   return (
     <>
       <div className="page-heading">
@@ -36,10 +33,13 @@ export function Competitions() {
         </div>
         <Input
           className="max-w-72"
-          placeholder="Buscar en esta página…"
+          placeholder="Buscar liga o país…"
           aria-label="Buscar competición"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
         />
       </div>
       {competitions.data?.demo && <DemoNotice />}
@@ -61,6 +61,12 @@ export function Competitions() {
                 {c.country} · Fútbol
               </span>
               <h2 className="mt-2 text-lg font-semibold">{c.name}</h2>
+              {!!c.coverage.dataset && (
+                <p className="mt-2 text-xs text-blue-300">
+                  Historial real · OpenFootball CC0 · {c.season}/
+                  {String(c.season + 1).slice(-2)}
+                </p>
+              )}
               <div className="my-5 space-y-2 text-xs text-slate-400">
                 {[
                   ["Lesiones", Boolean(c.coverage.injuries)],
@@ -96,10 +102,10 @@ export function Competitions() {
                 ))}
               </div>
               <Link
-                href="/"
+                href={`/competiciones/${c.id}`}
                 className="flex items-center gap-2 text-sm text-blue-400"
               >
-                Explorar partidos en el dashboard
+                Analizar competición
                 <ArrowUpRight size={14} />
               </Link>
             </Card>

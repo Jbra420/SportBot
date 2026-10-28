@@ -4,9 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const database = join(mkdtempSync(join(tmpdir(), "sportbot-e2e-")), "test.db");
 const live = process.env.SPORTBOT_E2E_LIVE === "1";
+const historical = process.env.SPORTBOT_E2E_HISTORICAL === "1";
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: live ? "live.spec.ts" : "sportbot.spec.ts",
+  testMatch: historical
+    ? "historical.spec.ts"
+    : live
+      ? "live.spec.ts"
+      : "sportbot.spec.ts",
   fullyParallel: false,
   workers: 1,
   timeout: 30000,
@@ -19,14 +24,15 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command:
-        "../backend/.venv/bin/uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000",
+      command: historical
+        ? "PYTHONPATH=../backend ../backend/.venv/bin/python -m app.jobs.import_openfootball && ../backend/.venv/bin/uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000"
+        : "../backend/.venv/bin/uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000",
       url: "http://127.0.0.1:8000/api/v1/health",
       reuseExistingServer: false,
       timeout: 60000,
       env: {
         DATABASE_URL: `sqlite:///${database}`,
-        DATA_PROVIDER_MODE: live ? "live" : "demo",
+        DATA_PROVIDER_MODE: live || historical ? "live" : "demo",
         API_FOOTBALL_KEY: "",
         APP_ENV: "test",
         OPENAI_API_KEY: "",

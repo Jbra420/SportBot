@@ -1,66 +1,61 @@
-# Verificación ejecutada — evolución a análisis de riesgo
+# Verificación ejecutada — piloto de análisis deportivo
 
-Fecha: **27 de octubre de 2026**, America/Guayaquil. Repositorio confirmado `/Users/djbra420/Desktop/sportbot`. Estos resultados se ejecutaron en esta sesión; no son una repetición de la entrega anterior.
+Fecha: **27 de octubre de 2026**, America/Guayaquil. Repositorio: `/Users/djbra420/Desktop/sportbot`. Esta fase continúa la auditoría y el módulo de riesgo; la línea base anterior queda preservada en el commit `ebcba74`.
 
-## Línea base antes de implementar
+## Línea base repetida antes de editar
 
-| Comprobación | Resultado |
+- pytest: **66 passed, 6 skipped**, aviso existente Starlette/httpx.
+- Vitest: **12 passed**.
+- No había archivos rastreados. Se respaldaron fuentes y tres SQLite antes del primer commit local, sin push.
+
+## Resultado actual
+
+| Comprobación | Resultado ejecutado |
 |---|---|
-| pytest SQLite | 42 passed, 5 skipped, un aviso Starlette/httpx |
-| PostgreSQL local separado | 5 passed; migraciones 001/002 y seed aplicados con ON_ERROR_STOP |
-| Ruff | All checks passed |
-| Vitest | 9 passed, 4 archivos |
-| TypeScript / ESLint | Salida 0 en ambos |
-| Build | Next.js 16.4.3, Webpack, salida 0 |
-| Playwright | 4 passed en 15.0s, FastAPI + build, SQLite aislada |
+| pytest completo con PostgreSQL | **82 passed**, un aviso existente Starlette/httpx |
+| pytest sin PostgreSQL configurado | **75 passed, 7 skipped**, mismo aviso |
+| Integración PostgreSQL | **7 pruebas incluidas**: esquema/RLS, permisos, proyecciones, inmutabilidad, riesgo/SQL e importación histórica con rollback |
+| Migraciones PostgreSQL | 001–004 + seed aplicados con ON_ERROR_STOP en clúster local nuevo, UTF-8, PostgreSQL 14.19 |
+| Ruff | Check correcto; format --check: **41 archivos formateados** |
+| Vitest | **14 passed**, 6 archivos |
+| TypeScript / ESLint | Salida 0 |
+| Build | Next.js 16.4.3, Webpack; incluye `/competiciones/[id]` y rutas anteriores |
+| Playwright demo explícito | **6 passed**; FastAPI real + build, SQLite temporal |
+| Playwright live sin clave/base vacía | **1 passed**; configuración pendiente, sin fallback demo |
+| Playwright historial real | **2 passed**; dataset CC0 real en SQLite temporal, sin mocks de partidos |
+| Importación sobre base local principal | **380 partidos reales / 20 equipos**, demo=false, historial 2024/25 |
+| Conservación | Todas las filas originales de las tres SQLite permanecen intactas; migraciones 001–003 y ambos lockfiles sin cambios |
 
-La configuración original de E2E apuntaba a la base del usuario. La línea base usó una copia temporal de configuración y pruebas, con base nueva y capturas fuera de docs; después se corrigió la configuración permanente. El sandbox bloqueó inicialmente memoria compartida y puertos locales. PostgreSQL y navegador se ejecutaron con permiso para loopback, sin exponer la red.
+Entorno efectivo: Python 3.12.13, Node 25.1.0, npm 11.6.4, PostgreSQL 14.19. No se añadieron ni actualizaron dependencias. El aviso de deprecación Starlette/httpx y NO_COLOR de Node permanecen visibles; no invalidan las comprobaciones.
 
-## Resultado final
+## Qué prueban los resultados nuevos
 
-| Comprobación | Resultado |
-|---|---|
-| pytest completo con PostgreSQL | **72 passed**, un aviso existente Starlette/httpx |
-| pytest sin PostgreSQL | **66 passed, 6 skipped**, un aviso existente |
-| PostgreSQL específico | **6 passed**: esquema/RLS, proyecciones, permisos anon, inmutabilidad, detalles y riesgo/consultas SQL |
-| Ruff check | All checks passed |
-| Ruff format --check | 37 archivos ya formateados |
-| Vitest | **12 passed**, 5 archivos |
-| TypeScript | tsc --noEmit, salida 0 |
-| ESLint | eslint ., salida 0 |
-| Build de producción | Next.js 16.4.3 con Webpack, salida 0; /analisis y redirección /pronosticos compiladas |
-| Playwright demo explícito | **6 passed** en 18.4s contra FastAPI y build reales |
-| Playwright live sin credenciales | **1 passed** en 8.7s contra backend live y base vacía |
-| CLI real sin clave | `runner league` devuelve error saneado API_FOOTBALL_KEY no configurada y salida 1; sin llamada externa ni fallback |
-| Conservación | Las tres SQLite originales conservan todas sus tablas/filas idénticas al respaldo; migraciones 001/002 y versiones de ambos locks sin cambios |
+- Aritmética de 90 minutos independiente del marcador final con prórroga; temporada, localía, promedios de toda la muestra y ventana de forma separadas. Promedios sin muestra nulos.
+- Objetivo excluido, resultados y observaciones posteriores al corte fuera del contexto previo; fuente y temporada correctas aunque el catálogo cambie de temporada.
+- Búsqueda literal SQL, filtros y paginación por competición/equipo/periodo, aislamiento de modo y errores 404/422. Las lecturas no publican pronósticos.
+- Integridad SHA-256 del dataset real fijado, 380 encuentros/20 equipos, 38 por equipo, 19 por localía. Reimportación conserva IDs y payloads; se rechazan alteraciones y liquidaciones con prórroga/penaltis.
+- Demo y publicaciones previas se conservan tras importar. Fecha de adquisición real, precisión solo de fecha, abstención del modelo/riesgo y cero observaciones retrospectivas evaluables.
+- Herramienta IA de rendimiento: IDs disponibles, hasta dos equipos, salida acotada por debajo de 16KB. Eso prueba el código de herramientas, no una respuesta real de OpenAI.
+- PostgreSQL: importación real y consultas dentro de una transacción exterior con savepoints; rollback al terminar. La nueva fuente queda registrada por la 004; RLS se conserva.
 
-Entorno efectivo: **Python 3.12.13, Node 25.1.0, npm 11.6.4, PostgreSQL 14.19**. El Node usado en esta sesión difiere del 22.20 registrado previamente. Dependencias backend contrastadas entre instalación y uv.lock: FastAPI 0.162.0, Pydantic 2.14.1, pydantic-settings 2.16.1, SQLAlchemy 2.0.55, psycopg 3.3.6, httpx 0.28.1, numpy 2.5.4, scipy 1.18.1, pandas 2.3.3, OpenAI 2.54.0, pytest 9.1.1 y Ruff 0.17.3. No se actualizaron esas versiones.
+Los nueve recorridos de navegador comprueban además los flujos previos de dashboard, riesgo/cuota justa, combinadas, historial, asistente deshabilitado, errores, preferencias y móvil. El histórico cubre navegación a la liga, comparación Liverpool/Arsenal con localías distintas, tabla de 20 equipos, calendario y paginación, filtro de 38 encuentros, ausencia de próximos, precisión de fecha, contexto anterior sin datos, error/reintento y ancho móvil 390px.
 
-## Conductas nuevas verificadas
+## Revisión visual
 
-- Cuota justa de precisión completa y ausencia para cero, uno, negativos, >1, NaN, infinitos, booleanos y recíproco no representable. Identidad p*(1/p)−1=0 comprobada, sin atribuirle valor independiente.
-- Riesgo separado de incertidumbre, evidencia de localía, abstención sin historial/publicación, mercado con liquidación no modelada, cambio de evento e inicio ya ocurrido. Ninguna puntuación de confianza fabricada.
-- Comparación conserva orden, distingue alternativas del mismo snapshot de muestras distintas, explica incompatibilidades y deja probabilidad/cuota conjunta nulas.
-- Informe guardado con FK y método; UPDATE rechazado en SQLite y PostgreSQL; lecturas IA/GET no publican. Una publicación concurrente no convierte un ID efímero en referencia falsa.
-- Live sin clave no inicializa demo; métricas y registros separados por modo. Ingesta de una liga con fixture de proveedor, identidades estables, reimportación sin duplicados, cuota/caché y fuente observada; no es validación de cuenta real.
-- Diferencia final/prórroga/penaltis frente a goles reglamentarios; corte de revisiones observadas después del cutoff; compatibilidad aditiva de SQLite y conservación de snapshots.
+Se inspeccionaron las capturas reales `competition-comparison-desktop.png`, `competition-comparison-mobile.png` y `historical-context-mobile.png`. La comparación presenta muestras, GF/GC y forma legibles; sin datos muestra “Sin muestra”. Ancho móvil comprobado sin desbordamiento del documento; las tablas tienen desplazamiento propio.
 
-Los siete recorridos de navegador cubren filtros, búsqueda/vacíos, navegación, ficha y forma, asistente sin configurar, historial, preferencia compacta, NBA reservado, combinadas 2×1.5 con retorno 30/beneficio20, error503 y reintento, redirección, no evaluable, riesgo/cuota backend, informes guardados y móvil390px. El recorrido live comprueba catálogo vacío y configuración pendiente, sin ficción.
+Una captura inicial tras redimensionar incluía la transición de salida de la barra lateral; se regeneró con transiciones desactivadas y se revisó. La prueba de error inicialmente confundía el aviso con el anunciador accesible de Next.js; el selector se hizo específico y el reintento pasó. No se relajó el comportamiento probado ni se ocultaron errores.
 
-## Revisión visual e incidencias resueltas
+Las capturas anteriores de dashboard/riesgo se regeneran desde demo explícito; las nuevas comparaciones históricas contienen equipos/resultados reales de OpenFootball. Ninguna captura demuestra calendario vigente, rendimiento predictivo ni conformidad WCAG completa.
 
-Se revisaron visualmente `risk-card-desktop.png`, `risk-card-mobile.png` y `live-pending.png`, generados por el navegador. Las fichas distinguen porcentajes, cuota teórica, incertidumbre y muestra; tipografía y columnas se adaptan a390px. La prueba detectó desbordamiento transitorio en las barras Recharts al redimensionar: se acotó el contenedor del gráfico y desactivó su animación, sin ocultar desbordamientos globales. La misma comprobación de ancho pasó después.
+## Preservación y estado externo
 
-Capturas adicionales: `dashboard-desktop.png`, `dashboard-mobile.png`, `risk-desktop.png`, `risk-mobile.png`. Todas las pantallas con partidos usan demo explícito; la captura live muestra ausencia de datos. No son maquetas ni pruebas de cobertura real. Las capturas no demuestran por sí solas conformidad WCAG completa.
+Respaldo local permanente: `.backups/before-competition-pilot-20261027-160100/`, fuentes y tres copias SQLite consistentes, excluido de Git. Comparación detallada en `competition-data-preservation.json`: cada fila anterior sigue presente e idéntica. Base principal: **704 → 1084 partidos**, 380 adiciones reales; otras dos bases: 704 cada una. Publicaciones anteriores: **56/28/28**, sin cambios en entradas, modelo, fecha o probabilidades.
 
-## Preservación y límites externos
+La base verificada anterior está en el commit local `ebcba74`; la entrega funcional se conserva en el commit siguiente. No se hizo push ni despliegue. El control diff --check se aplica a los cambios de esta fase; la migración 001 conserva su whitespace histórico sin editarse.
 
-Antes de editar se guardaron fuentes y respaldos SQLite consistentes en `/private/tmp/sportbot-before-risk-20261027`. Publicaciones originales: backend/sportbot.db **56**, backend/sportbot.bootstrap.db **28**, frontend/sportbot.db **28**. Todas permanecen intactas. `data-preservation-check.json` incluye recuentos y hashes por tabla, sin contenido privado. Ese respaldo temporal requiere una copia permanente para conservación a largo plazo.
+**Validado con datos reales:** importación y consulta de una temporada histórica pública CC0, fijada por revisión/hash. Alcance, licencia y fecha en REAL_DATA_PILOT.md. No equivale a conexión API-Football ni a calendario actualizado.
 
-Git sigue sin commits, con archivos sin rastrear; por eso `git diff --check` no representa una revisión completa de cambios. No se hizo reset/clean, borrado de datos, push ni despliegue. Se conservan las migraciones previas y los datos sintéticos con su etiqueta original.
+**Bloqueado por configuración externa:** API_FOOTBALL_KEY ausente; sin validación de cuenta/plan/temporada actual, OpenAI real o Supabase/Auth remoto. No se eludieron restricciones ni se renombró demo como real. No hay calibración real validada, incertidumbre paramétrica ni modelo conjunto; NBA sigue reservado.
 
-Bloqueado por configuración: API-Football con cuenta/plan reales, OpenAI con modelo real y Supabase remoto/Auth. No había .env local ni variables de credenciales disponibles en el alcance revisado. El código y los transportes simulados no se declaran integraciones reales validadas. El alcance inicial configurable es Premier League39/2024 (histórico); falta comprobar acceso y seleccionar temporada vigente si el plan la admite. No se importó dataset alternativo ni se disfrazó ficción.
-
-Quedan sin implementar calibración real validada, incertidumbre paramétrica, modelo conjunto, autenticación multiusuario, correcciones auditadas de resultados y NBA. No se activó scheduler. Los procesos temporales de E2E se cerraron automáticamente; la instancia PostgreSQL creada para esta verificación se detiene al cerrar el trabajo, conservando sus archivos de prueba.
-
-Comandos vigentes: README, DEVELOPMENT y OPERATIONS. La siguiente ejecución real precisa configurar la clave localmente y ejecutar `python -m app.jobs.runner league`, contrastar la respuesta y acumular publicaciones prospectivas antes de evaluar rendimiento.
+Los servidores E2E se cierran automáticamente. La instancia PostgreSQL local nueva usada para estas pruebas se detiene al cerrar el trabajo; sus archivos desechables se conservan. Comandos de reproducción en README y DEVELOPMENT; siguiente tarea y motivo en ROADMAP.

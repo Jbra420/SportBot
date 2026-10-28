@@ -14,6 +14,14 @@ Frontend: `/analisis` ofrece selección/comparación, paginación de encuentros,
 
 ## Datos y compatibilidad
 
+`services/analysis.py` calcula rendimiento descriptivo desde resultados almacenados, sin depender de publicaciones ni del proveedor de red. `schemas/analysis.py` fija su contrato. Las consultas por competición/temporada y el calendario filtrado residen en Store; búsqueda y paginación del catálogo se ejecutan en SQL. Se conserva Store porque estas consultas comparten el mismo núcleo de persistencia; no se crean repositorios vacíos.
+
+`features/analysis/` contiene la vista de competición y una comparación reutilizada en la ficha del encuentro. El backend calcula las estadísticas; el frontend selecciona localía y presenta resultados. Se elimina la forma duplicada de la ficha, dando prioridad al contexto deportivo, resultados y datos observados; riesgo y probabilidades permanecen como módulos secundarios.
+
+El importador offline `jobs/import_openfootball.py` valida una fuente CC0 fijada y sus correspondencias explícitas. El dataset, manifiesto y licencia se conservan en `backend/data/openfootball/` y se incluyen en el paquete. No es un proveedor de respaldo automático ni se fusiona con API-Football por nombres. La migración incremental 004 registra su procedencia. Las lecturas reales abarcan proveedores distintos de demo; los detalles externos solo se solicitan para IDs API-Football.
+
+`Game.time_precision` es aditivo y vale `exact` por defecto para snapshots anteriores. El historial nuevo usa `date`: el ancla UTC de almacenamiento no representa un kickoff verificado. Interfaz y forma respetan esa precisión; modelo y riesgo se abstienen para objetivos sin hora exacta. No se reescriben snapshots previos.
+
 `catalog_entities` es el registro canónico de identidad y atributos de catálogo; `external_ids` relaciona proveedores sin fusiones por nombre. `games.payload` contiene el snapshot operativo. Las tablas tipadas PostgreSQL de catálogo/detalles/mercados son proyecciones por triggers: no son otro origen independiente. Se conserva este diseño porque simplificarlo ahora exigiría migrar referencias y lectores sin un beneficio probado para una sola liga. SQLite conserva el núcleo ORM y JSON; no simula RLS ni las proyecciones PostgreSQL.
 
 La migración 003 añade `risk_assessments`, FK, índice, RLS y trigger de inmutabilidad. No se editan migraciones previas. SQLite añade esa tabla al abrir una base antigua y protege UPDATE/DELETE mediante triggers. Los snapshots históricos siguen con su modelo original; solo nuevas publicaciones usan Poisson 1.1.0. La inicialización demo no toca datos reales y live jamás inicializa demo por falta de clave.

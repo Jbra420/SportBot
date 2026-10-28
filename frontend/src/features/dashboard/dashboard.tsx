@@ -27,7 +27,13 @@ import {
   predictionSchema,
   type Game,
 } from "@/types/domain";
-import { cn, formatDate, localDate, percent } from "@/lib/utils";
+import {
+  cn,
+  formatDate,
+  formatEventDate,
+  localDate,
+  percent,
+} from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +69,8 @@ function Featured({ game }: { game: Game }) {
         </div>
       </div>
       <p className="text-center text-xs text-slate-400">
-        {formatDate(game.starts_at)} · UTC−5
+        {formatEventDate(game)} ·{" "}
+        {game.time_precision === "date" ? "Hora sin verificar" : "UTC−5"}
       </p>
       <div className="mt-6 flex items-center justify-between text-xs">
         <span className="text-slate-300">Probabilidades 1X2</span>
@@ -445,7 +452,12 @@ export function Dashboard() {
                 <ErrorState message={games.error} retry={games.reload} />
               </div>
             ) : items.length === 0 ? (
-              <EmptyState />
+              <div className="pb-6 text-center">
+                <EmptyState />
+                <Link href="/competiciones" className="text-sm text-blue-400">
+                  Explorar historial y competiciones →
+                </Link>
+              </div>
             ) : (
               Object.entries(groups).map(
                 ([id, rows]) =>

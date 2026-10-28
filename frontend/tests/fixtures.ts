@@ -27,6 +27,7 @@ export const game: Game = {
     external_id: null,
   },
   starts_at: "2026-10-27T23:00:00Z",
+  time_precision: "exact",
   status: "scheduled",
   home_score: null,
   away_score: null,

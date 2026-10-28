@@ -96,6 +96,8 @@ async def run_job(
         elif kind in {"statistics", "injuries", "lineups"}:
             games = service.games(day=day, page_size=10000).items
             for game in games:
+                if not game.source.id.startswith("api-football:"):
+                    continue
                 rows = await provider.optional(game, kind)
                 store.save_detail(
                     game.id,

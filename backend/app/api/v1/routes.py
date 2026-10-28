@@ -1,6 +1,6 @@
 import secrets
+from datetime import UTC, datetime
 from datetime import date as Date
-from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -11,6 +11,7 @@ from app.ai.chat import respond
 from app.core.errors import DomainError
 from app.jobs.runner import run_job
 from app.repositories.risk import get_report, save_reports
+from app.schemas.analysis import CompetitionAnalysis
 from app.schemas.domain import (
     AccumulatorInput,
     AccumulatorResult,
@@ -25,6 +26,7 @@ from app.schemas.domain import (
 )
 from app.schemas.risk import RiskComparison, RiskInput, RiskReport
 from app.services.accumulators import analyze_accumulator
+from app.services.analysis import analyze_competition
 from app.services.risk import analyze_risk, compare_risks
 
 router = APIRouter(prefix="/api/v1")
@@ -36,6 +38,7 @@ def service(request: Request):
 
 @router.get("/health")
 def health(request: Request, svc=Depends(service)) -> dict:
+    _, stored_games, _ = svc.store.query_games(svc.settings.demo, svc.zone, page_size=1)
     return {
         "status": "ok",
         "version": "0.1.0",
@@ -58,11 +61,14 @@ def health(request: Request, svc=Depends(service)) -> dict:
         },
         "local_only": True,
         "data": {
+            "stored_games": stored_games,
             "mode": svc.settings.data_provider_mode,
             "league": svc.settings.football_league_id,
             "season": svc.settings.football_season,
             "message": "Datos ficticios de demostración."
             if svc.settings.demo
+            else "Datos reales almacenados disponibles. La conexión actual a API-Football sigue sin verificar."
+            if stored_games
             else "Acceso externo sin verificar. Sincroniza la liga configurada."
             if svc.settings.api_football_key.get_secret_value()
             else "Configuración pendiente: API_FOOTBALL_KEY en backend/.env. No se cargan datos demo.",
@@ -85,18 +91,63 @@ def countries(svc=Depends(service)) -> list[dict]:
 
 @router.get("/competitions", response_model=Page[Competition])
 def competitions(
-    country: str | None = None,
+    country: str | None = Query(None, max_length=100),
+    search: str | None = Query(None, max_length=100),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=100),
     svc=Depends(service),
 ):
-    rows = [c for c in svc.competitions() if country is None or c.country == country]
+    rows, total = svc.store.query_competitions(
+        svc.settings.demo, country=country, search=search, page=page, page_size=page_size
+    )
     return Page(
-        items=rows[(page - 1) * page_size : page * page_size],
-        total=len(rows),
+        items=rows,
+        total=total,
         page=page,
         page_size=page_size,
         demo=svc.settings.demo,
+    )
+
+
+@router.get("/competitions/{id}/analysis", response_model=CompetitionAnalysis)
+def competition_analysis(
+    id: UUID,
+    season: int | None = Query(None, ge=2000, le=2100),
+    window: int = Query(5, ge=1, le=20),
+    svc=Depends(service),
+):
+    return analyze_competition(svc, id, season, window)
+
+
+@router.get("/competitions/{id}/games", response_model=Page[Game])
+def competition_games(
+    id: UUID,
+    season: int | None = Query(None, ge=2000, le=2100),
+    period: Literal["upcoming", "finished", "all"] = "upcoming",
+    team: UUID | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    svc=Depends(service),
+):
+    catalog = svc.store.competition(id, svc.settings.demo)
+    season = catalog.season if season is None else season
+    if season not in svc.store.competition_seasons(id, svc.settings.demo):
+        raise DomainError("Temporada sin datos almacenados para esta competición", 404)
+    now = datetime.now(UTC)
+    return svc.games(
+        competition=id,
+        season=season,
+        team=team,
+        page=page,
+        page_size=page_size,
+        status="scheduled"
+        if period == "upcoming"
+        else "finished"
+        if period == "finished"
+        else None,
+        after=now if period == "upcoming" else None,
+        before=now if period == "finished" else None,
+        descending=period == "finished",
     )
 
 
@@ -127,6 +178,14 @@ def games(
 @router.get("/games/{id}", response_model=Game)
 def game(id: UUID, svc=Depends(service)):
     return svc.game(id)
+
+
+@router.get("/games/{id}/analysis", response_model=CompetitionAnalysis)
+def game_analysis(id: UUID, window: int = Query(5, ge=1, le=20), svc=Depends(service)):
+    game = svc.game(id)
+    return analyze_competition(
+        svc, game.competition.id, game.competition.season, window, context_game=game
+    )
 
 
 @router.get("/games/{id}/statistics", response_model=DetailBlock)

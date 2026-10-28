@@ -4,10 +4,13 @@ Base: `http://localhost:8000/api/v1`; Swagger `/docs`; contrato completo `/opena
 
 | Método | Ruta | Comportamiento |
 |---|---|---|
-| GET | `/health` | Modo, configuración sin validar, liga/temporada, mensaje de disponibilidad; nunca revela claves |
-| GET | `/sports`, `/countries`, `/competitions` | Catálogo almacenado; NBA reservado; competiciones con country/page/page_size |
+| GET | `/health` | Modo, stored_games, configuración sin validar y disponibilidad almacenada; nunca revela claves |
+| GET | `/sports`, `/countries`, `/competitions` | Catálogo almacenado; competiciones con country/search literal/page/page_size |
+| GET | `/competitions/{id}/analysis` | season opcional, window 1–20 (defecto 5); rendimiento descriptivo, localías, forma y cobertura |
+| GET | `/competitions/{id}/games` | season, period upcoming/finished/all, team UUID, page/page_size; calendario independiente de la jornada actual |
 | GET | `/games` | date, competition UUID, country, search literal, status, sport, page/page_size; filtros SQL |
 | GET | `/games/{id}` | Identidad, marcador, fuente, actualización y fecha observada de finalización |
+| GET | `/games/{id}/analysis` | Contexto de los dos equipos antes del partido, objetivo excluido y corte de observación; window 1–20 |
 | GET | `/games/{id}/form` | Historial de misma liga/temporada y corte temporal; limit 1–20 |
 | GET | `/games/{id}/statistics`, `/injuries`, `/lineups` | Bloques disponibles o vacíos explícitos |
 | GET | `/games/{id}/predictions` | Snapshot original publicado, sin entradas voluminosas; no calcula ni escribe |
@@ -23,6 +26,12 @@ Base: `http://localhost:8000/api/v1`; Swagger `/docs`; contrato completo `/opena
 `date` usa YYYY-MM-DD en APP_TIMEZONE (America/Guayaquil). Timestamps con offset; page desde 1 y page_size hasta 100. `items`, `total`, `page`, `page_size`, `demo` describen listas. Los bloques opcionales usan `available`, `items`, `message`, `source`. Ausencia de registros no demuestra ausencia de lesiones.
 
 El marcador final `home_score`/`away_score` se distingue de `regulation_home`/`regulation_away`, utilizados por el modelo y la forma de 90 minutos. Nunca se entrenan prórrogas o penaltis como goles reglamentarios.
+
+`time_precision=exact|date` distingue hora acreditada de fecha sin hora; snapshots anteriores asumen exact por compatibilidad. Con date, no muestres la hora del ancla técnica `starts_at`. Las importaciones nuevas conservan la fecha real de adquisición en source.updated_at/finished_at; no tienen disponibilidad histórica inventada.
+
+El análisis devuelve `counts`, `teams` (overall/home/away), `coverage`, `sources`, `limitations` y estado demo/configuration_pending/no_data/historical/stored_data. Promedios sin muestra son null; ceros de recuento son observaciones, no tasas. Los promedios abarcan toda la temporada elegible; window limita solo la forma reciente, ordenada de más reciente a más antigua. La tabla no es una clasificación oficial. Cobertura declarada y encuentros consultados/con registros se informan por separado. Una temporada inexistente devuelve 404; demo y real no se cruzan.
+
+`get_competition_analysis` añade una herramienta IA de lectura: competition_id, season, team_ids (hasta dos) y window (1–10 para acotar el resultado). Devuelve catálogo de IDs de equipos y estadísticas seleccionadas; la forma detallada se limita al total, conservando métricas por localía. El límite de salida de herramientas sigue siendo 16KB.
 
 ## Riesgo
 

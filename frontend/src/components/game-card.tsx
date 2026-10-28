@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import type { Game, Team } from "@/types/domain";
-import { formatTime } from "@/lib/utils";
+import { formatTime, formatEventDate } from "@/lib/utils";
 export const statusLabels = {
   scheduled: "Programado",
   live: "En vivo",
@@ -44,7 +44,11 @@ export function GameCard({ game }: { game: Game }) {
       aria-label={`Analizar ${game.home.name} contra ${game.away.name}`}
     >
       <div className="game-time">
-        <strong>{formatTime(game.starts_at)}</strong>
+        <strong>
+          {game.time_precision === "date"
+            ? formatEventDate(game)
+            : formatTime(game.starts_at)}
+        </strong>
         <StatusBadge game={game} />
       </div>
       <div className="game-team home">

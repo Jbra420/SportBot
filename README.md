@@ -1,8 +1,8 @@
 # SportBot
 
-Espacio local de análisis de riesgo deportivo: selecciona encuentro, mercado y escenario, consulta su probabilidad estimada, posibilidad de fallo, cuota justa y fundamento. La incertidumbre de la estimación se muestra por separado. **Modelo experimental / validación insuficiente**. No publica garantías ni ejecuta apuestas.
+Plataforma local de análisis deportivo: consulta competiciones, compara equipos por temporada y localía y explora resultados, forma reciente y fuentes. El análisis de riesgo y las cuotas teóricas son módulos complementarios, con **modelo experimental / validación insuficiente**. No publica garantías ni ejecuta apuestas.
 
-El modo predeterminado es **real**. Sin credenciales o sin partidos sincronizados muestra configuración pendiente/datos ausentes; nunca activa ficción como sustituto. El demo es una opción deliberada de desarrollo, identificada y separada de los datos y métricas reales. Los datos históricos existentes se conservan.
+El modo predeterminado es **real**. Consulta las observaciones reales almacenadas y distingue ese historial de una conexión externa actual. Si faltan configuración o registros, lo indica explícitamente; nunca activa ficción como sustituto. El demo es una opción deliberada de desarrollo, identificada y separada de los datos y métricas reales. Los datos históricos existentes se conservan.
 
 ## Arranque
 
@@ -27,6 +27,17 @@ Abre [SportBot](http://localhost:3000) y [Swagger](http://localhost:8000/docs). 
 
 ## Una liga real
 
+Ya se incorporó un historial real verificable: **Premier League 2024/25, 380 encuentros y 20 equipos**, de OpenFootball con licencia CC0. Abre **Competiciones → Premier League → Analizar competición**. Incluye resultados de 90 minutos, comparación de equipos, tabla descriptiva, calendario paginado y trazabilidad. Es historial; no representa partidos actuales. Sin zona horaria acreditada, muestra solo fechas y no genera pronósticos retroactivos.
+
+Para reproducir la importación explícita, con `DATA_PROVIDER_MODE=live`:
+
+```bash
+cd "$HOME/Desktop/sportbot/backend"
+.venv/bin/python -m app.jobs.import_openfootball
+```
+
+No necesita clave ni realiza peticiones de red: verifica el dataset fijado que acompaña al proyecto. Reimportar mantiene identidades y snapshots. [Alcance, licencia y límites del piloto](docs/REAL_DATA_PILOT.md).
+
 Configura localmente `API_FOOTBALL_KEY`, `DATA_PROVIDER_MODE=live`, `FOOTBALL_LEAGUE_ID` y `FOOTBALL_SEASON`. No compartas secretos por chat. El ejemplo selecciona **Premier League, ID 39, temporada 2024/25**, como alcance histórico inicial; no representa calendario vigente. Debe verificarse su acceso con la cuenta. Para próximos encuentros necesitarás una temporada vigente admitida por el plan.
 
 ```bash
@@ -38,7 +49,7 @@ cd "$HOME/Desktop/sportbot/backend"
 .venv/bin/python -m app.jobs.runner evaluate
 ```
 
-`league` consulta el estado del plan sin guardar datos personales, comprueba liga/temporada/cobertura e ingiere equipos y el calendario de esa temporada, incluidos resultados y próximos encuentros si existen. Conserva identidades idempotentes, fuente y momento observado. El presupuesto compartido es 80 solicitudes/día UTC, incluidos reintentos. No se declara validada ninguna cuenta externa: en esta sesión no hubo claves configuradas ni ingesta real.
+`league` consulta el estado del plan sin guardar datos personales, comprueba liga/temporada/cobertura e ingiere equipos y el calendario de esa temporada, incluidos resultados y próximos encuentros si existen. Conserva identidades idempotentes, fuente y momento observado. El presupuesto compartido es 80 solicitudes/día UTC, incluidos reintentos. La importación OpenFootball está ejecutada; el acceso a API-Football sigue sin validar por falta de clave.
 
 Para explorar ficción explícita, usa `DATA_PROVIDER_MODE=demo` y preferiblemente `DATABASE_URL=sqlite:///./sportbot.demo.db`, conservando cualquier base anterior.
 
@@ -50,9 +61,9 @@ La cuota justa individual se calcula solo en backend, `1/p` para probabilidades 
 
 ## Persistencia y servicios
 
-SQLite funciona localmente. PostgreSQL/Supabase necesita `DATABASE_URL` exclusivamente servidor y las migraciones `202610270001`, `002` y **003** en orden, más `seed.sql`. Para una instalación previa aplica solo la migración nueva, sin reaplicar ni modificar las anteriores. Las variables Supabase URL/service role no configuran por sí solas esta conexión SQL. RLS y prohibición de modificar publicaciones se conservan.
+SQLite funciona localmente. PostgreSQL/Supabase necesita `DATABASE_URL` exclusivamente servidor y las migraciones `202610270001` a **004** en orden, más `seed.sql`. Para una instalación previa aplica solo las pendientes. La 004 registra OpenFootball, sin modificar tablas ni publicaciones. Las variables Supabase URL/service role no configuran por sí solas esta conexión SQL. RLS y prohibición de modificar publicaciones se conservan.
 
-El asistente requiere `OPENAI_API_KEY` y `OPENAI_MODEL` compatibles con Responses/function calling. Usa 13 herramientas de lectura, incluido riesgo; límites, presupuestos y aislamiento local. Sin configuración devuelve 503.
+El asistente requiere `OPENAI_API_KEY` y `OPENAI_MODEL` compatibles con Responses/function calling. Usa 14 herramientas de lectura, incluidos rendimiento de competiciones y riesgo; límites, presupuestos y aislamiento local. Sin configuración devuelve 503.
 
 ## Estructura y verificación
 
@@ -60,14 +71,14 @@ El asistente requiere `OPENAI_API_KEY` y `OPENAI_MODEL` compatibles con Response
 backend/app/
   api/v1/             # Contratos REST y autorización
   core/ db/           # Configuración, ORM, integridad
-  schemas/            # domain.py y risk.py
+  schemas/            # domain.py, analysis.py y risk.py
   repositories/       # store.py: acceso existente; risk.py: informes append-only
-  services/           # sports, risk, odds, accumulators
+  services/           # sports, analysis, risk, odds, accumulators
   providers/ jobs/    # Datos externos y trabajos manuales
   predictions/ ai/    # Modelado/evaluación y herramientas
 frontend/src/
-  app/                # Rutas pequeñas; /analisis y compatibilidad /pronosticos
-  features/           # Pantallas; risk/ comparte RiskCard con la ficha
+  app/                # Rutas pequeñas; /competiciones/[id], /analisis
+  features/           # analysis/ comparte comparación; risk/ comparte RiskCard
   components/ hooks/ lib/ services/ types/
 supabase/migrations/ docs/ ops/
 ```
@@ -83,6 +94,7 @@ npm run lint
 npm run build
 PLAYWRIGHT_BROWSERS_PATH=../.playwright npm run test:e2e
 PLAYWRIGHT_BROWSERS_PATH=../.playwright npm run test:e2e:live
+PLAYWRIGHT_BROWSERS_PATH=../.playwright SPORTBOT_E2E_HISTORICAL=1 npm run test:e2e
 ```
 
 Playwright crea una SQLite temporal por ejecución y exige puertos libres. PostgreSQL de pruebas requiere `SPORTBOT_TEST_DATABASE_URL` apuntando exclusivamente a una base local desechable migrada y con demo cargado.

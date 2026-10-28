@@ -104,6 +104,8 @@ def analyze_risk(service, game_id, market: str, *, as_of=None) -> RiskReport:
         reason = prediction.reason or "No hay snapshot probabilístico publicado evaluable."
     elif prediction.model != "football-poisson" or prediction.version not in {"1.0.0", "1.1.0"}:
         reason = "Modelo/versión sin contrato de riesgo verificado."
+    elif game.time_precision != "exact":
+        reason = "Solo se conoce la fecha del evento; hora de inicio sin verificar."
     elif game.status != Status.scheduled or timestamp >= game.starts_at:
         reason = "Análisis previo al partido: el evento ya comenzó o no está programado."
     elif prediction.created_at >= game.starts_at:

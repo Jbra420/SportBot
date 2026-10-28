@@ -1,6 +1,6 @@
 # Persistencia e integridad
 
-SQLite local crea el núcleo ORM; PostgreSQL usa exclusivamente migraciones versionadas. Para instalaciones nuevas aplica `202610270001_initial.sql`, `202610270002_detail_projections.sql`, `202610270003_risk_assessments.sql` y `seed.sql`. En instalaciones previas aplica solamente pendientes. No edites ni reapliques migraciones iniciales sobre tablas existentes.
+SQLite local crea el núcleo ORM; PostgreSQL usa exclusivamente migraciones versionadas. Para instalaciones nuevas aplica las migraciones `202610270001_initial.sql`, `002_detail_projections.sql`, `003_risk_assessments.sql`, `004_openfootball_source.sql` y `seed.sql`. En instalaciones previas aplica solamente pendientes. No edites ni reapliques migraciones iniciales sobre tablas existentes.
 
 Identidades UUID canónicas en `catalog_entities`; correspondencias UNIQUE(provider,kind,external_id) en `external_ids`. Los upserts son atómicos por dialecto; no se fusionan equipos por nombre. Para una correspondencia verificada antes de importar otro proveedor:
 
@@ -33,3 +33,7 @@ RLS habilitado en todas las tablas; anon/authenticated carecen de escritura admi
 `DATABASE_URL` configura PostgreSQL/Supabase (psycopg y TLS para remoto). SUPABASE_URL/SERVICE_ROLE_KEY no configuran esta persistencia. Los roles anon/authenticated y auth.uid() deben existir; el entorno de prueba local utiliza sustitutos, sin demostrar Supabase Auth remoto.
 
 Los resultados oficiales corregidos necesitan un flujo de revisión futuro: no se sobrescriben liquidaciones. Las proyecciones históricas de bajas no se depuran cuando desaparecen del feed; el snapshot game_details vigente es la referencia operativa. No hay bloqueo distribuido de jobs completos: ejecutarlos sin solapamiento.
+
+El piloto OpenFootball añade provider=openfootball, identidades externas del manifiesto y 380 snapshots reales en la base principal, conservando todas las filas previas. La 004 solo inserta la fuente con ON CONFLICT DO NOTHING. `time_precision` se guarda en JSON y es compatible con snapshots antiguos. Los IDs de equipos/competición son específicos de la fuente; vincularlos a API-Football exige correspondencias verificadas antes de ingerir la segunda fuente, sin fusionar por nombre.
+
+El respaldo permanente de esta fase está en `.backups/before-competition-pilot-20261027-160100/`, ignorado por Git. `competition-data-preservation.json` compara todas las filas originales con el estado posterior y acredita adiciones sin cambios ni eliminaciones. Las 56/28/28 publicaciones originales siguen intactas. El respaldo está en el mismo disco: para recuperación ante fallo físico se requiere una copia externa gestionada por el usuario.

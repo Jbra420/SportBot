@@ -38,8 +38,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const health = useApi("/health", healthSchema);
+  const currentLink = links.find(
+    (l) =>
+      l.href === pathname ||
+      (l.href !== "/" && pathname.startsWith(`${l.href}/`)),
+  );
   const title =
-    links.find((l) => l.href === pathname)?.label ||
+    currentLink?.label ||
     (pathname === "/configuracion" ? "Configuración" : "Análisis de partido");
   return (
     <div className="app-shell">
@@ -65,13 +70,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className={cn("nav-link", pathname === l.href && "active")}
+              className={cn(
+                "nav-link",
+                currentLink?.href === l.href && "active",
+              )}
             >
               <l.icon size={18} />
               {l.label}
               {l.href === "/asistente" ? (
                 <span className="ai-tag">IA</span>
-              ) : pathname === l.href ? (
+              ) : currentLink?.href === l.href ? (
                 <ChevronRight className="ml-auto" size={14} />
               ) : null}
             </Link>
@@ -147,9 +155,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
               {health.data
                 ? health.data.demo
                   ? "Datos demo"
-                  : health.data.providers.football === "not_configured"
-                    ? "Datos reales pendientes"
-                    : "Acceso externo sin verificar"
+                  : health.data.data.stored_games > 0
+                    ? "Datos reales almacenados"
+                    : health.data.providers.football === "not_configured"
+                      ? "Datos reales pendientes"
+                      : "Acceso externo sin verificar"
                 : "Conectando API"}
             </Link>
             <span className="topbar-divider" />
@@ -165,8 +175,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               role="status"
               className="mb-5 rounded-lg border border-blue-500/20 bg-blue-500/5 p-4 text-sm leading-6 text-slate-300"
             >
-              {health.data.data.message} Liga {health.data.data.league} ·
-              temporada {health.data.data.season}.
+              {health.data.data.message} Configuración API: liga{" "}
+              {health.data.data.league} · temporada {health.data.data.season}.
             </div>
           )}
           {children}

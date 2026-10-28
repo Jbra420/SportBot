@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -60,6 +60,7 @@ class Game(StrictModel):
     home: Team
     away: Team
     starts_at: AwareDatetime
+    time_precision: Literal["exact", "date"] = "exact"
     status: Status
     home_score: int | None = Field(default=None, ge=0)
     away_score: int | None = Field(default=None, ge=0)

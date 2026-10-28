@@ -97,6 +97,13 @@ def predict(game: Game, history: list[Game], cutoff: datetime | None = None) -> 
         return Prediction(
             **base, available=False, reason="Modelo exclusivo de fútbol", warnings=warnings
         )
+    if game.time_precision != "exact":
+        return Prediction(
+            **base,
+            available=False,
+            reason="Hora de inicio sin verificar: solo se conoce la fecha.",
+            warnings=warnings,
+        )
     if len(eligible) < 40:
         return Prediction(
             **base,

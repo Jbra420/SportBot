@@ -44,6 +44,12 @@ class SportsService:
         sport: str = "football",
         page: int = 1,
         page_size: int = 50,
+        *,
+        season: int | None = None,
+        team: UUID | None = None,
+        after: datetime | None = None,
+        before: datetime | None = None,
+        descending: bool = False,
     ) -> Page[Game]:
         games, total, updated_at = self.store.query_games(
             self.settings.demo,
@@ -56,6 +62,11 @@ class SportsService:
             sport=sport,
             page=page,
             page_size=page_size,
+            season=season,
+            team=team,
+            after=after,
+            before=before,
+            descending=descending,
         )
         return Page(
             items=games,

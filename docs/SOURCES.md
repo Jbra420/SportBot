@@ -23,3 +23,11 @@ Las versiones realmente instaladas figuran en `backend/uv.lock` y `frontend/pack
 - Referencias UX: [Opta Analyst](https://theanalyst.com/competition/premier-league), [Sofascore](https://www.sofascore.com/) y [Smarkets](https://help.smarkets.com/hc/en-gb/articles/214058369-How-to-calculate-implied-probability-in-betting). Criterios, limitaciones y cambios aplicados en PRODUCT_REFERENCES.md. No son datasets importados.
 
 No hubo claves locales disponibles para validar API-Football/OpenAI/Supabase remoto. No se descargó ni rebautizó ficción como datos reales.
+
+## Piloto de historial real (2026-10-27)
+
+- [OpenFootball football.json](https://github.com/openfootball/football.json): fuente de resultados reales, dedicada al dominio público mediante CC0. Consulta del archivo y licencia desde GitHub; no se hizo scraping de sitios de terceros.
+- [Dataset Premier League 2024/25, revisión fijada](https://github.com/openfootball/football.json/blob/6a225eabc8be1f7e354faa55befe790fea93332d/2024-25/en.1.json): 380 encuentros, 20 equipos; copia exacta con SHA-256 y blob SHA en backend/data/openfootball/manifest.json.
+- [Licencia CC0 de la misma revisión](https://github.com/openfootball/football.json/blob/6a225eabc8be1f7e354faa55befe790fea93332d/LICENSE.md): copia local junto al dataset.
+
+Esta fase sí incorpora historial real. No acredita calendario actual, conexión API-Football, datos opcionales ni disponibilidad previa a los encuentros. La fuente no declara zona horaria del campo time; se conserva el archivo original y solo se publica la fecha. El manifiesto registra adquisición y revisión; el commit de origen no se interpreta como momento histórico de disponibilidad dentro de SportBot.

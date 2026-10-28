@@ -24,7 +24,7 @@ async def test_idempotent_prediction_job_and_sync_logs(service):
 
 
 def test_all_tools_are_registered_and_read_only(service, upcoming):
-    assert len(TOOL_MODELS) == 13
+    assert len(TOOL_MODELS) == 14
     assert execute("get_game_details", {"game_id": str(upcoming.id)}, service)["id"] == str(
         upcoming.id
     )

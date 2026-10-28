@@ -1,5 +1,7 @@
 # Ingesta y operación
 
+Importación histórica offline, explícita y sin credenciales: con modo live, ejecuta `.venv/bin/python -m app.jobs.import_openfootball` desde backend. Comprueba el SHA-256, 380 encuentros/20 equipos, marcadores reglamentarios y correspondencias revisadas antes de escribir. Registra sync_runs; repetir no duplica ni retrofecha. Un fallo durante escritura deja progreso confirmado y log de error; repetir es idempotente. Detalles y licencia: REAL_DATA_PILOT.md. No se activa como fallback de API-Football.
+
 Jobs manuales desde backend con virtualenv. Cada ejecución registra sync_runs y errores saneados; no se inventa next_run_at. No hay scheduler dentro de ASGI. Las plantillas systemd se conservan sin activar.
 
 | Trabajo | Alcance |

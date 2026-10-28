@@ -2,7 +2,7 @@
 
 Backend Python >=3.12 con FastAPI, Pydantic v2, SQLAlchemy 2/psycopg, httpx, numpy/scipy/pandas y SDK oficial OpenAI. Frontend Next.js 16.4.3, React 19.3.1, Zod 4.6.7, Recharts 3.10.1, Vitest 3.2.7 y Playwright 1.64.1. Los lockfiles fijan versiones; esta evolución no agrega paquetes ni actualiza dependencias. Se sustituyen declaraciones `latest` por sus versiones bloqueadas.
 
-Un solo Git raíz, backend/frontend independientes. No hay commits todavía: revisar y crear un primer commit es trabajo pendiente. `.env`, SQLite, cachés, virtualenv, node_modules, builds y resultados temporales están ignorados. No se deben borrar para cambiar de modo: configura otra DATABASE_URL si quieres otra base.
+Un solo Git raíz, backend/frontend independientes. El commit local `ebcba74` conserva la base verificada anterior al piloto deportivo. `.env`, SQLite, `.backups/`, cachés, virtualenv, node_modules, builds y resultados temporales están ignorados. No se deben borrar para cambiar de modo: configura otra DATABASE_URL si quieres otra base.
 
 | Variable backend | Uso |
 |---|---|
@@ -20,7 +20,7 @@ Un solo Git raíz, backend/frontend independientes. No hay commits todavía: rev
 | API_DAILY_BUDGET | 80 solicitudes/día UTC compartidas, reintentos incluidos |
 | CHAT_REQUESTS_PER_HOUR | 10 por hora UTC del espacio local |
 | CHAT_DAILY_TOKEN_BUDGET | 100000 unidades conservadoras reservadas, no facturación exacta |
-| CHAT_MAX_TOOL_CALLS | 6 por consulta, rango 1–12; catálogo de 13 herramientas |
+| CHAT_MAX_TOOL_CALLS | 6 por consulta, rango 1–12; catálogo de 14 herramientas |
 | CHAT_MAX_OUTPUT_TOKENS | 1200 por llamada, rango 100–4000 |
 
 Frontend solo recibe `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1`. Nunca introducir claves con NEXT_PUBLIC. Configuración no equivale a conexión externa validada. Formateo de fecha/hora centralizado en lib/utils; preferencia compacta en localStorage.
@@ -41,6 +41,7 @@ npm run lint
 npm run build
 PLAYWRIGHT_BROWSERS_PATH=../.playwright npm run test:e2e
 PLAYWRIGHT_BROWSERS_PATH=../.playwright npm run test:e2e:live
+PLAYWRIGHT_BROWSERS_PATH=../.playwright SPORTBOT_E2E_HISTORICAL=1 npm run test:e2e
 ```
 
 Si falta Chromium: `PLAYWRIGHT_BROWSERS_PATH=../.playwright npx playwright install chromium`. Usa Chromium completo (headless shell falló con ICU en esta Mac). Build con Webpack; no instala fuentes remotas. Playwright requiere 8000/3000 libres, arranca servidores propios y no reutiliza instancias ajenas. Cada ejecución crea una SQLite en tmpdir, vacía antes de iniciar. Live E2E elimina claves y comprueba configuración pendiente; no prueba una cuenta externa.
@@ -48,3 +49,5 @@ Si falta Chromium: `PLAYWRIGHT_BROWSERS_PATH=../.playwright npx playwright insta
 Pruebas PostgreSQL: apunta SPORTBOT_TEST_DATABASE_URL solo a instancia desechable, aplica migraciones/seed y carga demo con CLI, DATA_PROVIDER_MODE=demo y DATABASE_URL de esa instancia. Roles anon/authenticated y auth.uid() sustitutos se preparan solo en el cluster local de prueba. Las pruebas no deben usar datos del usuario. El aviso Starlette/httpx previo permanece visible; no se cambia el stack para ocultarlo.
 
 Pruebas nuevas cubren bordes numéricos, informes inmutables, FK/versionado, exclusión demo, modo real vacío, snapshots ausentes, corte de revisiones, evento cambiado/iniciado, comparación e incompatibilidades y lectura SQL. Los transportes API-Football/OpenAI simulados son fixtures y se identifican como tales; no demuestran acceso real.
+
+El recorrido E2E histórico importa el dataset CC0 fijado en su SQLite temporal antes de arrancar FastAPI. No usa mocks para esos partidos ni modifica la base del usuario. Comprueba equipos, estadísticas, localía, paginación, error/reintento, abstención temporal y móvil. `test_analysis.py` verifica además integridad SHA-256, idempotencia y conservación de datos previos. La prueba PostgreSQL de importación abre una transacción exterior con savepoints y revierte todos sus datos de prueba.

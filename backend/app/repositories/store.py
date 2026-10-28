@@ -6,7 +6,7 @@ from datetime import time as day_time
 from uuid import NAMESPACE_URL, UUID, uuid5
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
@@ -31,6 +31,10 @@ from app.schemas.domain import Competition, DetailBlock, Game, Prediction
 class Store:
     def __init__(self, sessions):
         self.sessions = sessions
+
+    @staticmethod
+    def _provider_filter(demo: bool):
+        return GameRecord.provider == "demo" if demo else GameRecord.provider != "demo"
 
     @staticmethod
     def _insert(db, model, values):
@@ -137,6 +141,80 @@ class Store:
                 if r.payload and r.payload.get("demo") == demo
             ]
 
+    def competition(self, identity, demo: bool) -> Competition:
+        with self.sessions() as db:
+            row = db.get(Entity, str(identity))
+            if (
+                row is None
+                or row.kind != "competition"
+                or not row.payload
+                or row.payload.get("demo") != demo
+            ):
+                raise DomainError("Competición no encontrada", 404, "not_found")
+            return Competition.model_validate(row.payload)
+
+    def query_competitions(self, demo: bool, *, country=None, search=None, page=1, page_size=50):
+        conditions = [Entity.kind == "competition", Entity.payload["demo"].as_boolean() == demo]
+        if country:
+            conditions.append(Entity.payload["country"].as_string() == country)
+        if search:
+            pattern = search.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            names = Entity.payload["name"].as_string() + " " + Entity.payload["country"].as_string()
+            conditions.append(func.lower(names).like(f"%{pattern}%", escape="\\"))
+        with self.sessions() as db:
+            total = db.scalar(select(func.count()).select_from(Entity).where(*conditions))
+            rows = db.scalars(
+                select(Entity)
+                .where(*conditions)
+                .order_by(Entity.payload["name"].as_string(), Entity.id)
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            )
+            return [Competition.model_validate(row.payload) for row in rows], total
+
+    def competition_seasons(self, identity, demo: bool) -> list[int]:
+        competition = self.competition(identity, demo)
+        with self.sessions() as db:
+            seasons = db.scalars(
+                select(GameRecord.payload["competition"]["season"].as_integer())
+                .where(
+                    GameRecord.competition_id == str(identity),
+                    self._provider_filter(demo),
+                )
+                .distinct()
+            )
+            return sorted({competition.season, *seasons}, reverse=True)
+
+    def competition_games(self, identity, season: int, demo: bool) -> list[Game]:
+        with self.sessions() as db:
+            return [
+                Game.model_validate(row.payload)
+                for row in db.scalars(
+                    select(GameRecord)
+                    .where(
+                        GameRecord.competition_id == str(identity),
+                        self._provider_filter(demo),
+                        GameRecord.payload["competition"]["season"].as_integer() == season,
+                    )
+                    .order_by(GameRecord.starts_at, GameRecord.id)
+                )
+            ]
+
+    def competition_details(
+        self, identity, season: int, demo: bool
+    ) -> list[tuple[str, DetailBlock]]:
+        with self.sessions() as db:
+            rows = db.execute(
+                select(DetailRecord.kind, DetailRecord.payload)
+                .join(GameRecord, DetailRecord.game_id == GameRecord.id)
+                .where(
+                    GameRecord.competition_id == str(identity),
+                    self._provider_filter(demo),
+                    GameRecord.payload["competition"]["season"].as_integer() == season,
+                )
+            )
+            return [(kind, DetailBlock.model_validate(payload)) for kind, payload in rows]
+
     def save_game(self, game: Game):
         self.save_competition(game.competition)
         for team in (game.home, game.away):
@@ -149,7 +227,7 @@ class Store:
                 away_id=str(game.away.id),
                 starts_at=game.starts_at,
                 status=game.status,
-                provider="demo" if game.source.demo else "api-football",
+                provider="demo" if game.source.demo else game.source.id.split(":", 1)[0],
                 payload=game.model_dump(mode="json"),
                 updated_at=now(),
             )
@@ -161,7 +239,7 @@ class Store:
                 Game.model_validate(row.payload)
                 for row in db.scalars(
                     select(GameRecord)
-                    .where(GameRecord.provider == ("demo" if demo else "api-football"))
+                    .where(self._provider_filter(demo))
                     .order_by(GameRecord.starts_at)
                 )
             ]
@@ -272,9 +350,14 @@ class Store:
         sport="football",
         page=1,
         page_size=50,
+        season=None,
+        team=None,
+        after=None,
+        before=None,
+        descending=False,
     ):
         conditions = [
-            GameRecord.provider == ("demo" if demo else "api-football"),
+            self._provider_filter(demo),
             GameRecord.payload["sport"].as_string() == sport,
         ]
         if day:
@@ -287,6 +370,14 @@ class Store:
             )
         if competition:
             conditions.append(GameRecord.competition_id == str(competition))
+        if season is not None:
+            conditions.append(GameRecord.payload["competition"]["season"].as_integer() == season)
+        if team:
+            conditions.append(or_(GameRecord.home_id == str(team), GameRecord.away_id == str(team)))
+        if after:
+            conditions.append(GameRecord.starts_at > after)
+        if before:
+            conditions.append(GameRecord.starts_at <= before)
         if country:
             conditions.append(GameRecord.payload["competition"]["country"].as_string() == country)
         if search:
@@ -310,7 +401,10 @@ class Store:
             rows = db.scalars(
                 select(GameRecord)
                 .where(*conditions)
-                .order_by(GameRecord.starts_at, GameRecord.id)
+                .order_by(
+                    GameRecord.starts_at.desc() if descending else GameRecord.starts_at,
+                    GameRecord.id,
+                )
                 .offset((page - 1) * page_size)
                 .limit(page_size)
             )

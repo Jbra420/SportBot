@@ -25,9 +25,22 @@ export function formatTime(value: string, timeZone = "America/Guayaquil") {
 export function formatDate(value: string) {
   return new Intl.DateTimeFormat("es-EC", {
     timeZone: "America/Guayaquil",
+    year: "numeric",
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
+}
+export function formatEventDate(event: {
+  starts_at: string;
+  time_precision: "date" | "exact";
+}) {
+  if (event.time_precision === "exact") return formatDate(event.starts_at);
+  return new Intl.DateTimeFormat("es-EC", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(event.starts_at));
 }

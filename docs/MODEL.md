@@ -1,5 +1,11 @@
 # Probabilidad, riesgo e incertidumbre
 
+## Rendimiento descriptivo
+
+La nueva vista deportiva calcula PJ, victorias/empates/derrotas, GF/GC, medias, porterías a cero, partidos con gol y forma reciente, desglosados por localía. Solo admite resultados de 90 minutos finalizados y observados antes del corte. No calcula puntos ni una clasificación oficial; no estima probabilidades a partir de la racha. Promedios sin resultados son null. La ventana limita la forma, no las medias de temporada.
+
+El contexto de un encuentro excluye el objetivo y observaciones posteriores al mínimo entre ahora e inicio. Una importación retrospectiva permite describir la temporada hoy; no reconstruye evidencia previa a cada partido. OpenFootball 2024/25 aporta datos reales, pero su adquisición de 2026 no genera un backtest histórico válido. La hora no acreditada se marca `time_precision=date`; el modelo y el riesgo se abstienen para esos objetivos. No se modifican fórmulas ni ejecuciones publicadas.
+
 ## Modelo Poisson 1.1.0
 
 Se conserva el cálculo de goles independientes de 90 minutos. Solo utiliza resultados reglamentarios finalizados de la misma liga, temporada y modo, excluyendo el objetivo. El cutoff es min(instante de cálculo, inicio). `finished_at` debe precederlo; en datos reales también debe precederlo `source.updated_at`, evitando incorporar revisiones observadas más tarde. La demo sintética conserva su convención de disponibilidad simulada, siempre identificada y sin evidencia real de rendimiento.

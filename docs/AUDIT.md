@@ -1,6 +1,6 @@
 # Auditoría de SportBot
 
-Consulta y línea base: 27 de octubre de 2026, America/Guayaquil. Se leyó íntegramente `PROMPT_CLAUDE_CODE.md`. Repositorio confirmado: `/Users/djbra420/Desktop/sportbot`. No hay AGENTS.md aplicable, commits ni archivos rastreados; todo el código previo estaba sin commit. Copia previa de fuentes y respaldo consistente de las tres SQLite: `/private/tmp/sportbot-before-risk-20261027` (temporal, no sustituye una copia permanente).
+Consulta y línea base: 27 de octubre de 2026, America/Guayaquil. Se leyó íntegramente `PROMPT_CLAUDE_CODE.md`. Repositorio confirmado: `/Users/djbra420/Desktop/sportbot`. No hay AGENTS.md aplicable. Al iniciar la primera auditoría no había commits ni archivos rastreados. En la fase siguiente se guardó una copia permanente local y el commit de base `ebcba74`; los cambios se detallan abajo.
 
 ## Evidencia y decisiones
 
@@ -36,3 +36,17 @@ Línea base repetida: pytest **42 passed, 5 skipped**; PostgreSQL local **5 pass
 Las acciones de la tabla inicial se implementaron. Además, la revisión de navegador encontró desbordamiento transitorio de Recharts al cambiar el ancho: corregido en ProbabilityChart y comprobado a390px. La forma muestra goles reglamentarios por separado del marcador final. Se añadió una regresión para la publicación concurrente mientras se solicita un informe, evitando vínculos a IDs efímeros.
 
 Los pendientes de escala, autenticación, coordinación de jobs completos y validación externa descritos arriba siguen abiertos; no se presentan como resueltos. Resultados finales y conservación por hashes: VERIFICATION.md y data-preservation-check.json.
+
+## Fase siguiente: núcleo de análisis deportivo
+
+Línea base repetida antes de editar: pytest 66 passed/6 skipped y Vitest 12 passed. La aclaración del usuario sitúa el análisis deportivo como producto y riesgo/cuotas como módulos complementarios.
+
+| Severidad | Evidencia | Impacto | Acción implementada |
+|---|---|---|---|
+| Alta | Código íntegramente sin rastrear al comenzar esta fase | Git todavía no podía recuperar el trabajo previo | Respaldo consistente permanente local y primer commit verificado ebcba74, sin push |
+| Media | Tarjetas de competición apuntaban al dashboard diario; no había vista propia ni comparación descriptiva | No se podía estudiar una liga/equipo sin entrar al módulo probabilístico | Vista de competición, métricas backend por localía, forma, calendario y comparación compartida con partido |
+| Media | Catálogo filtraba búsqueda solo sobre la página cargada | Ligas fuera de la página resultaban invisibles | Búsqueda literal y paginación SQL; enlaces directos al centro de competición |
+| Media | Consultas reales seleccionaban solo provider=api-football | Un historial legítimo adicional no podía consultarse en modo real | Exclusión explícita de demo; fuentes reales diferenciadas; jobs de detalles limitados a sus IDs API-Football |
+| Media | Dataset público no declara zona horaria de los campos time | Convertir sus horas podía inventar fechas/cortes precisos | Campo aditivo time_precision, fecha sin hora visible y abstención del modelo para objetivos sin kickoff verificado |
+
+API-Football sin clave es un bloqueo de configuración, no un defecto corregido con datos alternativos. El piloto incorpora explícitamente un historial CC0 fijado de 380 partidos reales; no suplanta una conexión actual. Fuente, licencia, identidades y limitaciones en REAL_DATA_PILOT.md. Comparación de todas las filas originales en competition-data-preservation.json; migraciones previas y locks sin cambios.

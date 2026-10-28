@@ -1,26 +1,29 @@
 # Estado y continuación
 
-La evolución entregada es local: análisis explicable de selecciones, cuotas teóricas automáticas y preparación verificable de una liga real. Se conservan demo separado, publicaciones y bases previas. No se declara ingesta real ni calibración validada.
+SportBot es una plataforma de análisis deportivo. Ya permite estudiar una competición y comparar equipos con resultados reales almacenados; riesgo y cuotas teóricas son módulos complementarios. La entrega sigue siendo local y experimental.
 
-| Bloque | Implementado | Pendiente externo o de producto |
+| Bloque | Implementado y comprobado | Pendiente |
 |---|---|---|
-| Auditoría/estructura | AUDIT, SQL en consultas críticas, dominio riesgo, eliminación de reexport trivial y pantalla sustituida | Historial/evaluación SQL a gran escala, búsqueda de catálogos grandes |
-| Ingesta | Modo real sin fallback, liga/temporada, plan saneado, equipos, calendario, cobertura, cuotas y upserts | API_FOOTBALL_KEY y acceso de cuenta; comprobar liga/temporada real |
-| Riesgo | 1–4 escenarios, evidencia/localía/antigüedad, probabilidad de fallo binaria, abstención, incertidumbre explícita, informe inmutable versionado | Validación prospectiva y estudio de incertidumbre paramétrica |
-| Cuotas | Cálculo backend único 1/p, bordes numéricos, margen cero; manual opcional identificado | Modelo conjunto de combinadas; sin estimación mientras falte |
-| Interfaz | /analisis, compatibilidad /pronosticos, ficha compartida, vacíos, errores y móvil | Presentación especializada de métricas opcionales del proveedor |
-| Asistente | 13 herramientas, riesgo backend, fuentes, límites y modo deshabilitado honesto | Configurar clave/modelo, validar latencia/coste/calidad reales |
-| Persistencia | Migración 003, RLS, FK, inmutabilidad y compatibilidad SQLite/PostgreSQL | Supabase remoto, Auth y correcciones auditadas de resultados |
-| Operación | Pruebas y plantillas de scheduler conservadas | Exclusión de jobs completos, scheduler sin activar, CI y producción tras Auth |
+| Datos reales históricos | Premier League 2024/25, OpenFootball CC0, 380 partidos/20 equipos, hash y revisión fijados, importación idempotente | Calendario actualizado y horas de inicio acreditadas por proveedor |
+| Análisis deportivo | Temporada, resultados, forma reciente, localía, comparación de dos equipos, tabla descriptiva, calendario paginado, cobertura y fuentes | Estadísticas detalladas y jugadores si existe cobertura real |
+| Contexto de partido | Comparación previa al corte, objetivo y observaciones posteriores excluidos; abstención honesta | Acumular observaciones prospectivas verificables |
+| Riesgo y cuotas | 1–4 escenarios, informe inmutable, cuota justa backend 1/p, evidencia e incertidumbre separadas | Calibración real, incertidumbre paramétrica; combinadas sin modelo conjunto |
+| API-Football | Flujo limitado a una liga/temporada, plan saneado, cuota, caché y correspondencias | Clave local y verificación efectiva de plan/temporada/cobertura |
+| Asistente | 14 herramientas de lectura, fuentes, rendimiento y riesgo; límites conservados | Clave/modelo y evaluación real de calidad, latencia y coste |
+| Persistencia | Migraciones 001–004, RLS, inmutabilidad; SQLite y PostgreSQL local verificados | Supabase remoto/Auth y correcciones auditadas de resultados |
+| Conservación | Commit base ebcba74, respaldo permanente local, todas las filas previas intactas | Copia externa al disco y política de restauración operativa |
+| Operación | Pruebas de backend/frontend/navegador, configuración sin secretos en Git | CI, exclusión de jobs completos; scheduler sin activar |
 
-## Siguiente tarea exacta
+## Siguiente tarea exacta y motivo
 
-1. Configurar API_FOOTBALL_KEY localmente y revisar FOOTBALL_LEAGUE_ID/FOOTBALL_SEASON según el plan. El ejemplo39/2024 permite preparar historial, no promete próximos encuentros vigentes.
-2. Ejecutar `python -m app.jobs.runner league`; revisar resumen de plan, liga/temporada, equipos, cantidad de fixtures y cobertura. Contrastar algunos IDs, resultados de 90min y fechas contra el proveedor. Repetir para confirmar idempotencia y contar solicitudes.
-3. Si el plan admite temporada vigente, sincronizar próximos encuentros y publicar antes del inicio. Acumular resultados prospectivos y evaluar sin retrofechar ni mezclar demo; comparar Brier/log loss/calibración por versión/competición antes de proponer categorías de riesgo.
-4. Configurar y probar OpenAI con modelo de la cuenta; probar que el asistente conserva abstención, fuentes y límites. Las pruebas simuladas no sustituyen esta validación.
-5. Para producción, integrar Auth/JWT, autorización por recurso y cuotas por usuario, aplicar migraciones remotas revisadas y definir backups/observabilidad. Mantener bloqueo hasta completar estos requisitos.
+**Validar una liga con API-Football y empezar a observar datos antes de los próximos partidos.** El historial permite describir resultados hoy; solo una ingesta actual, con tiempos verificables y cobertura efectiva, permitirá elaborar y evaluar análisis prospectivos sin usar información posterior.
 
-Después: queries agregadas de historial, revisión de resultados corregidos, bloqueo de jobs, jugadores/plantillas y evaluación de modelos más ricos. NBA necesita datos y modelos propios; sigue reservado. No implementar probabilidades conjuntas mediante independencia supuesta ni ordenar selecciones como mejores por p puntual.
+1. Configurar API_FOOTBALL_KEY en backend/.env. Verificar FOOTBALL_LEAGUE_ID/FOOTBALL_SEASON frente al plan: 39/2024 es el ejemplo histórico, no una temporada vigente garantizada.
+2. Ejecutar `python -m app.jobs.runner league`. Revisar el resumen del plan, cobertura, equipos, fixtures y fuente/observación; contrastar varios encuentros con el proveedor.
+3. Repetir para comprobar identidades y cuota consumida. Mantener los IDs OpenFootball separados hasta disponer de correspondencias revisadas; no unir por nombres.
+4. Sincronizar una temporada con próximos encuentros si el plan la admite. Publicar modelos antes del inicio y acumular resultados prospectivos; evaluar Brier/log loss/calibración por versión y competición antes de afirmar mejoras o categorías de confianza.
+5. Validar OpenAI sobre esas herramientas. Para producción, integrar Auth/JWT, autorización por recurso y cuotas por usuario; mantener el bloqueo hasta completar esa fase.
 
-Git permanece sin primer commit; la copia temporal previa facilita revisión pero requiere respaldo permanente fuera de tmp. No hubo push, despliegue, scraping ni contratación. Resultados exactos en VERIFICATION.
+Después: historial/evaluación con agregaciones SQL, correcciones auditadas, coordinación de jobs y plantillas/jugadores. NBA requiere fuente y modelo propios; permanece reservado. No inferir probabilidad conjunta de combinadas mediante independencia supuesta ni ordenar escenarios como mejores por probabilidad puntual.
+
+No hubo push, despliegue ni contratación. Alcance y límites del dataset en REAL_DATA_PILOT.md; resultados ejecutados en VERIFICATION.md.
