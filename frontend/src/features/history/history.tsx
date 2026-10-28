@@ -42,7 +42,7 @@ export function PredictionHistory() {
     <>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
+          <div className="section-eyebrow mb-2 text-primary">
             MEMORIA DEL MODELO
           </div>
           <h1>Historial de pronósticos</h1>
@@ -70,13 +70,13 @@ export function PredictionHistory() {
           },
         ].map((s) => (
           <Card key={s.label} className="metric-card">
-            <span className="text-xs text-slate-400">{s.label}</span>
+            <span className="text-xs text-muted">{s.label}</span>
             <strong className="mt-3">{s.value}</strong>
           </Card>
         ))}
       </div>
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap gap-3 border-b border-slate-800 p-4">
+        <div className="flex flex-wrap gap-3 border-b border-border p-4">
           <select
             aria-label="Competición del historial"
             className="native-select"
@@ -161,7 +161,7 @@ export function PredictionHistory() {
                     <td>
                       <Link
                         href={`/partidos/${row.game.id}`}
-                        className="font-medium hover:text-blue-400"
+                        className="font-medium hover:text-primary"
                       >
                         {row.game.home.name}
                         <br />
@@ -177,10 +177,10 @@ export function PredictionHistory() {
                             .map((m) => (
                               <span
                                 key={m.code}
-                                className="rounded bg-slate-800/70 px-2 py-1 text-[10px] text-slate-300"
+                                className="rounded bg-surface-muted px-2 py-1 text-[10px] text-ink"
                               >
                                 {m.label}{" "}
-                                <strong className="text-blue-300">
+                                <strong className="text-primary">
                                   {percent(m.probability)}
                                 </strong>
                                 {row.result &&
@@ -189,7 +189,7 @@ export function PredictionHistory() {
                             ))}
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted">
                           {row.prediction.reason}
                         </span>
                       )}
@@ -197,7 +197,7 @@ export function PredictionHistory() {
                     <td className="whitespace-nowrap text-xs">
                       Poisson
                       <br />
-                      <span className="text-slate-500">
+                      <span className="text-muted">
                         v{row.prediction.version}
                       </span>
                     </td>
@@ -221,7 +221,7 @@ export function PredictionHistory() {
             </table>
           </div>
         )}
-        <div className="flex items-center justify-between gap-3 p-4 text-xs text-slate-500">
+        <div className="flex items-center justify-between gap-3 p-4 text-xs text-muted">
           <span>
             {history.data?.total || 0} ejecuciones · Página {page}
           </span>
@@ -247,7 +247,7 @@ export function PredictionHistory() {
       </Card>
       <Card className="mt-6 p-6">
         <h2 className="mb-2 font-semibold">Calibración de probabilidades</h2>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-muted">
           Solo versiones previas al inicio y resultados de 90 minutos. Una
           observación por partido.
         </p>
@@ -255,26 +255,27 @@ export function PredictionHistory() {
           <div className="mt-5 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart>
-                <CartesianGrid stroke="#243146" />
+                <CartesianGrid stroke="var(--chart-grid)" />
                 <XAxis
                   type="number"
                   dataKey="predicted"
                   domain={[0, 1]}
                   name="Probabilidad estimada"
-                  tick={{ fill: "#94a3b8" }}
+                  tick={{ fill: "var(--chart-label)" }}
                 />
                 <YAxis
                   type="number"
                   dataKey="observed"
                   domain={[0, 1]}
                   name="Frecuencia observada"
-                  tick={{ fill: "#94a3b8" }}
+                  tick={{ fill: "var(--chart-label)" }}
                 />
                 <Tooltip
                   cursor={{ strokeDasharray: "3 3" }}
                   contentStyle={{
-                    background: "#111a2b",
-                    borderColor: "#334155",
+                    background: "#ffffff",
+                    color: "var(--foreground)",
+                    borderColor: "var(--border)",
                   }}
                 />
                 <ReferenceLine
@@ -282,10 +283,10 @@ export function PredictionHistory() {
                     { x: 0, y: 0 },
                     { x: 1, y: 1 },
                   ]}
-                  stroke="#64748b"
+                  stroke="var(--chart-label)"
                   strokeDasharray="5 5"
                 />
-                <Scatter data={e.calibration} fill="#60a5fa" />
+                <Scatter data={e.calibration} fill="var(--chart-blue)" />
               </ScatterChart>
             </ResponsiveContainer>
           </div>
@@ -295,7 +296,7 @@ export function PredictionHistory() {
             message="La curva se muestra desde 30 partidos evaluados y al menos 5 observaciones por intervalo."
           />
         )}
-        <p className="text-xs leading-5 text-slate-500">
+        <p className="text-xs leading-5 text-muted">
           {e?.message} Menor Brier y log loss indican mejor ajuste
           probabilístico en la muestra evaluada; no demuestran rentabilidad.
         </p>

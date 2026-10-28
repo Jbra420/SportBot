@@ -94,6 +94,7 @@ test("equipos primero: botón explícito, últimos cinco y dos duelos reales, es
   await expect(
     report.getByText(/No hay un próximo encuentro entre estos equipos/),
   ).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "../docs/matchup-desktop.png",
     fullPage: true,
@@ -150,12 +151,10 @@ test("cambiar o intercambiar equipos requiere otro clic y recargar conserva sele
     .getByRole("button", { name: "Analizar enfrentamiento", exact: true })
     .click();
   await expect(
-    page
-      .getByTestId("matchup-report")
-      .getByRole("heading", {
-        name: "Chelsea FC vs Liverpool FC",
-        exact: true,
-      }),
+    page.getByTestId("matchup-report").getByRole("heading", {
+      name: "Chelsea FC vs Liverpool FC",
+      exact: true,
+    }),
   ).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Equipo local", { exact: true })).toHaveValue(

@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  CircleDot,
   Filter,
   FlaskConical,
   Search,
@@ -44,6 +45,7 @@ import {
   Loading,
 } from "@/components/states";
 import { GameCard, TeamBadge } from "@/components/game-card";
+import { FocusGeometry } from "@/components/focus-geometry";
 
 function Featured({ game }: { game: Game }) {
   const { data } = useApi(`/games/${game.id}/predictions`, predictionSchema);
@@ -53,10 +55,10 @@ function Featured({ game }: { game: Game }) {
   return (
     <Card className="featured-card">
       <div className="section-eyebrow">
-        <span className="text-blue-400">ENCUENTRO PARA EXPLORAR</span>
+        <span className="text-primary">ENCUENTRO PARA EXPLORAR</span>
         <Sparkles size={15} />
       </div>
-      <p className="mt-4 text-xs text-slate-400">{game.competition.name}</p>
+      <p className="mt-4 text-xs text-muted">{game.competition.name}</p>
       <div className="featured-teams">
         <div>
           <TeamBadge team={game.home} size="lg" />
@@ -68,13 +70,13 @@ function Featured({ game }: { game: Game }) {
           <strong>{game.away.name}</strong>
         </div>
       </div>
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs text-muted">
         {formatEventDate(game)} ·{" "}
         {game.time_precision === "date" ? "Hora sin verificar" : "UTC−5"}
       </p>
       <div className="mt-6 flex items-center justify-between text-xs">
-        <span className="text-slate-300">Probabilidades 1X2</span>
-        <span className="text-slate-500">Poisson {data?.version || "—"}</span>
+        <span className="text-ink">Probabilidades 1X2</span>
+        <span className="text-muted">Poisson {data?.version || "—"}</span>
       </div>
       {markets.length ? (
         <>
@@ -84,7 +86,11 @@ function Featured({ game }: { game: Game }) {
                 key={m.code}
                 style={{
                   width: percent(m.probability),
-                  background: ["#3b82f6", "#64748b", "#2dd4bf"][i],
+                  background: [
+                    "var(--primary)",
+                    "var(--chart-neutral)",
+                    "#739caa",
+                  ][i],
                 }}
               />
             ))}
@@ -93,12 +99,16 @@ function Featured({ game }: { game: Game }) {
             {markets.map((m, i) => (
               <div key={m.code}>
                 <strong
-                  style={{ color: ["#60a5fa", "#cbd5e1", "#2dd4bf"][i] }}
+                  style={{
+                    color: ["var(--primary)", "var(--muted)", "var(--success)"][
+                      i
+                    ],
+                  }}
                   className="text-lg"
                 >
                   {percent(m.probability)}
                 </strong>
-                <span className="mt-1 block text-[11px] text-slate-500">
+                <span className="mt-1 block text-[11px] text-muted">
                   {["Local", "Empate", "Visitante"][i]}
                 </span>
               </div>
@@ -106,7 +116,7 @@ function Featured({ game }: { game: Game }) {
           </div>
         </>
       ) : (
-        <p className="py-4 text-sm text-slate-400">
+        <p className="py-4 text-sm text-muted">
           {data?.reason || "Consultando pronóstico…"}
         </p>
       )}
@@ -116,7 +126,7 @@ function Featured({ game }: { game: Game }) {
           <ArrowUpRight size={15} />
         </Link>
       </Button>
-      <p className="mt-3 text-center text-[10px] text-slate-500">
+      <p className="mt-3 text-center text-[10px] text-muted">
         Experimental · validación insuficiente ·{" "}
         {game.source.demo ? "historial ficticio" : "datos sincronizados"}
       </p>
@@ -175,8 +185,8 @@ export function Dashboard() {
     <>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
-            TU VENTAJA ES EL CONTEXTO
+          <div className="section-eyebrow mb-2 text-primary">
+            TU ESPACIO DE ANÁLISIS
           </div>
           <h1>
             Panorama deportivo<span className="heading-dot">.</span>
@@ -206,49 +216,32 @@ export function Dashboard() {
       </div>
       {games.data?.demo && <DemoNotice />}
       <div className="hero-panel">
-        <div>
+        <div className="hero-copy">
           <span className="hero-pill">
-            <Activity size={13} /> SPORTBOT INSIGHTS
+            <CircleDot size={13} /> OBSERVAR ES ENTENDER
           </span>
-          <h2>Elige los equipos. Inicia el análisis.</h2>
+          <h2>
+            Ve más allá
+            <br />
+            <em>del marcador.</em>
+          </h2>
           <p>
             Compara sus últimos cinco partidos, enfrentamientos directos y el
             historial disponible.
           </p>
-          <Link href="/enfrentamientos" className="hero-link">
-            Seleccionar equipos <ArrowRight size={16} />
-          </Link>
+          <div className="hero-actions">
+            <Link href="/enfrentamientos" className="hero-link">
+              Seleccionar equipos <ArrowRight size={16} />
+            </Link>
+            <Link href="/competiciones" className="hero-secondary">
+              Explorar historial <ArrowUpRight size={14} />
+            </Link>
+          </div>
         </div>
         <div className="hero-graphic" aria-hidden="true">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="pitch">
-            <div className="pitch-center" />
-            <div className="pitch-mid" />
-            <div className="pitch-box left" />
-            <div className="pitch-box right" />
-            {[
-              [20, 25],
-              [38, 64],
-              [61, 30],
-              [76, 66],
-              [53, 51],
-            ].map(([x, y], i) => (
-              <span
-                className="pitch-player"
-                key={i}
-                style={{ left: `${x}%`, top: `${y}%` }}
-              />
-            ))}
-          </div>
-          <div className="floating-note">
-            <ShieldCheck size={18} />
-            <span>
-              Probabilidades, <strong>con fundamento.</strong>
-            </span>
-          </div>
+          <FocusGeometry className="hero-geometry" />
         </div>
-        <span className="hero-number">01 / FÚTBOL</span>
+        <span className="hero-annotation">DATOS · CONTEXTO · PERSPECTIVA</span>
       </div>
       <div className="metrics-grid">
         {[
@@ -454,7 +447,7 @@ export function Dashboard() {
             ) : items.length === 0 ? (
               <div className="pb-6 text-center">
                 <EmptyState />
-                <Link href="/competiciones" className="text-sm text-blue-400">
+                <Link href="/competiciones" className="text-sm text-primary">
                   Explorar historial y competiciones →
                 </Link>
               </div>
@@ -479,7 +472,7 @@ export function Dashboard() {
               )
             )}
             <div className="match-center-footer">
-              <span className={cn(stale && "text-amber-400")}>
+              <span className={cn(stale && "text-warning")}>
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
@@ -538,14 +531,14 @@ export function Dashboard() {
             <span className="assistant-icon">
               <Sparkles size={20} />
             </span>
-            <span className="ai-tag">ASISTENTE IA</span>
+            <span className="ai-tag">CONSULTAS GUIADAS</span>
             <h3>
               Una segunda mirada
               <br />a tu análisis.
             </h3>
             <p>
-              Pregunta por un partido, compara equipos o interpreta un mercado
-              con contexto.
+              Consulta tus fuentes y entiende la muestra que seleccionaste en el
+              explorador.
             </p>
             <Link href="/asistente">
               Abrir asistente

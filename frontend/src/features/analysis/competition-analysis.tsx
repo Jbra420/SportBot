@@ -38,7 +38,7 @@ function Calendar({ data }: { data: Analysis }) {
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <h2 className="font-semibold">Calendario e historial</h2>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-muted">
             {games.data?.total ?? "—"} encuentros en este filtro · fechas
             verificadas según su precisión
           </p>
@@ -80,7 +80,7 @@ function Calendar({ data }: { data: Analysis }) {
       ) : games.data?.items.length ? (
         games.data.items.map((g) => (
           <div key={g.id}>
-            <p className="px-5 pt-3 text-xs text-slate-400">
+            <p className="px-5 pt-3 text-xs text-muted">
               {formatEventDate(g)}
               {g.time_precision === "date"
                 ? " · Hora sin verificar"
@@ -95,8 +95,8 @@ function Calendar({ data }: { data: Analysis }) {
           message="Prueba otro equipo o periodo. El historial no equivale a un calendario actualizado."
         />
       )}
-      <div className="flex items-center justify-between gap-3 border-t border-slate-800 p-4">
-        <p className="text-xs text-slate-400">
+      <div className="flex items-center justify-between gap-3 border-t border-border p-4">
+        <p className="text-xs text-muted">
           Página {page} · {games.data?.total ?? "—"} registros
         </p>
         <div className="flex gap-2">
@@ -169,10 +169,7 @@ function PerformanceTable({ data }: { data: Analysis }) {
               const p = t[venue];
               return (
                 <tr key={t.team.id}>
-                  <th
-                    scope="row"
-                    className="min-w-44 bg-transparent text-slate-200"
-                  >
+                  <th scope="row" className="min-w-44 bg-transparent text-ink">
                     {t.team.name}
                   </th>
                   {[
@@ -194,7 +191,7 @@ function PerformanceTable({ data }: { data: Analysis }) {
         </table>
       </div>
       {!data.teams.length && <EmptyState title="Sin equipos observados" />}
-      <p className="p-5 text-xs leading-5 text-slate-400">
+      <p className="p-5 text-xs leading-5 text-muted">
         PJ: partidos; G/E/P: victorias, empates y derrotas; GF/GC: goles a favor
         y en contra. Sin muestra: —.
       </p>
@@ -217,19 +214,19 @@ function Evidence({ data }: { data: Analysis }) {
                   : c.provider_support
                     ? "Admitido por la fuente"
                     : "No incluido"}
-                <small className="mt-1 block text-slate-400">
+                <small className="mt-1 block text-muted">
                   {c.synced_games} encuentros consultados ·{" "}
                   {c.games_with_records} con registros
                 </small>
               </strong>
             </div>
           ))}
-          <p className="mt-4 text-xs leading-5 text-slate-400">
+          <p className="mt-4 text-xs leading-5 text-muted">
             {data.counts.missing_regulation} finalizados sin marcador de 90
             minutos · {data.counts.scheduled_past} programados con fecha pasada.
           </p>
         </div>
-        <div className="space-y-3 text-xs leading-5 text-slate-400">
+        <div className="space-y-3 text-xs leading-5 text-muted">
           <p>
             Última observación:{" "}
             {data.latest_observed_at
@@ -239,10 +236,10 @@ function Evidence({ data }: { data: Analysis }) {
           </p>
           {data.sources.map((s) => (
             <div key={s.id}>
-              <strong className="text-slate-200">{s.name}</strong>
+              <strong className="text-ink">{s.name}</strong>
               {s.url && (
                 <a
-                  className="mt-1 block text-blue-400"
+                  className="mt-1 block text-primary"
                   href={s.url}
                   target="_blank"
                   rel="noreferrer"
@@ -258,8 +255,8 @@ function Evidence({ data }: { data: Analysis }) {
           </p>
         </div>
       </div>
-      <details className="mt-5 rounded-lg border border-slate-800 p-4 text-xs leading-6 text-slate-400">
-        <summary className="cursor-pointer text-slate-200">
+      <details className="mt-5 rounded-lg border border-border p-4 text-xs leading-6 text-muted">
+        <summary className="cursor-pointer text-ink">
           Método y limitaciones
         </summary>
         <ul className="mt-3 list-disc space-y-2 pl-5">
@@ -295,13 +292,13 @@ export function CompetitionAnalysis({ id }: { id: string }) {
     <>
       <Link
         href="/competiciones"
-        className="mb-5 inline-block text-sm text-blue-400"
+        className="mb-5 inline-block text-sm text-primary"
       >
         ← Competiciones
       </Link>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
+          <div className="section-eyebrow mb-2 text-primary">
             CENTRO DE ANÁLISIS DEPORTIVO · {d.competition.country}
           </div>
           <h1>{d.competition.name}</h1>
@@ -336,10 +333,10 @@ export function CompetitionAnalysis({ id }: { id: string }) {
       </div>
       {d.demo && <DemoNotice />}
       <div
-        className="mb-5 rounded-xl border border-blue-500/25 bg-blue-500/5 p-5 text-sm leading-6 text-slate-300"
+        className="mb-5 rounded-xl border border-primary/25 bg-primary/5 p-5 text-sm leading-6 text-ink"
         role="status"
       >
-        <strong className="block text-blue-300">
+        <strong className="block text-primary">
           {historical
             ? "Historial real · OpenFootball CC0"
             : d.demo
@@ -363,7 +360,7 @@ export function CompetitionAnalysis({ id }: { id: string }) {
           ["Próximos almacenados", d.counts.scheduled_future],
         ].map(([label, value]) => (
           <Card className="p-5" key={label}>
-            <p className="text-xs text-slate-400">{label}</p>
+            <p className="text-xs text-muted">{label}</p>
             <strong className="mt-3 block text-2xl font-semibold">
               {value}
             </strong>

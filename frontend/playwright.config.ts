@@ -8,7 +8,12 @@ const historical = process.env.SPORTBOT_E2E_HISTORICAL === "1";
 export default defineConfig({
   testDir: "./e2e",
   testMatch: historical
-    ? ["historical.spec.ts", "explorer.spec.ts", "matchups.spec.ts"]
+    ? [
+        "historical.spec.ts",
+        "explorer.spec.ts",
+        "matchups.spec.ts",
+        "design.spec.ts",
+      ]
     : live
       ? "live.spec.ts"
       : "sportbot.spec.ts",

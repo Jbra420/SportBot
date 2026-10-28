@@ -21,7 +21,7 @@ function MatchList({ sample }: { sample: MatchupSample }) {
           <Link
             key={game.id}
             href={`/partidos/${game.id}`}
-            className="block rounded-lg border border-slate-800 bg-slate-950/30 p-3 text-sm hover:border-blue-400/50"
+            className="matchup-game block rounded-xl border border-border bg-surface p-4 text-sm hover:border-primary/50"
           >
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0">
@@ -31,16 +31,16 @@ function MatchList({ sample }: { sample: MatchupSample }) {
                 {game.regulation_home ?? "—"} : {game.regulation_away ?? "—"}
               </strong>
             </div>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-muted">
               {formatEventDate(game)} · {game.competition.name} · temporada{" "}
               {game.competition.season}
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-muted">
               {result
                 ? `${result.result === "win" ? "Victoria" : result.result === "draw" ? "Empate" : "Derrota"} · ${result.venue === "home" ? "en casa" : "fuera de casa"}`
                 : missing?.reason}
             </p>
-            <p className="mt-2 text-[11px] text-slate-500">
+            <p className="mt-2 text-[11px] text-muted">
               {game.source.name} · observado{" "}
               {formatDate(game.source.updated_at)}
             </p>
@@ -66,12 +66,12 @@ function RecentTeam({
         <TeamBadge team={data.team} size="sm" />
         <div>
           <h2 className="font-semibold">Últimos 5 · {data.team.name}</h2>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-muted">
             Todas las competiciones y localías almacenadas
           </p>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-950/40 p-4 text-sm">
+      <div className="grid grid-cols-2 gap-3 rounded-lg bg-surface-muted p-4 text-sm">
         {[
           ["Resultados válidos", `${p.played} de ${recent.selected_games}`],
           ["G / E / P", `${p.wins} / ${p.draws} / ${p.losses}`],
@@ -82,19 +82,19 @@ function RecentTeam({
           ],
         ].map(([label, value]) => (
           <div key={label}>
-            <p className="text-xs text-slate-400">{label}</p>
+            <p className="text-xs text-muted">{label}</p>
             <strong className="mt-1 block">{value}</strong>
           </div>
         ))}
       </div>
       {recent.selected_games < 5 && (
-        <p className="text-sm text-amber-300">
+        <p className="text-sm text-warning">
           Solo hay {recent.selected_games} encuentros finalizados observados de
           los 5 solicitados.
         </p>
       )}
       {recent.excluded.length > 0 && (
-        <p className="text-sm text-amber-300">
+        <p className="text-sm text-warning">
           {recent.excluded.length} encuentros sin resultado utilizable. No se
           rellenan con ceros ni con partidos anteriores.
         </p>
@@ -102,11 +102,11 @@ function RecentTeam({
       {recent.games.length ? (
         <MatchList sample={recent} />
       ) : (
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-muted">
           Sin resultados anteriores disponibles.
         </p>
       )}
-      <details className="rounded-lg border border-slate-800 p-3 text-xs">
+      <details className="rounded-lg border border-border p-3 text-xs">
         <summary className="cursor-pointer">
           Historial completo y localía elegida
         </summary>
@@ -146,7 +146,7 @@ function RecentTeam({
             </tbody>
           </table>
         </div>
-        <p className="mt-3 leading-6 text-slate-400">
+        <p className="mt-3 leading-6 text-muted">
           Competiciones y temporadas:{" "}
           {data.competitions.map((c) => `${c.name} ${c.season}`).join(" · ")}.
           Las muestras de distintos torneos pueden tener contextos diferentes.
@@ -161,10 +161,10 @@ function ScheduledList({ games }: { games: Game[] }) {
     <ul className="space-y-2 text-sm">
       {games.map((g) => (
         <li key={g.id}>
-          <Link className="text-blue-300" href={`/partidos/${g.id}`}>
+          <Link className="text-primary" href={`/partidos/${g.id}`}>
             {g.home.name} — {g.away.name} · {formatEventDate(g)}
           </Link>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted">
             {g.competition.name} ·{" "}
             {g.time_precision === "date"
               ? "hora sin verificar"
@@ -186,16 +186,16 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
       data-testid="matchup-report"
       aria-live="polite"
     >
-      <Card className="space-y-3 border-blue-500/20 bg-blue-500/5 p-5">
+      <Card className="space-y-3 border-primary/20 bg-primary/5 p-5">
         <h2 className="text-lg font-semibold">
           {report.home.team.name} vs {report.away.team.name}
         </h2>
-        <p className="text-sm leading-6 text-slate-300">
+        <p className="text-sm leading-6 text-ink">
           Análisis descriptivo de datos almacenados ·{" "}
           {report.demo ? "DEMO FICTICIO" : "Datos reales"} · corte{" "}
           {formatDate(report.as_of)}.
         </p>
-        <p className="text-sm leading-6 text-amber-200">
+        <p className="text-sm leading-6 text-warning">
           No se han actualizado proveedores externos. Último resultado
           utilizable: {report.home.team.name},{" "}
           {report.home.latest_result
@@ -207,7 +207,7 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
             : "sin muestra"}
           .
         </p>
-        <p className="text-xs leading-6 text-slate-400">
+        <p className="text-xs leading-6 text-muted">
           Local y visitante son las posiciones elegidas para comparar. La
           selección no confirma un partido programado. Estos resultados no
           estiman probabilidades futuras.
@@ -219,7 +219,7 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
       </div>
       <Card className="space-y-4 p-5" data-testid="matchup-head-to-head">
         <h2 className="font-semibold">Enfrentamientos directos</h2>
-        <p className="text-sm leading-6 text-slate-400">
+        <p className="text-sm leading-6 text-muted">
           Ambas localías y todas las temporadas almacenadas. Resumen desde{" "}
           {report.home.team.name}.
         </p>
@@ -231,7 +231,7 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
               · {p.losses} victorias de {report.away.team.name}.
             </p>
             {h2h.excluded.length > 0 && (
-              <p className="text-sm text-amber-300">
+              <p className="text-sm text-warning">
                 {h2h.excluded.length} resultados excluidos por falta de marcador
                 reglamentario o finalización verificada.
               </p>
@@ -239,7 +239,7 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
             <MatchList sample={h2h} />
           </>
         ) : (
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-ink">
             No hay enfrentamientos directos finalizados almacenados entre estos
             equipos.
           </p>
@@ -252,14 +252,14 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
         {report.scheduled_meetings.length ? (
           <ScheduledList games={report.scheduled_meetings} />
         ) : (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted">
             No hay un próximo encuentro entre estos equipos confirmado en los
             datos almacenados.
           </p>
         )}
         <div className="overflow-x-auto">
           <table>
-            <caption className="mb-3 text-left text-xs text-slate-400">
+            <caption className="mb-3 text-left text-xs text-muted">
               Encuentros con registros históricos adicionales. Consulta sus
               fichas para ver el detalle; no describen el estado actual de los
               jugadores.
@@ -282,7 +282,7 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-muted">
           Sin registros de lesiones no significa que no haya bajas. No se
           inventan alineaciones ni estadísticas ausentes.
         </p>
@@ -297,7 +297,7 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
                 {t.upcoming.length ? (
                   <ScheduledList games={t.upcoming} />
                 ) : (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-muted">
                     Sin próximos encuentros almacenados.
                   </p>
                 )}
@@ -306,8 +306,8 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
           </div>
         </details>
       </Card>
-      <Card className="space-y-4 p-5 text-xs leading-6 text-slate-400">
-        <h2 className="font-semibold text-slate-200">
+      <Card className="space-y-4 p-5 text-xs leading-6 text-muted">
+        <h2 className="font-semibold text-ink">
           Fuentes y límites del análisis
         </h2>
         {report.sources.map((source) => (
@@ -317,7 +317,7 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
                 href={source.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-blue-300"
+                className="text-primary"
               >
                 {source.name}
               </a>

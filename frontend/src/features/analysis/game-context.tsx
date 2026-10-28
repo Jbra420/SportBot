@@ -34,9 +34,9 @@ export function GameContext({
   );
   return (
     <section className="my-6 space-y-4" aria-label="Contexto deportivo previo">
-      <div className="text-sm leading-6 text-slate-400">
+      <div className="text-sm leading-6 text-muted">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold text-slate-200">
+          <h2 className="font-semibold text-ink">
             Contexto previo al encuentro
           </h2>
           <select
@@ -68,7 +68,7 @@ export function GameContext({
         )}
         <Link
           href={`/competiciones/${game.competition.id}`}
-          className="mt-2 inline-block text-blue-400"
+          className="mt-2 inline-block text-primary"
         >
           Ver análisis completo de la competición →
         </Link>

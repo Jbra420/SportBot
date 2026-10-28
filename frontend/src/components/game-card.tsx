@@ -56,7 +56,7 @@ export function GameCard({ game }: { game: Game }) {
         <TeamBadge team={game.home} size="sm" />
       </div>
       <div
-        className={`game-score ${game.status === "live" ? "text-emerald-400" : ""}`}
+        className={`game-score ${game.status === "live" ? "text-success" : ""}`}
       >
         {score ? (
           <>
@@ -76,10 +76,7 @@ export function GameCard({ game }: { game: Game }) {
         <MapPin size={12} />
         {game.venue?.replace("Estadio ", "") || "Sede por confirmar"}
       </div>
-      <ChevronRight
-        size={16}
-        className="text-slate-600 group-hover:text-blue-400"
-      />
+      <ChevronRight size={16} className="text-muted group-hover:text-primary" />
     </Link>
   );
 }

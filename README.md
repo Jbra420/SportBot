@@ -67,6 +67,10 @@ cd "$HOME/Desktop/sportbot/backend"
 
 Para explorar ficción explícita, usa `DATA_PROVIDER_MODE=demo` y preferiblemente `DATABASE_URL=sqlite:///./sportbot.demo.db`, conservando cualquier base anterior.
 
+## Interfaz clara
+
+Tema claro en azul, blanco y gris, navegación superior adaptable al móvil y símbolo propio de ojo/compás/balón. La selección de equipos guía el flujo en tres pasos. Gráficos e informes conservan sus datos, filtros y fuentes. [Sistema visual y revisión](docs/DESIGN_SYSTEM.md).
+
 ## Analizar dos equipos
 
 Desde el Dashboard pulsa **Seleccionar equipos**, o entra en **Analizar equipos** del menú. En `/enfrentamientos` elige local y visitante y pulsa **Analizar enfrentamiento**. No hace falta escoger primero una competición ni un partido programado.

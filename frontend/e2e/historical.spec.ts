@@ -80,6 +80,7 @@ test("historial real: competición, muestras, filtros, paginación y contexto te
     ),
   ).toBe(true);
   await page.getByTestId("team-comparison").screenshot({
+    style: ".site-header { visibility: hidden; }",
     path: "../docs/historical-context-mobile.png",
     animations: "disabled",
   });
@@ -93,6 +94,7 @@ test("historial real: competición, muestras, filtros, paginación y contexto te
     ),
   ).toBe(true);
   await page.getByTestId("team-comparison").screenshot({
+    style: ".site-header { visibility: hidden; }",
     path: "../docs/competition-comparison-mobile.png",
     animations: "disabled",
   });

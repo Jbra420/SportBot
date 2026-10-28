@@ -1,4 +1,40 @@
-# Verificación ejecutada — análisis por equipos
+# Verificación ejecutada — rediseño claro
+
+Fecha: **28 de octubre de 2026**, America/Guayaquil. Base inicial limpia: `097bbe1`. La modificación de esta fase se limita a presentación/navegación frontend, recursos SVG y documentación; backend, contratos, migraciones, dependencias, configuración privada y datos no cambian.
+
+## Línea base y resultado de esta fase
+
+Antes de editar se repitió Vitest: **25 passed**, 9 archivos. Respaldo consistente previo: `.backups/before-light-design-20261028-100744/`, 185 fuentes rastreadas y tres SQLite. Se preservan los respaldos anteriores.
+
+| Comprobación | Resultado ejecutado |
+|---|---|
+| Vitest final | **25 passed**, 9 archivos |
+| TypeScript / ESLint | Salida 0, sin avisos nuevos |
+| Build | Next.js 16.4.3, Webpack, todas las rutas anteriores |
+| Chromium con historial real | **10 passed**, 28.7s; los 9 recorridos previos y uno nuevo de diseño/navegación |
+| Chromium demo | **6 passed**, 17.0s; filtros, riesgo/cuotas, combinadas, historial, preferencias y NBA reservado |
+| Chromium live vacío | **1 passed**; disponibilidad pendiente sin sustitución demo |
+| Contraste de la paleta | Texto principal/blanco 11.43:1, secundario/blanco 5.20:1, secundario/superficie 4.71:1, blanco/azul 6.74:1 |
+| Datos del usuario | Todas las tablas/filas de tres SQLite idénticas al respaldo; **112 publicaciones originales** conservadas |
+| Compatibilidad | Backend, supabase, package.json y ambos lockfiles idénticos a 097bbe1; diff --check correcto |
+
+No se volvió a ejecutar pytest/PostgreSQL en esta fase exclusivamente visual. El último resultado backend, **111 passed**, corresponde a la fase anterior, reproducida abajo; no se presenta como una ejecución nueva. Los recorridos de navegador de esta fase sí arrancan FastAPI real con SQLite temporales y ejercitan el backend sin tocar las bases del usuario.
+
+## Revisión funcional y visual
+
+El recorrido nuevo comprueba tema light y fondo calculado, carga del símbolo SVG local, ruta activa aria-current, salto por teclado al contenido, todas las páginas principales, menú móvil abierto/cerrado, Escape con foco devuelto y cierre al navegar. Verifica movimiento reducido y ausencia de desbordamiento en 320/390/768/1024/1440 px, sin errores de página. Las pruebas anteriores conservan sus aserciones de datos, filtros, ausencia de cuotas conjuntas, snapshots guardados, fuentes, errores y permisos locales.
+
+Se inspeccionaron las capturas finales de Dashboard, menú móvil, selector móvil, informe de enfrentamiento y explorador. La revisión inicial encontró el botón de intercambio ovalado y la superposición de la cabecera fija en capturas tomadas con scroll. Se corrigieron la forma/tamaño del botón, el ocultamiento y foco del enlace de salto, el margen de desplazamiento y el procedimiento de captura. Se repitieron los 17 recorridos sobre el build final. Los componentes capturados ocultan la cabecera solo durante la captura; la interfaz conserva su navegación fija.
+
+Los textos/controles/gráficos usan colores semánticos claros; no se cambian métricas, probabilidades ni datos fuente. El tema conserva aviso demo, fecha histórica de 2025, limitaciones, estados vacíos y error/reintento. El logo, ilustración y textura son SVG originales locales; no hay peticiones para fuentes o imágenes externas. Movimiento reducido desactiva la decoración animada. La medición de colores no equivale a una auditoría WCAG completa.
+
+`light-design-data-preservation.json` acredita igualdad de recuentos y hashes de todas las filas originales. Partidos **1084/704/704** y publicaciones **56/28/28** sin cambios. .env, SQLite y respaldos siguen ignorados; no se cambian favoritos del navegador. No se añadieron dependencias, compras, cuentas, modelos ni APIs. Los servidores temporales se cierran al finalizar. No hubo push ni despliegue.
+
+Capturas: `light-dashboard-desktop.png`, `light-navigation-mobile.png`, `light-matchup-form-mobile.png`, y las capturas anteriores regeneradas con tema claro. Datos reales históricos y demo permanecen etiquetados. Sistema visual y convenciones en DESIGN_SYSTEM.md. El calendario actual y las integraciones externas siguen fuera de esta fase.
+
+---
+
+# Fase anterior — análisis por equipos (commit 097bbe1)
 
 Cierre: **28 de octubre de 2026**, America/Guayaquil. Repositorio `/Users/djbra420/Desktop/sportbot`. Base previa limpia: commit `e244efa`, con explorador y asistente local. Su verificación anterior queda conservada en ese commit. Se inspeccionaron código, contratos e instrucciones; no hay AGENTS.md aplicable. No se añadió una integración externa.
 

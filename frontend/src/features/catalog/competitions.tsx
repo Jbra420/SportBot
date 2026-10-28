@@ -25,7 +25,7 @@ export function Competitions() {
     <>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
+          <div className="section-eyebrow mb-2 text-primary">
             CATÁLOGO DEPORTIVO
           </div>
           <h1>Competiciones</h1>
@@ -57,17 +57,15 @@ export function Competitions() {
                 </span>
                 <span className="version-tag">{c.season}</span>
               </div>
-              <span className="text-xs text-slate-500">
-                {c.country} · Fútbol
-              </span>
+              <span className="text-xs text-muted">{c.country} · Fútbol</span>
               <h2 className="mt-2 text-lg font-semibold">{c.name}</h2>
               {!!c.coverage.dataset && (
-                <p className="mt-2 text-xs text-blue-300">
+                <p className="mt-2 text-xs text-primary">
                   Historial real · OpenFootball CC0 · {c.season}/
                   {String(c.season + 1).slice(-2)}
                 </p>
               )}
-              <div className="my-5 space-y-2 text-xs text-slate-400">
+              <div className="my-5 space-y-2 text-xs text-muted">
                 {[
                   ["Lesiones", Boolean(c.coverage.injuries)],
                   [
@@ -91,11 +89,7 @@ export function Competitions() {
                 ].map(([label, available]) => (
                   <div className="flex justify-between" key={String(label)}>
                     <span>{label}</span>
-                    <span
-                      className={
-                        available ? "text-emerald-400" : "text-slate-500"
-                      }
-                    >
+                    <span className={available ? "text-success" : "text-muted"}>
                       {available ? "Con cobertura" : "Sin cobertura confirmada"}
                     </span>
                   </div>
@@ -103,7 +97,7 @@ export function Competitions() {
               </div>
               <Link
                 href={`/competiciones/${c.id}`}
-                className="flex items-center gap-2 text-sm text-blue-400"
+                className="flex items-center gap-2 text-sm text-primary"
               >
                 Analizar competición
                 <ArrowUpRight size={14} />
@@ -137,7 +131,7 @@ export function Competitions() {
         <span className="text-3xl">🏀</span>
         <div>
           <h2 className="font-semibold">NBA · Próximamente</h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-muted">
             Entidades y adaptador preparados. Sin estimaciones de baloncesto en
             esta versión.
           </p>

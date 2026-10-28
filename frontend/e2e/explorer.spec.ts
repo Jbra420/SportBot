@@ -72,6 +72,7 @@ test("explorador calcula muestras, conserva filtros y enlaza cada barra", async 
   );
   await expect(primary.getByText("10 / 10", { exact: true })).toBeVisible();
   await explorer.screenshot({
+    style: ".site-header { visibility: hidden; }",
     path: "../docs/local-explorer-desktop.png",
     animations: "disabled",
   });
@@ -85,6 +86,7 @@ test("explorador calcula muestras, conserva filtros y enlaza cada barra", async 
     ),
   ).toBe(true);
   await primary.screenshot({
+    style: ".site-header { visibility: hidden; }",
     path: "../docs/local-explorer-mobile.png",
     animations: "disabled",
   });
@@ -159,7 +161,9 @@ test("capturas locales se conservan y las exportaciones incluyen trazabilidad", 
     .click();
   await expect(page.getByLabel("Muestra del explorador")).toHaveValue("last5");
   await expect(
-    explorer.getByTestId("explorer-sample-0").getByText("5 / 5", { exact: true }),
+    explorer
+      .getByTestId("explorer-sample-0")
+      .getByText("5 / 5", { exact: true }),
   ).toBeVisible();
   await expect(explorer.getByTestId("explorer-report")).toBeVisible();
 });
@@ -200,6 +204,7 @@ test("asistente explica la muestra y funciona sin solicitudes externas", async (
   await expect(
     page.getByText(/Es frecuencia histórica, no probabilidad futura/),
   ).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "../docs/local-assistant-desktop.png",
     fullPage: true,

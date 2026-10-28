@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   },
   description:
     "Análisis deportivo, probabilidades transparentes y contexto. Plataforma local de fútbol.",
+  icons: { icon: "/brand-symbol.svg" },
 };
 export default function RootLayout({
   children,
@@ -15,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="dark">
+    <html lang="es">
       <body>
         <Shell>{children}</Shell>
       </body>

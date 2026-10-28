@@ -23,7 +23,7 @@ function SampleView({
     >
       <div>
         <h3 className="text-lg font-semibold">{sample.team.name}</h3>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-muted">
           {venueLabels[sample.venue]} · {sampleLabels[report.filters.sample]} ·{" "}
           {report.metric_label}
         </p>
@@ -37,41 +37,41 @@ function SampleView({
         ].map(([label, value]) => (
           <div
             key={label}
-            className="rounded-lg border border-slate-800 bg-slate-950/30 p-4"
+            className="rounded-lg border border-border bg-surface-muted p-4"
           >
-            <p className="text-xs text-slate-400">{label}</p>
+            <p className="text-xs text-muted">{label}</p>
             <strong className="mt-2 block text-xl">{value}</strong>
           </div>
         ))}
       </div>
-      <p className="text-sm leading-6 text-slate-300">
+      <p className="text-sm leading-6 text-ink">
         Umbral {report.filters.threshold}: {sample.above_count} por encima y{" "}
         {sample.below_count} por debajo. Frecuencia observada:{" "}
         {sample.observed_above_rate === null
           ? "sin muestra"
           : percent(sample.observed_above_rate)}
         .{" "}
-        <strong className="font-medium text-blue-300">
+        <strong className="font-medium text-primary">
           No es probabilidad futura.
         </strong>
       </p>
       {sample.requested_size !== null &&
         sample.selected_games < sample.requested_size && (
-          <p className="text-xs text-amber-300">
+          <p className="text-xs text-warning">
             Se solicitaron {sample.requested_size} encuentros, pero solo hay{" "}
             {sample.selected_games} finalizados observados para esta localía.
           </p>
         )}
       {sample.excluded_games > 0 && (
-        <p className="text-xs text-amber-300">
+        <p className="text-xs text-warning">
           {sample.excluded_games} encuentros seleccionados sin resultado
           reglamentario utilizable. No se sustituyen por ceros ni por otros
           encuentros.
         </p>
       )}
       <PerformanceChart sample={sample} threshold={report.filters.threshold} />
-      <details className="rounded-lg border border-slate-800 p-4 text-xs">
-        <summary className="cursor-pointer text-slate-200">
+      <details className="rounded-lg border border-border p-4 text-xs">
+        <summary className="cursor-pointer text-ink">
           Ver datos de la muestra y temporada
         </summary>
         <div className="mt-3 overflow-x-auto">
@@ -114,15 +114,15 @@ function SampleView({
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-slate-400">
+        <p className="mt-3 text-muted">
           Rango observado de la métrica: {sample.minimum ?? "—"} a{" "}
           {sample.maximum ?? "—"}. Finalizados observados disponibles:{" "}
           {sample.available_finished}. Observaciones posteriores excluidas:{" "}
           {sample.unavailable_observations}.
         </p>
       </details>
-      <details className="rounded-lg border border-slate-800 p-4 text-xs">
-        <summary className="cursor-pointer text-slate-200">
+      <details className="rounded-lg border border-border p-4 text-xs">
+        <summary className="cursor-pointer text-ink">
           Historial exacto, fechas y fuentes
         </summary>
         <div className="mt-3 overflow-x-auto">
@@ -145,7 +145,7 @@ function SampleView({
                   <td>
                     <Link
                       href={`/partidos/${point.game_id}`}
-                      className="text-blue-300"
+                      className="text-primary"
                     >
                       {formatEventDate(point)} · {point.opponent.name}
                     </Link>
@@ -166,9 +166,9 @@ function SampleView({
           </table>
         </div>
         {sample.excluded.map((e) => (
-          <p key={e.game_id} className="mt-3 text-amber-300">
+          <p key={e.game_id} className="mt-3 text-warning">
             {formatEventDate(e)}: {e.reason}.{" "}
-            <Link className="text-blue-300" href={`/partidos/${e.game_id}`}>
+            <Link className="text-primary" href={`/partidos/${e.game_id}`}>
               Ver encuentro
             </Link>
           </p>
@@ -190,8 +190,8 @@ export function ReportView({
       className="min-w-0 space-y-5"
       data-testid={saved ? "saved-explorer-report" : "explorer-report"}
     >
-      <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-4 text-xs leading-6 text-slate-300">
-        <strong className="text-blue-300">
+      <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-xs leading-6 text-ink">
+        <strong className="text-primary">
           {saved
             ? "Captura guardada · no recalculada"
             : "Análisis descriptivo local"}
@@ -206,15 +206,15 @@ export function ReportView({
       <SampleView sample={report.primary} report={report} index={0} />
       {report.comparison && (
         <Card className="min-w-0 p-5">
-          <p className="mb-5 text-xs leading-5 text-slate-400">
+          <p className="mb-5 text-xs leading-5 text-muted">
             Comparación con la misma métrica, periodo y umbral. La localía y los
             rivales pueden ser distintos; no establece un ranking predictivo.
           </p>
           <SampleView sample={report.comparison} report={report} index={1} />
         </Card>
       )}
-      <details className="rounded-lg border border-slate-800 p-4 text-xs leading-6 text-slate-400">
-        <summary className="cursor-pointer text-slate-200">
+      <details className="rounded-lg border border-border p-4 text-xs leading-6 text-muted">
+        <summary className="cursor-pointer text-ink">
           Fuentes y límites del análisis
         </summary>
         {report.sources.map((source) => (
@@ -224,7 +224,7 @@ export function ReportView({
                 href={source.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-blue-300"
+                className="text-primary"
               >
                 {source.name} ↗
               </a>

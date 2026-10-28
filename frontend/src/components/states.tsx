@@ -7,7 +7,7 @@ export function Loading() {
       {[1, 2, 3].map((i) => (
         <div
           key={i}
-          className="h-28 animate-pulse rounded-xl bg-slate-800/60"
+          className="h-28 animate-pulse rounded-xl bg-surface-muted"
         />
       ))}
     </div>
@@ -22,8 +22,8 @@ export function ErrorState({
 }) {
   return (
     <Card className="p-8 text-center" role="alert">
-      <AlertCircle className="mx-auto mb-3 text-amber-400" />
-      <p className="mb-4 text-slate-300">{message}</p>
+      <AlertCircle className="mx-auto mb-3 text-warning" />
+      <p className="mb-4 text-ink">{message}</p>
       {retry && (
         <Button variant="outline" onClick={retry}>
           <RefreshCw size={15} />
@@ -42,9 +42,9 @@ export function EmptyState({
 }) {
   return (
     <div className="p-10 text-center">
-      <Inbox className="mx-auto mb-3 text-slate-500" />
+      <Inbox className="mx-auto mb-3 text-muted" />
       <h3 className="font-medium">{title}</h3>
-      <p className="mt-2 text-sm text-slate-400">{message}</p>
+      <p className="mt-2 text-sm text-muted">{message}</p>
     </div>
   );
 }

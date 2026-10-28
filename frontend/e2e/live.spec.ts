@@ -22,6 +22,7 @@ test("perfil local sin credenciales muestra historial pendiente y catálogo vac�
     .getByRole("link", { name: "Análisis de riesgo", exact: true })
     .click();
   await expect(page.getByText("Sin encuentros para analizar")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: "../docs/live-pending.png", fullPage: true });
   await page
     .getByRole("link", { name: "Analizar equipos", exact: true })

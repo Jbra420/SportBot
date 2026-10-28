@@ -71,7 +71,7 @@ function SelectionRow({
           ))}
         </select>
         {row.game_id && prediction.data && !prediction.data.available && (
-          <span className="text-amber-400">{prediction.data.reason}</span>
+          <span className="text-warning">{prediction.data.reason}</span>
         )}
       </label>
       <label>
@@ -158,7 +158,7 @@ export function Accumulator() {
     <>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
+          <div className="section-eyebrow mb-2 text-primary">
             LABORATORIO DE CUOTAS
           </div>
           <h1>Simulador de combinadas</h1>
@@ -229,7 +229,7 @@ export function Accumulator() {
             <Plus size={15} />
             Añadir selección
           </Button>
-          <div className="mt-7 border-t border-slate-800 pt-5">
+          <div className="mt-7 border-t border-border pt-5">
             <label className="mb-2 block text-sm" htmlFor="stake">
               Importe simulado (unidades)
             </label>
@@ -247,7 +247,7 @@ export function Accumulator() {
             />
           </div>
           {error && (
-            <p role="alert" className="mt-4 text-sm text-amber-400">
+            <p role="alert" className="mt-4 text-sm text-warning">
               {error}
             </p>
           )}
@@ -274,7 +274,7 @@ export function Accumulator() {
               </div>
               <div className="coverage-line">
                 <span>Beneficio neto potencial</span>
-                <strong className="text-emerald-400">
+                <strong className="text-success">
                   +{result.net_profit.toFixed(2)} u.
                 </strong>
               </div>
@@ -290,28 +290,28 @@ export function Accumulator() {
                 {result.selections.map((s, i) => (
                   <div
                     key={i}
-                    className="rounded-lg bg-slate-950/50 p-3 text-xs"
+                    className="rounded-lg bg-surface-muted p-3 text-xs"
                   >
                     <strong>{s.label}</strong>
-                    <p className="mt-1 text-slate-500">{s.game}</p>
-                    <p className="mt-3 text-slate-400">
+                    <p className="mt-1 text-muted">{s.game}</p>
+                    <p className="mt-3 text-muted">
                       Implícita: {percent(s.implied_probability)} · Modelo:{" "}
                       {percent(s.model_probability)}
                     </p>
-                    <p className="mt-1 text-slate-400">
+                    <p className="mt-1 text-muted">
                       Cuota justa individual:{" "}
                       {s.fair_odds?.toFixed(2) ?? "sin estimación"} · teórica,
                       margen cero.
                     </p>
-                    <p className="mt-1 text-slate-500">
+                    <p className="mt-1 text-muted">
                       Cuota manual sin verificar · ingreso{" "}
                       {formatDate(s.odds_observed_at)}
                     </p>
-                    <p className="mt-1 text-slate-400">
+                    <p className="mt-1 text-muted">
                       EV teórico individual:{" "}
                       {(s.theoretical_ev_per_unit * 100).toFixed(1)}% por unidad
                     </p>
-                    <p className="mt-2 text-slate-500">
+                    <p className="mt-2 text-muted">
                       Modelo experimental. Comparar con su propia cuota justa da
                       EV cero por construcción, sin evidencia independiente de
                       valor.
@@ -321,19 +321,19 @@ export function Accumulator() {
               </div>
               <div className="mt-5 space-y-3">
                 {result.warnings.map((w) => (
-                  <p className="text-xs leading-5 text-amber-300/90" key={w}>
+                  <p className="text-xs leading-5 text-warning/90" key={w}>
                     {w}
                   </p>
                 ))}
               </div>
             </>
           ) : (
-            <p className="py-8 text-sm leading-6 text-slate-400">
+            <p className="py-8 text-sm leading-6 text-muted">
               Añade tus selecciones e introduce las cuotas para calcular el
               resultado.
             </p>
           )}
-          <div className="mt-5 flex gap-2 border-t border-slate-800 pt-4 text-xs leading-5 text-slate-500">
+          <div className="mt-5 flex gap-2 border-t border-border pt-4 text-xs leading-5 text-muted">
             <TriangleAlert size={16} className="shrink-0" />
             No hay estimación conjunta fiable. El simulador no permite realizar
             apuestas ni gestiona dinero.

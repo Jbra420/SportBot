@@ -49,9 +49,7 @@ function TeamColumn({
     teams.find((t) => t.team.id === (selection?.id ?? localId)) ?? teams[index];
   if (!row)
     return (
-      <p className="text-sm text-slate-400">
-        Sin equipo disponible para comparar.
-      </p>
+      <p className="text-sm text-muted">Sin equipo disponible para comparar.</p>
     );
   const p = row[venue];
   return (
@@ -88,7 +86,7 @@ function TeamColumn({
         }
         label={`Localía del equipo ${index + 1}`}
       />
-      <dl className="grid grid-cols-2 gap-3 rounded-lg bg-slate-950/40 p-4 text-sm">
+      <dl className="grid grid-cols-2 gap-3 rounded-lg bg-surface-muted p-4 text-sm">
         {[
           ["Partidos", p.played],
           ["G / E / P", `${p.wins} / ${p.draws} / ${p.losses}`],
@@ -103,12 +101,12 @@ function TeamColumn({
           ["Partidos con gol", p.scored_games],
         ].map(([label, value]) => (
           <div key={label}>
-            <dt className="mb-1 text-xs text-slate-400">{label}</dt>
+            <dt className="mb-1 text-xs text-muted">{label}</dt>
             <dd className="font-medium">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-muted">
         Forma reciente · más reciente primero · G / E / P
       </p>
       {p.form.length ? (
@@ -117,7 +115,7 @@ function TeamColumn({
             <Link
               href={`/partidos/${g.game_id}`}
               key={g.game_id}
-              className="flex items-center gap-2 rounded-lg bg-slate-950/30 p-2 text-xs hover:bg-blue-500/10"
+              className="flex items-center gap-2 rounded-lg bg-surface-muted p-2 text-xs hover:bg-primary/10"
             >
               <span
                 className={`form-result ${g.result === "win" ? "G" : g.result === "draw" ? "E" : "P"}`}
@@ -132,7 +130,7 @@ function TeamColumn({
                 {g.result === "win" ? "G" : g.result === "draw" ? "E" : "P"}
               </span>
               <span className="flex-1 min-w-0">
-                <span className="block text-slate-400">
+                <span className="block text-muted">
                   {formatEventDate(g)} · {g.venue === "home" ? "Casa" : "Fuera"}
                 </span>
                 {g.opponent}
@@ -144,7 +142,7 @@ function TeamColumn({
           ))}
         </div>
       ) : (
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted">
           Sin resultados elegibles para esta localía y corte.
         </p>
       )}
@@ -193,7 +191,7 @@ export function TeamComparison({
           />
         ))}
       </div>
-      <p className="mt-5 text-xs leading-5 text-slate-400">
+      <p className="mt-5 text-xs leading-5 text-muted">
         Cada columna usa su muestra y localía seleccionadas. Los marcadores de
         la forma se leen desde el equipo analizado (GF–GC). Una muestra menor o
         rivales distintos limitan la comparación.

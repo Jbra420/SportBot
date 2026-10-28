@@ -47,7 +47,7 @@ function SelectFilter({
   options: Record<string, string>;
 }) {
   return (
-    <label className="flex min-w-0 flex-col gap-2 text-xs text-slate-400">
+    <label className="flex min-w-0 flex-col gap-2 text-xs text-muted">
       {label}
       <select
         className="native-select min-w-0 w-full"
@@ -113,8 +113,9 @@ export function Explorer({ data }: { data: CompetitionAnalysis }) {
         <div>
           <h2>Explorador de rendimiento</h2>
           <p>
-            Goles de 90 minutos · {data.demo ? "DEMO FICTICIO" : "resultados reales"}
-            {" "}· sin conexión externa
+            Goles de 90 minutos ·{" "}
+            {data.demo ? "DEMO FICTICIO" : "resultados reales"} · sin conexión
+            externa
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -191,10 +192,10 @@ export function Explorer({ data }: { data: CompetitionAnalysis }) {
             )}
           </div>
           {!parsed.success && team && (
-            <div className="mb-5 text-sm text-amber-300" role="alert">
+            <div className="mb-5 text-sm text-warning" role="alert">
               Los filtros de la URL no son válidos.{" "}
               <button
-                className="text-blue-300 underline"
+                className="text-primary underline"
                 onClick={() =>
                   update(
                     Object.fromEntries(FILTER_KEYS.map((key) => [key, null])),
@@ -257,14 +258,14 @@ export function Explorer({ data }: { data: CompetitionAnalysis }) {
             )
           )}
           {saveMessage && (
-            <p role="status" className="mt-3 text-sm text-emerald-300">
+            <p role="status" className="mt-3 text-sm text-success">
               {saveMessage}
             </p>
           )}
         </>
       ) : (
         <div className="space-y-5">
-          <p className="text-xs leading-5 text-slate-400">
+          <p className="text-xs leading-5 text-muted">
             Capturas locales de este navegador y modo. Conservan resultados,
             fuentes y corte originales. Puedes exportarlas para respaldarlas.
           </p>
@@ -272,13 +273,13 @@ export function Explorer({ data }: { data: CompetitionAnalysis }) {
             saved.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 p-4"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4"
               >
                 <div>
                   <h3 className="text-sm font-medium">
                     {item.report.primary.team.name} · {item.report.metric_label}
                   </h3>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-muted">
                     {item.report.competition.name} · {item.report.season} ·{" "}
                     {sampleLabels[item.report.filters.sample]} ·{" "}
                     {formatDate(item.saved_at)}
@@ -325,7 +326,7 @@ export function Explorer({ data }: { data: CompetitionAnalysis }) {
         </div>
       )}
       {bookmarks.error && (
-        <p role="alert" className="mt-4 text-sm text-amber-300">
+        <p role="alert" className="mt-4 text-sm text-warning">
           {bookmarks.error}
         </p>
       )}

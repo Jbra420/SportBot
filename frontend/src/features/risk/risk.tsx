@@ -35,8 +35,8 @@ function RiskSelection({
     predictionSchema,
   );
   return (
-    <div className="grid gap-3 rounded-lg bg-slate-950/40 p-4 sm:grid-cols-[1fr_1fr_auto]">
-      <label className="text-xs text-slate-400">
+    <div className="grid gap-3 rounded-lg bg-surface-muted p-4 sm:grid-cols-[1fr_1fr_auto]">
+      <label className="text-xs text-muted">
         Partido {index + 1}
         <select
           className="native-select mt-2 w-full"
@@ -54,7 +54,7 @@ function RiskSelection({
           ))}
         </select>
       </label>
-      <label className="text-xs text-slate-400">
+      <label className="text-xs text-muted">
         Mercado y selección
         <select
           className="native-select mt-2 w-full"
@@ -88,7 +88,7 @@ function RiskSelection({
         <ErrorState message={forecast.error} retry={forecast.reload} />
       )}
       {forecast.data && !forecast.data.available && (
-        <p className="text-xs text-amber-300 sm:col-span-3">
+        <p className="text-xs text-warning sm:col-span-3">
           {forecast.data.reason} Puedes consultar por qué no es evaluable.
         </p>
       )}
@@ -149,7 +149,7 @@ export function RiskAnalysis() {
     <>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
+          <div className="section-eyebrow mb-2 text-primary">
             ESCENARIOS Y EVIDENCIA
           </div>
           <h1>Análisis de riesgo</h1>
@@ -175,7 +175,7 @@ export function RiskAnalysis() {
       </div>
       {games.data?.demo && <DemoNotice />}
       <Card className="mb-5 p-5">
-        <p className="text-sm leading-6 text-slate-300">
+        <p className="text-sm leading-6 text-ink">
           La probabilidad de que falle un escenario es distinta de la
           incertidumbre de la estimación. Todas las estimaciones actuales son
           experimentales. Las cuotas justas son teóricas y de margen cero.
@@ -232,7 +232,7 @@ export function RiskAnalysis() {
             </Button>
           </div>
           {error && (
-            <p role="alert" className="mt-4 text-sm text-amber-300">
+            <p role="alert" className="mt-4 text-sm text-warning">
               {error}
             </p>
           )}
@@ -271,19 +271,19 @@ export function RiskAnalysis() {
             <h2 className="font-semibold">
               {result.items.length} selecciones · comparación descriptiva
             </h2>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-muted">
               {result.comparison_message}
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-muted">
               {result.comparable
                 ? "Mismo snapshot y familia de mercado: alternativas comparables."
                 : "Muestras o mercados diferentes: no se establece un orden de riesgo."}
             </p>
-            <p className="mt-3 text-sm text-slate-300">
+            <p className="mt-3 text-sm text-ink">
               Probabilidad y cuota justa conjuntas: sin estimación.
             </p>
             {result.warnings.map((w) => (
-              <p key={w} className="mt-2 text-xs leading-5 text-amber-300">
+              <p key={w} className="mt-2 text-xs leading-5 text-warning">
                 {w}
               </p>
             ))}

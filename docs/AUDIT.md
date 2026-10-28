@@ -70,3 +70,9 @@ No se promete lenguaje natural general ni se confunden cálculos con IA generati
 Línea base repetida: pytest 95 passed/7 skipped, Vitest 21 passed; árbol limpio en e244efa. Respaldo consistente previo. La comparación existente exige entrar a una competición o disponer de un fixture, lo que no satisface la selección directa de rivales. Se implementa /enfrentamientos y un contrato de consulta propio sin crear eventos ficticios. Se preserva el significado de los contratos anteriores.
 
 Controles verificados: cinco encuentros antes de excluir ausencias, muestra de temporada separada, todos los duelos almacenados con ambas localías, fuente/precisión, corte de observaciones, aislamiento demo, POST sin escrituras y respuestas tardías invalidadas al cambiar equipos. El catálogo no es un índice mundial: materializa el fútbol local del modo activo. La antigüedad de los datos sigue siendo un límite externo explícito; no se promete actualización al pulsar Analizar. La consulta no toca probabilidades, cuotas ni snapshots históricos.
+
+## Rediseño claro solicitado (2026-10-28)
+
+Línea base frontend: 25 pruebas y árbol limpio en 097bbe1; respaldo consistente antes de editar. La nueva petición de tema claro prevalece sobre el tema oscuro descrito en el prompt original. Se sustituyen colores preparados para fondo oscuro por tokens semánticos en todas las features, incluidos ejes/tooltips y estados de error. Se rediseñan navegación superior, identidad y selección de equipos sin tocar contratos o cálculos.
+
+La revisión visual detectó que una captura con scroll hacía aparecer la cabecera fija dentro del componente y el enlace de salto fuera de su contexto. Se ajustaron el ocultamiento visual/foco del salto, el margen de desplazamiento y el procedimiento de captura; se preservan las aserciones funcionales. No se declara accesibilidad integral solo por medir los colores. Resultados y conservación en VERIFICATION.md y light-design-data-preservation.json.

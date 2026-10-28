@@ -28,6 +28,7 @@ test("dashboard conectado, filtros, ficha, navegación y vista móvil", async ({
   await expect(
     page.getByRole("link", { name: /^Analizar .+ contra / }),
   ).toHaveCount(8);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "../docs/dashboard-desktop.png",
     fullPage: true,
@@ -62,6 +63,7 @@ test("dashboard conectado, filtros, ficha, navegación y vista móvil", async ({
   await expect(
     page.getByRole("link", { name: /^Analizar .+ contra / }).first(),
   ).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "../docs/dashboard-mobile.png",
     fullPage: true,
@@ -193,12 +195,14 @@ test("riesgo y cuotas teóricas: comparación explicada, histórico y móvil", a
   await expect(
     card.getByRole("heading", { name: /Menos de 2.5 goles/ }),
   ).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "../docs/risk-desktop.png",
     fullPage: true,
     animations: "disabled",
   });
   await card.screenshot({
+    style: ".site-header { visibility: hidden; }",
     path: "../docs/risk-card-desktop.png",
     animations: "disabled",
   });
@@ -211,12 +215,14 @@ test("riesgo y cuotas teóricas: comparación explicada, histórico y móvil", a
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "../docs/risk-mobile.png",
     fullPage: true,
     animations: "disabled",
   });
   await card.screenshot({
+    style: ".site-header { visibility: hidden; }",
     path: "../docs/risk-card-mobile.png",
     animations: "disabled",
   });

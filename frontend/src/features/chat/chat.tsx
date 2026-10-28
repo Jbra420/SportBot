@@ -85,7 +85,7 @@ export function Chat() {
     <>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
+          <div className="section-eyebrow mb-2 text-primary">
             CONVERSACIONES CON CONTEXTO
           </div>
           <h1>Asistente SportBot</h1>
@@ -110,7 +110,7 @@ export function Chat() {
           <h2 className="font-semibold">
             Muestra seleccionada en el explorador
           </h2>
-          <p className="text-xs leading-5 text-slate-400">
+          <p className="text-xs leading-5 text-muted">
             El informe se calcula localmente con los filtros seleccionados. Usa
             las observaciones disponibles al momento de consultarlo.
           </p>
@@ -188,7 +188,7 @@ export function Chat() {
                     </div>
                   )}
                   {m.updated_at && (
-                    <small className="mt-3 block text-[10px] text-slate-500">
+                    <small className="mt-3 block text-[10px] text-muted">
                       {m.mode === "local"
                         ? "Informe local"
                         : "Respuesta OpenAI"}
@@ -229,7 +229,7 @@ export function Chat() {
             </div>
           )}
           {busy && (
-            <p role="status" className="p-5 text-sm text-blue-300">
+            <p role="status" className="p-5 text-sm text-primary">
               Consultando herramientas del sistema…
             </p>
           )}
@@ -242,7 +242,7 @@ export function Chat() {
           }}
         >
           {error && (
-            <p role="alert" className="mb-3 text-sm text-amber-400">
+            <p role="alert" className="mb-3 text-sm text-warning">
               {error}
             </p>
           )}

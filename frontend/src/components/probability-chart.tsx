@@ -30,27 +30,28 @@ export function ProbabilityChart({ prediction }: { prediction: Prediction }) {
         >
           <CartesianGrid
             vertical={false}
-            stroke="#243146"
+            stroke="var(--chart-grid)"
             strokeDasharray="3 5"
           />
           <XAxis
             dataKey="name"
-            tick={{ fill: "#94a3b8", fontSize: 12 }}
+            tick={{ fill: "var(--chart-label)", fontSize: 12 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             domain={[0, 100]}
-            tick={{ fill: "#64748b", fontSize: 11 }}
+            tick={{ fill: "var(--chart-label)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             unit="%"
           />
           <Tooltip
-            cursor={{ fill: "#17243b" }}
+            cursor={{ fill: "var(--surface-muted)" }}
             contentStyle={{
-              background: "#0d1728",
-              border: "1px solid #334155",
+              background: "#ffffff",
+              color: "var(--foreground)",
+              border: "1px solid var(--border)",
               borderRadius: 8,
             }}
             formatter={(v) => [`${v}%`, "Probabilidad"]}
@@ -62,7 +63,10 @@ export function ProbabilityChart({ prediction }: { prediction: Prediction }) {
             isAnimationActive={false}
           >
             {data.map((_, i) => (
-              <Cell key={i} fill={["#3b82f6", "#64748b", "#2dd4bf"][i]} />
+              <Cell
+                key={i}
+                fill={["var(--chart-blue)", "var(--chart-label)", "#739caa"][i]}
+              />
             ))}
           </Bar>
         </BarChart>

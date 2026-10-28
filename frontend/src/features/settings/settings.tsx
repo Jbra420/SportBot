@@ -53,7 +53,7 @@ export function Settings() {
     <>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
+          <div className="section-eyebrow mb-2 text-primary">
             TU ESPACIO DE TRABAJO
           </div>
           <h1>Configuración</h1>
@@ -65,12 +65,12 @@ export function Settings() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="mb-5 flex items-center gap-2 font-semibold">
-            <Server size={18} className="text-blue-400" />
+            <Server size={18} className="text-primary" />
             Estado del sistema
           </h2>
           <div className="coverage-line">
             <span>API FastAPI</span>
-            <strong className="flex items-center gap-1 text-emerald-400">
+            <strong className="flex items-center gap-1 text-success">
               <CheckCircle2 size={13} />
               Conectada
             </strong>
@@ -109,7 +109,7 @@ export function Settings() {
                     : "API-Football · acceso sin verificar"}
             </strong>
           </div>
-          <p className="mt-4 text-xs leading-5 text-slate-400">
+          <p className="mt-4 text-xs leading-5 text-muted">
             {h.data.message} {h.data.stored_games} encuentros almacenados en
             este modo. Configuración API: liga {h.data.league} · temporada{" "}
             {h.data.season}.
@@ -132,7 +132,7 @@ export function Settings() {
             <span>NBA</span>
             <strong>Próximamente</strong>
           </div>
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="mt-4 text-xs text-muted">
             Comprobado {formatDate(h.server_time)}. El estado configurado no
             valida credenciales ni cuota externa.
           </p>
@@ -150,7 +150,7 @@ export function Settings() {
           >
             <option value={h.timezone}>{h.timezone}</option>
           </select>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-muted">
             Se configura con APP_TIMEZONE en el backend. Esta interfaz está
             preparada inicialmente para America/Guayaquil.
           </p>
@@ -167,23 +167,23 @@ export function Settings() {
           </label>
           <Button onClick={save}>Guardar preferencia</Button>
           {saved && (
-            <span role="status" className="ml-3 text-xs text-emerald-400">
+            <span role="status" className="ml-3 text-xs text-success">
               Guardada en este navegador
             </span>
           )}
         </Card>
         <Card className="p-6">
           <h2 className="mb-4 flex items-center gap-2 font-semibold">
-            <KeyRound size={18} className="text-blue-400" />
+            <KeyRound size={18} className="text-primary" />
             Operación local sin servicios de pago
           </h2>
-          <p className="text-sm leading-7 text-slate-400">
+          <p className="text-sm leading-7 text-muted">
             SQLite, historial gratuito y cálculos estadísticos se ejecutan en tu
             computadora. El explorador, las comparaciones, los informes locales
             y la exportación funcionan sin claves. Los análisis guardados se
             conservan en este navegador y pueden exportarse para respaldarlos.
           </p>
-          <p className="mt-4 text-xs leading-6 text-slate-500">
+          <p className="mt-4 text-xs leading-6 text-muted">
             El perfil predeterminado desactiva los servicios externos. Los datos
             almacenados no garantizan calendario actualizado. Consulta README.md
             para iniciar ambos servicios en loopback e importar el historial
@@ -192,15 +192,15 @@ export function Settings() {
         </Card>
         <Card className="p-6">
           <h2 className="mb-4 flex items-center gap-2 font-semibold">
-            <ShieldCheck size={18} className="text-blue-400" />
+            <ShieldCheck size={18} className="text-primary" />
             Acceso local
           </h2>
-          <p className="text-sm leading-7 text-slate-400">
+          <p className="text-sm leading-7 text-muted">
             Esta versión acepta conexiones de loopback. El modo producción está
             bloqueado hasta integrar autenticación, autorización y cuotas por
             usuario. Las rutas administrativas requieren un token del backend.
           </p>
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="mt-4 text-xs text-muted">
             Las predicciones conservan su cálculo original. Las evaluaciones se
             almacenan por separado.
           </p>
@@ -208,7 +208,7 @@ export function Settings() {
       </div>
       <Card className="mt-5 overflow-hidden">
         <h2 className="flex items-center gap-2 p-5 font-semibold">
-          <Database size={18} className="text-blue-400" />
+          <Database size={18} className="text-primary" />
           Últimas sincronizaciones
         </h2>
         {sync.error ? (
@@ -240,7 +240,7 @@ export function Settings() {
             </table>
           </div>
         ) : (
-          <p className="p-5 text-sm text-slate-400">
+          <p className="p-5 text-sm text-muted">
             Sin trabajos manuales registrados. La inicialización demo se ejecuta
             al arrancar.
           </p>

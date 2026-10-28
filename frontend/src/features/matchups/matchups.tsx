@@ -19,6 +19,8 @@ import {
   type MatchupReport,
 } from "@/types/matchup";
 import { MatchupAnalysisReport } from "./matchup-report";
+import { FocusGeometry } from "@/components/focus-geometry";
+import { TeamBadge } from "@/components/game-card";
 
 export function Matchups() {
   const params = useSearchParams(),
@@ -80,7 +82,7 @@ export function Matchups() {
     <>
       <div className="page-heading">
         <div>
-          <div className="section-eyebrow mb-2 text-blue-400">
+          <div className="section-eyebrow mb-2 text-primary">
             EMPIEZA POR LOS EQUIPOS
           </div>
           <h1>Analizar enfrentamiento</h1>
@@ -91,12 +93,23 @@ export function Matchups() {
         </div>
       </div>
       {catalog.data?.demo && <DemoNotice />}
-      <Card className="mb-5 space-y-4 p-5 sm:p-6">
+      <Card className="matchup-form mb-6 space-y-4">
+        <FocusGeometry className="form-geometry" />
+        <ol className="analysis-steps" aria-label="Cómo iniciar un análisis">
+          <li data-current={!valid}>
+            <span>01</span>Elige equipos
+          </li>
+          <li data-current={valid && !report}>
+            <span>02</span>Inicia el análisis
+          </li>
+          <li data-current={!!report}>
+            <span>03</span>Explora los datos
+          </li>
+        </ol>
         <h2 className="font-semibold">¿Qué equipos quieres comparar?</h2>
-        <p className="text-sm leading-6 text-slate-400">
-          No necesitas elegir una competición ni un partido del calendario. Al
-          iniciar se consultan los datos almacenados disponibles hasta ese
-          momento, sin servicios de pago.
+        <p className="text-sm leading-6 text-muted">
+          Elige dos equipos para comparar su forma reciente, sus duelos directos
+          y el historial disponible.
         </p>
         {catalog.loading ? (
           <Loading />
@@ -134,6 +147,8 @@ export function Matchups() {
                     <Button
                       type="button"
                       variant="outline"
+                      className="matchup-swap"
+                      size="icon"
                       aria-label="Intercambiar equipos"
                       onClick={() => {
                         invalidate();
@@ -142,11 +157,34 @@ export function Matchups() {
                       }}
                     >
                       <ArrowLeftRight size={16} />
-                      <span className="md:sr-only">Intercambiar equipos</span>
+                      <span className="sr-only">Intercambiar equipos</span>
                     </Button>
                   )}
-                  <label className="min-w-0 text-sm text-slate-300">
-                    {s.label}
+                  <label className="team-picker">
+                    <span className="team-picker-caption">
+                      {s.label}
+                      <span aria-hidden="true">
+                        {index === 0 ? "CASA" : "FUERA"}
+                      </span>
+                    </span>
+                    <span className="team-picker-face" aria-hidden="true">
+                      {choices.find((t) => t.id === s.value) ? (
+                        <>
+                          <TeamBadge
+                            team={choices.find((t) => t.id === s.value)!}
+                            size="sm"
+                          />
+                          {choices.find((t) => t.id === s.value)!.name}
+                        </>
+                      ) : (
+                        <>
+                          <span className="picker-placeholder">
+                            {index === 0 ? "01" : "02"}
+                          </span>
+                          Elige tu equipo
+                        </>
+                      )}
+                    </span>
                     <select
                       className="native-select mt-2 w-full min-w-0"
                       aria-label={s.label}
@@ -175,16 +213,20 @@ export function Matchups() {
               ))}
             </div>
             {home && home === away && (
-              <p role="alert" className="mt-3 text-sm text-amber-300">
+              <p role="alert" className="mt-3 text-sm text-warning">
                 Elige dos equipos distintos.
               </p>
             )}
             <div className="mt-5 flex flex-wrap items-center gap-4">
-              <Button type="submit" disabled={!valid || busy}>
+              <Button
+                type="submit"
+                className="w-full md:w-auto"
+                disabled={!valid || busy}
+              >
                 <Search size={16} />
                 {busy ? "Analizando datos…" : "Analizar enfrentamiento"}
               </Button>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-muted">
                 Historial completo · duelos directos · últimos 5 · fuentes y
                 ausencias
               </span>
@@ -196,7 +238,7 @@ export function Matchups() {
       {error && <ErrorState message={error} retry={() => void analyze()} />}
       {report && <MatchupAnalysisReport report={report} />}
       {!report && !busy && !error && choices.length >= 2 && (
-        <p className="text-sm leading-6 text-slate-400">
+        <p className="text-sm leading-6 text-muted">
           Selecciona ambos equipos y pulsa el botón para comenzar. Cambiar los
           equipos retira el informe anterior; el análisis se ejecuta solo cuando
           lo solicitas.

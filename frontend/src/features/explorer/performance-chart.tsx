@@ -10,7 +10,7 @@ export function PerformanceChart({
 }) {
   if (!sample.points.length)
     return (
-      <p className="rounded-lg bg-slate-950/40 p-5 text-sm text-slate-400">
+      <p className="rounded-lg bg-surface-muted p-5 text-sm text-muted">
         Sin resultados válidos para dibujar esta muestra.
       </p>
     );
@@ -26,12 +26,12 @@ export function PerformanceChart({
   const step = (width - left - 20) / sample.points.length;
   return (
     <div className="min-w-0">
-      <p className="mb-2 text-xs text-slate-400">
+      <p className="mb-2 text-xs text-muted">
         Del más antiguo al más reciente. Cada barra abre el partido. En móvil
         puedes desplazar el gráfico.
       </p>
       <div
-        className="overflow-x-auto rounded-xl bg-slate-950/40"
+        className="overflow-x-auto rounded-xl bg-surface-muted"
         tabIndex={0}
         aria-label={`Gráfico de ${sample.team.name}; ${sample.n} resultados`}
       >
@@ -52,13 +52,13 @@ export function PerformanceChart({
                 x2={width - 16}
                 y1={y(v)}
                 y2={y(v)}
-                stroke="#243146"
+                stroke="var(--chart-grid)"
               />
               <text
                 x={left - 8}
                 y={y(v) + 4}
                 textAnchor="end"
-                fill="#94a3b8"
+                fill="var(--chart-label)"
                 fontSize="11"
               >
                 {v}
@@ -70,10 +70,16 @@ export function PerformanceChart({
             x2={width - 16}
             y1={y(threshold)}
             y2={y(threshold)}
-            stroke="#fbbf24"
+            stroke="var(--chart-line)"
             strokeDasharray="5 4"
           />
-          <text x={width - 20} y={14} textAnchor="end" fill="#fbbf24" fontSize="11">
+          <text
+            x={width - 20}
+            y={14}
+            textAnchor="end"
+            fill="var(--chart-line)"
+            fontSize="11"
+          >
             Umbral {threshold}
           </text>
           {sample.points.map((p, i) => {
@@ -85,7 +91,7 @@ export function PerformanceChart({
                 href={`/partidos/${p.game_id}`}
                 tabIndex={0}
                 aria-label={`${formatEventDate(p)}, ${p.opponent.name}, ${p.venue === "home" ? "casa" : "fuera"}: ${p.value}; ${p.above ? "por encima" : "por debajo"} del umbral`}
-                className="outline-offset-2 focus:outline focus:outline-2 focus:outline-blue-300"
+                className="outline-offset-2 focus:outline focus:outline-2 focus:outline-primary"
               >
                 <title>{`${formatEventDate(p)} · ${p.opponent.name} · ${p.venue === "home" ? "Casa" : "Fuera"} · GF ${p.goals_for} / GC ${p.goals_against} · Valor ${p.value}`}</title>
                 <rect
@@ -93,14 +99,14 @@ export function PerformanceChart({
                   y={y(p.value)}
                   width={barWidth}
                   height={Math.max(2, base - y(p.value))}
-                  fill={p.above ? "#60a5fa" : "#64748b"}
+                  fill={p.above ? "var(--chart-blue)" : "var(--chart-neutral)"}
                   rx="3"
                 />
                 <text
                   x={x + barWidth / 2}
                   y={y(p.value) - 5}
                   textAnchor="middle"
-                  fill="#e2e8f0"
+                  fill="var(--foreground)"
                   fontSize="11"
                 >
                   {p.value}
@@ -109,7 +115,7 @@ export function PerformanceChart({
                   x={x + barWidth / 2}
                   y={base + 18}
                   textAnchor="middle"
-                  fill="#94a3b8"
+                  fill="var(--chart-label)"
                   fontSize="10"
                 >
                   {i + 1}
@@ -119,8 +125,8 @@ export function PerformanceChart({
           })}
         </svg>
       </div>
-      <p className="mt-2 text-xs text-slate-400">
-        Azul: por encima · gris: por debajo · línea amarilla: umbral
+      <p className="mt-2 text-xs text-muted">
+        Azul: por encima · gris: por debajo · línea discontinua: umbral
         descriptivo. Los ceros son resultados observados.
       </p>
     </div>

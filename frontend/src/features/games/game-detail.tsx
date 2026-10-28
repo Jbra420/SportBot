@@ -42,7 +42,7 @@ function DataBlock({
         />
       ) : (
         <>
-          <p className="mb-3 text-xs text-slate-500">
+          <p className="mb-3 text-xs text-muted">
             Registros del proveedor · {formatDate(detail.source.updated_at)}
           </p>
           <div className="space-y-3">
@@ -58,7 +58,7 @@ function DataBlock({
 function ProviderRow({ row }: { row: Record<string, unknown> }) {
   const format = (value: unknown): React.ReactNode => {
     if (value === null || value === undefined)
-      return <span className="text-slate-500">No disponible</span>;
+      return <span className="text-muted">No disponible</span>;
     if (Array.isArray(value))
       return (
         <div className="space-y-1">
@@ -74,7 +74,7 @@ function ProviderRow({ row }: { row: Record<string, unknown> }) {
             .filter(([k]) => !["logo", "photo", "colors", "id"].includes(k))
             .map(([k, v]) => (
               <div key={k} className="flex flex-wrap justify-between gap-2">
-                <dt className="text-slate-500">{k}</dt>
+                <dt className="text-muted">{k}</dt>
                 <dd>{format(v)}</dd>
               </div>
             ))}
@@ -83,7 +83,7 @@ function ProviderRow({ row }: { row: Record<string, unknown> }) {
     return String(value);
   };
   return (
-    <div className="rounded-lg bg-slate-950/40 p-3 text-xs">{format(row)}</div>
+    <div className="rounded-lg bg-surface-muted p-3 text-xs">{format(row)}</div>
   );
 }
 export function GameDetail({ id }: { id: string }) {
@@ -110,14 +110,14 @@ export function GameDetail({ id }: { id: string }) {
     <>
       <Link
         href="/"
-        className="mb-6 inline-flex items-center gap-2 text-sm text-slate-400"
+        className="mb-6 inline-flex items-center gap-2 text-sm text-muted"
       >
         <ArrowLeft size={15} />
         Volver al dashboard
       </Link>
       {g.source.demo && <DemoNotice />}
       <Card className="match-hero">
-        <p className="section-eyebrow text-blue-400">
+        <p className="section-eyebrow text-primary">
           <Link href={`/competiciones/${g.competition.id}`}>
             {g.competition.name} · {g.competition.country} ↗
           </Link>
@@ -143,7 +143,7 @@ export function GameDetail({ id }: { id: string }) {
             <span>VISITANTE</span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-muted">
           <span className="flex items-center gap-1">
             <MapPin size={13} />
             {g.venue || "Sede no disponible"}
@@ -156,7 +156,7 @@ export function GameDetail({ id }: { id: string }) {
           </span>
         </div>
         {g.home_score !== null && (
-          <p className="mt-4 text-xs text-slate-400">
+          <p className="mt-4 text-xs text-muted">
             Marcador del proveedor mostrado arriba. A 90 minutos:{" "}
             {g.regulation_home ?? "sin dato"} —{" "}
             {g.regulation_away ?? "sin dato"}. Prórroga y penaltis no se usan en
@@ -247,12 +247,12 @@ export function GameDetail({ id }: { id: string }) {
                   </div>
                 ))}
               </div>
-              <div className="mt-5 text-xs text-slate-400">
+              <div className="mt-5 text-xs text-muted">
                 Goles esperados del modelo: {p.expected_goals.home?.toFixed(2)}{" "}
                 local · {p.expected_goals.away?.toFixed(2)} visitante. No son xG
                 observados.
               </div>
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-muted">
                 Calculado {formatDate(p.created_at)} · {p.model}
               </p>
             </>
@@ -289,13 +289,13 @@ export function GameDetail({ id }: { id: string }) {
               {lineups.data?.available ? "Proveedor" : "No disponibles"}
             </strong>
           </div>
-          <div className="mt-6 rounded-lg bg-blue-500/5 p-4">
-            <ShieldCheck size={20} className="mb-3 text-blue-400" />
+          <div className="mt-6 rounded-lg bg-primary/5 p-4">
+            <ShieldCheck size={20} className="mb-3 text-primary" />
             <strong className="text-sm">{g.source.name}</strong>
-            <p className="mt-2 break-all text-xs text-slate-500">
+            <p className="mt-2 break-all text-xs text-muted">
               ID: {g.source.id}
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-muted">
               Actualizado: {formatDate(g.source.updated_at)}
             </p>
             {g.source.url && (
@@ -303,7 +303,7 @@ export function GameDetail({ id }: { id: string }) {
                 href={g.source.url}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-block text-xs text-blue-400"
+                className="mt-3 inline-block text-xs text-primary"
               >
                 Consultar proveedor ↗
               </a>
@@ -311,7 +311,7 @@ export function GameDetail({ id }: { id: string }) {
           </div>
           <div className="mt-5 space-y-3">
             {p?.warnings.map((w) => (
-              <p key={w} className="text-xs leading-5 text-slate-400">
+              <p key={w} className="text-xs leading-5 text-muted">
                 • {w}
               </p>
             ))}
