@@ -146,16 +146,3 @@ class AccumulatorResult(StrictModel):
     joint_fair_odds: float | None = None
     selections: list[dict[str, Any]]
     warnings: list[str]
-
-
-class ChatInput(StrictModel):
-    message: str = Field(min_length=1, max_length=2000)
-    thread_id: UUID | None = None
-
-
-class ChatOutput(StrictModel):
-    thread_id: UUID
-    message: str
-    sources: list[Source]
-    tool_calls: int
-    updated_at: AwareDatetime

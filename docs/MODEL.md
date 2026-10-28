@@ -2,7 +2,7 @@
 
 ## Rendimiento descriptivo
 
-La nueva vista deportiva calcula PJ, victorias/empates/derrotas, GF/GC, medias, porterías a cero, partidos con gol y forma reciente, desglosados por localía. Solo admite resultados de 90 minutos finalizados y observados antes del corte. No calcula puntos ni una clasificación oficial; no estima probabilidades a partir de la racha. Promedios sin resultados son null. La ventana limita la forma, no las medias de temporada.
+La nueva vista deportiva calcula PJ, victorias/empates/derrotas, GF/GC, medias, porterías a cero, partidos con gol y forma reciente, desglosados por localía. Solo admite resultados de 90 minutos finalizados y observados antes del corte. No calcula puntos ni una clasificación oficial; no estima probabilidades a partir de la racha. Promedios sin resultados son null. En el contrato /analysis, la ventana limita la forma, no las medias de temporada. El contrato nuevo /explorer calcula indicadores sobre la muestra solicitada y muestra aparte el resumen de temporada.
 
 El contexto de un encuentro excluye el objetivo y observaciones posteriores al mínimo entre ahora e inicio. Una importación retrospectiva permite describir la temporada hoy; no reconstruye evidencia previa a cada partido. OpenFootball 2024/25 aporta datos reales, pero su adquisición de 2026 no genera un backtest histórico válido. La hora no acreditada se marca `time_precision=date`; el modelo y el riesgo se abstienen para esos objetivos. No se modifican fórmulas ni ejecuciones publicadas.
 
@@ -51,3 +51,9 @@ Se evalúan publicaciones anteriores al inicio y resultados reglamentarios. Últ
 En la ficha de riesgo, métricas filtradas por liga, temporada, modelo, versión y modo. Siempre experimentales; métricas 1X2 no validan automáticamente otros mercados. Se preserva backtest de ventana creciente; importación retrospectiva real observa hoy los resultados y no inventa disponibilidad histórica. Hacen falta publicaciones prospectivas o snapshots verificables para evaluar el pasado legítimamente.
 
 Independencia de goles, sin Dixon-Coles, ponderación temporal, lesiones/alineaciones ni incertidumbre paramétrica. No hay modelo conjunto ni NBA. Pruebas demo o métricas puntuales no prueban precisión, seguridad ni rentabilidad reales.
+
+## Explorador descriptivo 1.0.0
+
+Admite GF, GC o GF+GC de 90 minutos. Últimos 5/10/20 seleccionan primero encuentros finalizados y observados de temporada/localía; se excluyen después marcadores ausentes o finalizaciones no verificadas, sin completar con otros encuentros. Temporada usa todos los elegibles. Orden estable por fecha e ID; las barras se presentan del más antiguo al más reciente. Media, mediana, mínimo/máximo, n y recuentos se calculan en backend; sin muestra los estadísticos y la tasa son null.
+
+Umbrales de media unidad entre 0.5 y 9.5: arriba si valor > umbral, abajo si valor < umbral. Los valores son goles enteros y no hay igualdad; la frecuencia es arriba/n, sin estimación de probabilidad futura ni conversión a cuota. La comparación comparte métrica/periodo/umbral y permite localías distintas; rivales/fechas pueden diferir, sin ranking de ventaja. Las observaciones posteriores al corte y el demo quedan fuera del análisis real. El asistente determinista explica estos resultados sin añadir porcentajes, inferencias de rentabilidad ni confianza.

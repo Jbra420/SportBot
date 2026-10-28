@@ -9,3 +9,11 @@ Consulta: **27 de octubre de 2026**, America/Guayaquil. Se eligieron tres catego
 | [Smarkets: probabilidad implícita](https://help.smarkets.com/hc/en-gb/articles/214058369-How-to-calculate-implied-probability-in-betting) | Distingue formato decimal y conversión a probabilidad implícita. Útil para nombrar números y su origen. | Cuota justa individual rotulada teórica/margen cero; cuota manual identificada con fecha de ingreso; implícita separada de estimada; sin margen inventado ni EV independiente de la propia cuota. | Es material educativo/comercial de un exchange. Sus afirmaciones sobre valor no demuestran rentabilidad ni calibración del modelo. No se conectan operaciones ni precios. |
 
 Cambios aplicados: ruta de análisis, selección de escenarios, ficha de riesgo compartida, reglas de 90 minutos, evidencia y limitaciones visibles, cuotas backend, comparación sin ranking y configuración pendiente honesta. No se añade una integración solo por haber estudiado una referencia.
+
+## PropsBR: revisión adicional solicitada
+
+Consulta pública y capturas oficiales: **27 de octubre de 2026**. [PropsBR](https://propsbr.app/props/) reúne historial, rival, contexto y proyección en fichas de investigación; sus capturas muestran filtros por estadística, ventanas recientes, gráficos y análisis fijados. La aplicación requiere cuenta: no se comprobaron algoritmos ni datos internos.
+
+Se aplicó el explorador gráfico con goles reales, muestras 5/10/20/temporada, umbrales descriptivos, comparación, URL persistente, favoritos locales y exportación trazable. Incluye explicación guiada sin servicios externos. Jugadores, lesiones, tiros y córners siguen dependiendo de nueva cobertura. No se adopta un score de confianza sin validación ni se interpreta frecuencia histórica como probabilidad futura.
+
+Estado actualizado el **28 de octubre de 2026**. Decisiones y límites en [PROPSBR_REVIEW.md](PROPSBR_REVIEW.md), operación sin API pagada en [LOCAL_FREE_PROFILE.md](LOCAL_FREE_PROFILE.md) y pruebas ejecutadas en [VERIFICATION.md](VERIFICATION.md).

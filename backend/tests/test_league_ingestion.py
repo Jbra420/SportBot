@@ -22,6 +22,7 @@ def live_service(tmp_path):
         app_env="test",
         data_provider_mode="live",
         api_football_key="test-only",
+        external_services_enabled=True,
         database_url=f"sqlite:///{tmp_path}/isolated.db",
         football_league_id=39,
         football_season=2024,

@@ -80,13 +80,33 @@ export function Settings() {
             <strong className="break-all text-xs">{API_BASE}</strong>
           </div>
           <div className="coverage-line">
+            <span>Servicios externos</span>
+            <strong>
+              {h.external_services_enabled
+                ? "Habilitados explícitamente"
+                : "Desactivados · perfil local"}
+            </strong>
+          </div>
+          <div className="coverage-line">
+            <span>Asistente</span>
+            <strong>
+              {h.assistant.mode === "local"
+                ? "Consultas guiadas locales · sin claves"
+                : h.assistant.mode === "disabled"
+                  ? "Desactivado"
+                  : "OpenAI · servicio externo"}
+            </strong>
+          </div>
+          <div className="coverage-line">
             <span>Fútbol</span>
             <strong>
               {h.demo
                 ? "Proveedor demo · Ficticio"
-                : h.providers.football === "not_configured"
-                  ? "Configuración pendiente"
-                  : "API-Football · acceso sin verificar"}
+                : !h.external_services_enabled
+                  ? "Historial almacenado · sin conexión externa"
+                  : h.providers.football === "not_configured"
+                    ? "Configuración pendiente"
+                    : "API-Football · acceso sin verificar"}
             </strong>
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-400">
@@ -101,9 +121,11 @@ export function Settings() {
           <div className="coverage-line">
             <span>OpenAI</span>
             <strong>
-              {h.providers.openai === "configured"
-                ? "Configurado · acceso sin verificar"
-                : "Pendiente de configuración"}
+              {!h.external_services_enabled || h.assistant.mode !== "openai"
+                ? "Desactivado · opcional"
+                : h.providers.openai === "configured"
+                  ? "Configurado · acceso sin verificar"
+                  : "Pendiente de configuración"}
             </strong>
           </div>
           <div className="coverage-line">
@@ -153,19 +175,19 @@ export function Settings() {
         <Card className="p-6">
           <h2 className="mb-4 flex items-center gap-2 font-semibold">
             <KeyRound size={18} className="text-blue-400" />
-            Conectar tus proveedores
+            Operación local sin servicios de pago
           </h2>
           <p className="text-sm leading-7 text-slate-400">
-            Configura las credenciales únicamente en <code>backend/.env</code>.
-            API-Football requiere su clave y{" "}
-            <code>DATA_PROVIDER_MODE=live</code>. Supabase utiliza la conexión
-            PostgreSQL de <code>DATABASE_URL</code>. El asistente necesita una
-            clave OpenAI y un modelo disponible en tu cuenta.
+            SQLite, historial gratuito y cálculos estadísticos se ejecutan en tu
+            computadora. El explorador, las comparaciones, los informes locales
+            y la exportación funcionan sin claves. Los análisis guardados se
+            conservan en este navegador y pueden exportarse para respaldarlos.
           </p>
           <p className="mt-4 text-xs leading-6 text-slate-500">
-            Reinicia el backend después de cambiar la configuración. Las claves
-            no se solicitan ni se guardan en el navegador. Consulta README.md
-            para aplicar las migraciones y ejecutar los trabajos.
+            El perfil predeterminado desactiva los servicios externos. Los datos
+            almacenados no garantizan calendario actualizado. Consulta README.md
+            para iniciar ambos servicios en loopback e importar el historial
+            incluido.
           </p>
         </Card>
         <Card className="p-6">

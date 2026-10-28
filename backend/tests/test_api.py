@@ -47,8 +47,10 @@ def test_game_subresources(client, upcoming):
     assert injuries["source"]["demo"] is True
 
 
-def test_chat_disabled_and_admin_protected(client):
-    assert client.post("/api/v1/chat", json={"message": "Hola"}).status_code == 503
+def test_local_chat_available_and_admin_protected(client):
+    response = client.post("/api/v1/chat", json={"message": "Hola"})
+    assert response.status_code == 200 and response.json()["mode"] == "local"
+    assert "no es un modelo generativo" in response.json()["message"]
     assert client.post("/api/v1/admin/sync", json={"kind": "fixtures"}).status_code == 401
     assert (
         client.post(

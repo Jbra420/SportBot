@@ -1,11 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-test("modo real sin credenciales muestra configuración pendiente y catálogo vacío", async ({
+test("perfil local sin credenciales muestra historial pendiente y catálogo vacío", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(
-    page.getByText(/Configuración pendiente: API_FOOTBALL_KEY/),
+    page.getByText(
+      /Perfil local sin servicios externos\. Importa el historial gratuito/,
+    ),
   ).toBeVisible();
   await expect(
     page.getByText("No hay partidos", { exact: true }),

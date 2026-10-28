@@ -11,7 +11,12 @@ def provider(service, handler, sleep=None):
         pass
 
     return APIFootball(
-        Settings(api_football_key="test-key", api_daily_budget=100000),
+        Settings(
+            _env_file=None,
+            api_football_key="test-key",
+            api_daily_budget=100000,
+            external_services_enabled=True,
+        ),
         service.store,
         transport=httpx.MockTransport(handler),
         sleep=sleep or no_wait,

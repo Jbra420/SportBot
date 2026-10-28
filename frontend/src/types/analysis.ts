@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { competitionSchema, sourceSchema, teamSchema } from "./domain";
 
-const performanceSchema = z.object({
+export const performanceSchema = z.object({
   played: z.number().int().nonnegative(),
   wins: z.number().int().nonnegative(),
   draws: z.number().int().nonnegative(),

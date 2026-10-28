@@ -36,6 +36,8 @@ class APIFootball:
     async def request(self, endpoint: str, params: dict | None = None, ttl: int = 900) -> list:
         if not self.settings.api_football_key.get_secret_value():
             raise ProviderError("API_FOOTBALL_KEY no configurada", 503)
+        if not self.settings.external_services_enabled:
+            raise ProviderError("Servicios externos desactivados en el perfil local", 503)
         params = {k: v for k, v in (params or {}).items() if v is not None}
         key = (
             "football:"

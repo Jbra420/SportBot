@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
 import { useApi } from "@/hooks/use-api";
 import {
   competitionAnalysisSchema,
@@ -19,13 +18,17 @@ import {
 } from "@/components/states";
 import { formatDate, formatEventDate } from "@/lib/utils";
 import { TeamComparison, VenueSelect } from "./team-comparison";
+import { Explorer } from "@/features/explorer/explorer";
+import { useUrlFilters } from "@/hooks/use-url-filters";
 
 function Calendar({ data }: { data: Analysis }) {
-  const [period, setPeriod] = useState(
-    data.counts.scheduled_future ? "upcoming" : "finished",
-  );
-  const [team, setTeam] = useState("");
-  const [page, setPage] = useState(1);
+  const { params, update } = useUrlFilters();
+  const period =
+    params.get("period") ??
+    (data.counts.scheduled_future ? "upcoming" : "finished");
+  const team = params.get("calendar_team") ?? "";
+  const candidate = Number(params.get("calendar_page") ?? 1);
+  const page = Number.isInteger(candidate) && candidate > 0 ? candidate : 1;
   const games = useApi(
     `/competitions/${data.competition.id}/games?season=${data.season}&period=${period}&page=${page}&page_size=20${team ? `&team=${team}` : ""}`,
     gamePageSchema,
@@ -46,8 +49,7 @@ function Calendar({ data }: { data: Analysis }) {
             aria-label="Periodo del calendario"
             value={period}
             onChange={(e) => {
-              setPeriod(e.target.value);
-              setPage(1);
+              update({ period: e.target.value, calendar_page: null });
             }}
           >
             <option value="upcoming">Próximos</option>
@@ -59,8 +61,7 @@ function Calendar({ data }: { data: Analysis }) {
             aria-label="Equipo del calendario"
             value={team}
             onChange={(e) => {
-              setTeam(e.target.value);
-              setPage(1);
+              update({ calendar_team: e.target.value, calendar_page: null });
             }}
           >
             <option value="">Todos los equipos</option>
@@ -102,14 +103,14 @@ function Calendar({ data }: { data: Analysis }) {
           <Button
             variant="outline"
             disabled={page === 1 || games.loading}
-            onClick={() => setPage((p) => p - 1)}
+            onClick={() => update({ calendar_page: String(page - 1) })}
           >
             Anterior
           </Button>
           <Button
             variant="outline"
             disabled={games.loading || page * 20 >= (games.data?.total ?? 0)}
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => update({ calendar_page: String(page + 1) })}
           >
             Siguiente
           </Button>
@@ -120,7 +121,9 @@ function Calendar({ data }: { data: Analysis }) {
 }
 
 function PerformanceTable({ data }: { data: Analysis }) {
-  const [venue, setVenue] = useState<Venue>("overall");
+  const { params, update } = useUrlFilters();
+  const value = params.get("table_venue");
+  const venue: Venue = value === "home" || value === "away" ? value : "overall";
   return (
     <Card className="overflow-hidden">
       <div className="section-title px-5 pt-5">
@@ -133,7 +136,7 @@ function PerformanceTable({ data }: { data: Analysis }) {
         </div>
         <VenueSelect
           value={venue}
-          onChange={setVenue}
+          onChange={(value) => update({ table_venue: value })}
           label="Localía de la tabla"
         />
       </div>
@@ -270,8 +273,10 @@ function Evidence({ data }: { data: Analysis }) {
 }
 
 export function CompetitionAnalysis({ id }: { id: string }) {
-  const [season, setSeason] = useState("");
-  const [window, setWindow] = useState(5);
+  const { params, update } = useUrlFilters();
+  const season = params.get("season") ?? "";
+  const candidate = Number(params.get("form_window") ?? 5);
+  const window = [5, 10, 20].includes(candidate) ? candidate : 5;
   const report = useApi(
     `/competitions/${id}/analysis?window=${window}${season ? `&season=${season}` : ""}`,
     competitionAnalysisSchema,
@@ -307,7 +312,7 @@ export function CompetitionAnalysis({ id }: { id: string }) {
             className="native-select"
             aria-label="Temporada de análisis"
             value={d.season}
-            onChange={(e) => setSeason(e.target.value)}
+            onChange={(e) => update({ season: e.target.value })}
           >
             {d.available_seasons.map((s) => (
               <option key={s} value={s}>
@@ -319,7 +324,7 @@ export function CompetitionAnalysis({ id }: { id: string }) {
             className="native-select"
             aria-label="Ventana de forma reciente"
             value={window}
-            onChange={(e) => setWindow(Number(e.target.value))}
+            onChange={(e) => update({ form_window: e.target.value })}
           >
             {[5, 10, 20].map((n) => (
               <option key={n} value={n}>
@@ -366,7 +371,23 @@ export function CompetitionAnalysis({ id }: { id: string }) {
         ))}
       </div>
       <div className="space-y-6">
-        <TeamComparison teams={d.teams} key={`${id}-${d.season}`} />
+        <Explorer data={d} />
+        <TeamComparison
+          teams={d.teams}
+          key={`${id}-${d.season}`}
+          selections={[0, 1].map((i) => {
+            const prefix = i === 0 ? "compare_a" : "compare_b";
+            const value = params.get(`${prefix}_venue`);
+            return {
+              id: params.get(prefix) ?? d.teams[i]?.team.id ?? "",
+              venue: value === "home" || value === "away" ? value : "overall",
+            };
+          })}
+          onSelectionChange={(index, value) => {
+            const prefix = index === 0 ? "compare_a" : "compare_b";
+            update({ [prefix]: value.id, [`${prefix}_venue`]: value.venue });
+          }}
+        />
         <PerformanceTable data={d} />
         <Calendar data={d} key={`calendar-${id}-${d.season}`} />
         <Evidence data={d} />

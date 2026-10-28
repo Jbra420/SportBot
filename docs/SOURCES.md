@@ -31,3 +31,12 @@ No hubo claves locales disponibles para validar API-Football/OpenAI/Supabase rem
 - [Licencia CC0 de la misma revisión](https://github.com/openfootball/football.json/blob/6a225eabc8be1f7e354faa55befe790fea93332d/LICENSE.md): copia local junto al dataset.
 
 Esta fase sí incorpora historial real. No acredita calendario actual, conexión API-Football, datos opcionales ni disponibilidad previa a los encuentros. La fuente no declara zona horaria del campo time; se conserva el archivo original y solo se publica la fecha. El manifiesto registra adquisición y revisión; el commit de origen no se interpreta como momento histórico de disponibilidad dentro de SportBot.
+
+## Alternativas para el perfil sin pago (consulta 2026-10-28)
+
+- [OpenFootball README](https://github.com/openfootball/football.json/blob/master/README.md?plain=1): datos públicos CC0 y proceso periódico de generación de JSON; no acredita actualización diaria de todos los resultados ni servicio en vivo. La copia ya importada sigue fijada por hash, sin descarga automática nueva.
+- [football-data.org: precios](https://www.football-data.org/pricing), [cobertura](https://www.football-data.org/coverage), [políticas](https://docs.football-data.org/general/v4/policies.html): plan gratuito, competiciones y límites. Alternativa investigada; no se creó cuenta ni implementó/validó adaptador. Las estadísticas detalladas y cuotas no se presuponen incluidas.
+- [StatsBomb Open Data](https://github.com/hudl/open-data): competiciones seleccionadas y archivos de eventos/alineaciones, con licencia y atribución que revisar antes de integrar. Investigación, sin importación ni declaración CC0.
+- [Ollama FAQ](https://docs.ollama.com/faq) y [API local oficial](https://github.com/ollama/ollama/blob/main/docs/api/introduction.mdx): ejecución en localhost y desactivación de funciones cloud. Alternativa futura para lenguaje natural; no instalado, descargado ni evaluado en esta Mac. El asistente implementado usa plantillas deterministas.
+
+La selección y sus límites prácticos están en LOCAL_FREE_PROFILE.md. No se compró acceso ni se activaron servicios externos.

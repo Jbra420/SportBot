@@ -44,9 +44,11 @@ test("dashboard conectado, filtros, ficha, navegación y vista móvil", async ({
     page.locator(".market-row").filter({ hasText: "Ambos marcan · Sí" }),
   ).toBeVisible();
   await page.getByLabel("Número de partidos históricos").selectOption("10");
-  await page.getByRole("link", { name: "Asistente IA" }).click();
-  await expect(page.getByText("Configura OpenAI para empezar")).toBeVisible();
-  await expect(page.getByLabel("Tu mensaje")).toBeDisabled();
+  await page.getByRole("link", { name: "Asistente", exact: true }).click();
+  await expect(
+    page.getByText("Asistente local · sin APIs externas"),
+  ).toBeVisible();
+  await expect(page.getByLabel("Tu mensaje")).toBeEnabled();
   await page.getByRole("link", { name: "Historial", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Historial de pronósticos" }),

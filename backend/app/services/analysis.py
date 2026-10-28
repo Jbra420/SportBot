@@ -14,7 +14,7 @@ from app.schemas.analysis import (
 from app.schemas.domain import Status
 
 
-def _performance(team, games, window: int) -> Performance:
+def summarize_performance(team, games, window: int) -> Performance:
     results = []
     for game in sorted(games, key=lambda g: (g.starts_at, str(g.id)), reverse=True):
         home = game.home.id == team.id
@@ -49,6 +49,21 @@ def _performance(team, games, window: int) -> Performance:
     )
 
 
+def eligible_results(games, cutoff):
+    """Only verified regulation results available by the requested observation cutoff."""
+    return [
+        g
+        for g in games
+        if g.status == Status.finished
+        and g.starts_at < cutoff
+        and g.source.updated_at <= cutoff
+        and g.finished_at is not None
+        and g.finished_at <= cutoff
+        and g.regulation_home is not None
+        and g.regulation_away is not None
+    ]
+
+
 def analyze_competition(service, identity, season=None, window=5, *, context_game=None):
     catalog = service.store.competition(identity, service.settings.demo)
     if catalog.sport != "football":
@@ -67,15 +82,7 @@ def analyze_competition(service, identity, season=None, window=5, *, context_gam
     candidates = [g for g in games if not context_game or g.id != context_game.id]
     observed = [g for g in candidates if g.source.updated_at <= cutoff]
     finished = [g for g in observed if g.status == Status.finished]
-    eligible = [
-        g
-        for g in finished
-        if g.starts_at < cutoff
-        and g.finished_at is not None
-        and g.finished_at <= cutoff
-        and g.regulation_home is not None
-        and g.regulation_away is not None
-    ]
+    eligible = eligible_results(finished, cutoff)
     known = {}
     for game in sorted(observed, key=lambda g: (g.source.updated_at, str(g.id))):
         for team in (game.home, game.away):
@@ -88,9 +95,13 @@ def analyze_competition(service, identity, season=None, window=5, *, context_gam
         teams.append(
             TeamPerformance(
                 team=team,
-                overall=_performance(team, pertinent, window),
-                home=_performance(team, [g for g in pertinent if g.home.id == team.id], window),
-                away=_performance(team, [g for g in pertinent if g.away.id == team.id], window),
+                overall=summarize_performance(team, pertinent, window),
+                home=summarize_performance(
+                    team, [g for g in pertinent if g.home.id == team.id], window
+                ),
+                away=summarize_performance(
+                    team, [g for g in pertinent if g.away.id == team.id], window
+                ),
             )
         )
     counts = DatasetCounts(

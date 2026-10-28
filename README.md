@@ -1,10 +1,24 @@
 # SportBot
 
-Plataforma local de análisis deportivo: consulta competiciones, compara equipos por temporada y localía y explora resultados, forma reciente y fuentes. El análisis de riesgo y las cuotas teóricas son módulos complementarios, con **modelo experimental / validación insuficiente**. No publica garantías ni ejecuta apuestas.
+Plataforma local de análisis deportivo: consulta competiciones, compara equipos por temporada y localía y explora métricas partido a partido, forma reciente y fuentes. Incluye asistente guiado local, capturas favoritas y exportación de informes, sin API de pago. El análisis de riesgo y las cuotas teóricas son módulos complementarios, con **modelo experimental / validación insuficiente**. No publica garantías ni ejecuta apuestas.
 
 El modo predeterminado es **real**. Consulta las observaciones reales almacenadas y distingue ese historial de una conexión externa actual. Si faltan configuración o registros, lo indica explícitamente; nunca activa ficción como sustituto. El demo es una opción deliberada de desarrollo, identificada y separada de los datos y métricas reales. Los datos históricos existentes se conservan.
 
-## Arranque
+## Arranque local sin servicios de pago
+
+En esta Mac, con las dependencias ya instaladas:
+
+```bash
+cd "$HOME/Desktop/sportbot"
+python3 ops/run_local.py --check
+python3 ops/run_local.py
+```
+
+Abre [SportBot](http://localhost:3000). Ctrl+C cierra ambos servicios. El lanzador compila el frontend, usa SQLite e importa el historial gratuito incluido solo si aún no hay encuentros reales. `--skip-build` reutiliza el build existente. No modifica `.env` ni las bases configuradas; requiere SQLite y puertos 3000/8000 libres.
+
+`EXTERNAL_SERVICES_ENABLED=false` y `ASSISTANT_MODE=local` son los nuevos valores predeterminados. El perfil bloquea las peticiones de los proveedores aunque existan claves; permite calcular y explicar datos almacenados. El asistente usa consultas guiadas y plantillas, no un modelo generativo. [Funciones, fuentes gratuitas, límites y evolución](docs/LOCAL_FREE_PROFILE.md).
+
+## Instalación y desarrollo
 
 Requisitos: Python >=3.12, Node >=20.9, npm y uv. Versiones y dependencias exactas en los lockfiles; no hay dependencias nuevas en esta evolución. Desde dos terminales:
 
@@ -38,7 +52,7 @@ cd "$HOME/Desktop/sportbot/backend"
 
 No necesita clave ni realiza peticiones de red: verifica el dataset fijado que acompaña al proyecto. Reimportar mantiene identidades y snapshots. [Alcance, licencia y límites del piloto](docs/REAL_DATA_PILOT.md).
 
-Configura localmente `API_FOOTBALL_KEY`, `DATA_PROVIDER_MODE=live`, `FOOTBALL_LEAGUE_ID` y `FOOTBALL_SEASON`. No compartas secretos por chat. El ejemplo selecciona **Premier League, ID 39, temporada 2024/25**, como alcance histórico inicial; no representa calendario vigente. Debe verificarse su acceso con la cuenta. Para próximos encuentros necesitarás una temporada vigente admitida por el plan.
+Opcional para una conexión futura, fuera del perfil sin servicios externos: habilita `EXTERNAL_SERVICES_ENABLED=true` y configura localmente `API_FOOTBALL_KEY`, `DATA_PROVIDER_MODE=live`, `FOOTBALL_LEAGUE_ID` y `FOOTBALL_SEASON`. No compartas secretos por chat. El ejemplo selecciona **Premier League, ID 39, temporada 2024/25**, como alcance histórico inicial; no representa calendario vigente. Debe verificarse su acceso con la cuenta. Para próximos encuentros necesitarás una temporada vigente admitida por el plan.
 
 ```bash
 cd "$HOME/Desktop/sportbot/backend"
@@ -53,6 +67,10 @@ cd "$HOME/Desktop/sportbot/backend"
 
 Para explorar ficción explícita, usa `DATA_PROVIDER_MODE=demo` y preferiblemente `DATABASE_URL=sqlite:///./sportbot.demo.db`, conservando cualquier base anterior.
 
+## Explorador deportivo
+
+En la vista de competición elige equipo, goles a favor/recibidos/totales, últimos 5/10/20 o temporada, localía y umbral. Las barras abren encuentros reales; el backend calcula los indicadores de esa muestra y separa el resumen de temporada. Puedes comparar otro equipo, conservar filtros en la URL, guardar capturas locales, exportar JSON/Markdown y explicar la muestra con el asistente. Se muestran denominadores y ausencias; frecuencia histórica no equivale a probabilidad futura.
+
 ## Análisis y cuotas
 
 `/analisis` compara hasta cuatro selecciones sin ranking. `/pronosticos` redirige allí. La ficha del partido añade análisis individual; las probabilidades originales y su historial siguen disponibles. Los informes solicitados mediante POST se guardan inmutables con método de riesgo 1.0.0 y vínculo a la publicación utilizada.
@@ -63,7 +81,7 @@ La cuota justa individual se calcula solo en backend, `1/p` para probabilidades 
 
 SQLite funciona localmente. PostgreSQL/Supabase necesita `DATABASE_URL` exclusivamente servidor y las migraciones `202610270001` a **004** en orden, más `seed.sql`. Para una instalación previa aplica solo las pendientes. La 004 registra OpenFootball, sin modificar tablas ni publicaciones. Las variables Supabase URL/service role no configuran por sí solas esta conexión SQL. RLS y prohibición de modificar publicaciones se conservan.
 
-El asistente requiere `OPENAI_API_KEY` y `OPENAI_MODEL` compatibles con Responses/function calling. Usa 14 herramientas de lectura, incluidos rendimiento de competiciones y riesgo; límites, presupuestos y aislamiento local. Sin configuración devuelve 503.
+El asistente predeterminado funciona localmente sin claves: competiciones, jornada almacenada, fuentes, método y explicación de la muestra del explorador. La opción OpenAI conserva sus 14 herramientas de lectura y exige `ASSISTANT_MODE=openai`, servicios externos habilitados y clave/modelo compatibles; sin estos requisitos devuelve 503. No se activó ni validó esa opción externa.
 
 ## Estructura y verificación
 
@@ -71,14 +89,14 @@ El asistente requiere `OPENAI_API_KEY` y `OPENAI_MODEL` compatibles con Response
 backend/app/
   api/v1/             # Contratos REST y autorización
   core/ db/           # Configuración, ORM, integridad
-  schemas/            # domain.py, analysis.py y risk.py
+  schemas/            # domain, analysis, explorer, risk y chat
   repositories/       # store.py: acceso existente; risk.py: informes append-only
-  services/           # sports, analysis, risk, odds, accumulators
+  services/           # sports, analysis, explorer, risk, odds, accumulators
   providers/ jobs/    # Datos externos y trabajos manuales
   predictions/ ai/    # Modelado/evaluación y herramientas
 frontend/src/
   app/                # Rutas pequeñas; /competiciones/[id], /analisis
-  features/           # analysis/ comparte comparación; risk/ comparte RiskCard
+  features/           # analysis/, explorer/, risk/, chat/: funcionalidades cohesionadas
   components/ hooks/ lib/ services/ types/
 supabase/migrations/ docs/ ops/
 ```
@@ -99,4 +117,4 @@ PLAYWRIGHT_BROWSERS_PATH=../.playwright SPORTBOT_E2E_HISTORICAL=1 npm run test:e
 
 Playwright crea una SQLite temporal por ejecución y exige puertos libres. PostgreSQL de pruebas requiere `SPORTBOT_TEST_DATABASE_URL` apuntando exclusivamente a una base local desechable migrada y con demo cargado.
 
-Consulta [auditoría](docs/AUDIT.md), [arquitectura](docs/ARCHITECTURE.md), [API](docs/API.md), [datos](docs/DATABASE.md), [modelo](docs/MODEL.md), [desarrollo](docs/DEVELOPMENT.md), [operación](docs/OPERATIONS.md), [referencias de producto](docs/PRODUCT_REFERENCES.md), [verificación ejecutada](docs/VERIFICATION.md) y [continuación](docs/ROADMAP.md).
+Consulta [perfil local gratuito](docs/LOCAL_FREE_PROFILE.md), [auditoría](docs/AUDIT.md), [arquitectura](docs/ARCHITECTURE.md), [API](docs/API.md), [datos](docs/DATABASE.md), [modelo](docs/MODEL.md), [desarrollo](docs/DEVELOPMENT.md), [operación](docs/OPERATIONS.md), [referencias de producto](docs/PRODUCT_REFERENCES.md), [verificación ejecutada](docs/VERIFICATION.md) y [continuación](docs/ROADMAP.md).

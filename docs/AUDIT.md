@@ -50,3 +50,17 @@ Línea base repetida antes de editar: pytest 66 passed/6 skipped y Vitest 12 pas
 | Media | Dataset público no declara zona horaria de los campos time | Convertir sus horas podía inventar fechas/cortes precisos | Campo aditivo time_precision, fecha sin hora visible y abstención del modelo para objetivos sin kickoff verificado |
 
 API-Football sin clave es un bloqueo de configuración, no un defecto corregido con datos alternativos. El piloto incorpora explícitamente un historial CC0 fijado de 380 partidos reales; no suplanta una conexión actual. Fuente, licencia, identidades y limitaciones en REAL_DATA_PILOT.md. Comparación de todas las filas originales en competition-data-preservation.json; migraciones previas y locks sin cambios.
+
+## Perfil local gratuito y patrones de PropsBR (2026-10-28)
+
+Línea base repetida antes de editar: pytest 75 passed/7 skipped, Vitest 14 passed. Respaldo consistente de fuentes y tres SQLite previo a cambios. El estudio PropsBR previo se conserva y se aplican patrones propios sin copiar activos ni datos.
+
+| Severidad | Evidencia | Impacto | Acción implementada |
+|---|---|---|---|
+| Media | El chat devolvía 503 sin clave/modelo OpenAI | La etapa local no podía explicar datos sin contratar/configurar un servicio | Modo local determinista con consultas guiadas, fuentes y explicación de muestras; cloud opcional desactivado |
+| Media | Un proveedor con clave configurada podía solicitar red desde jobs | El perfil gratuito dependía de recordar qué comandos evitar | Flag explícito false por defecto y guardias antes de red/consumo; lanzador fuerza perfil local |
+| Media | /analysis.window limita solo la forma; no existían métricas para la ventana elegida | No permitía investigar L5/L10/L20 con denominadores coherentes | Nuevo contrato /explorer, sin cambiar semántica del anterior; selección antes de excluir ausencias |
+| Baja | Filtros de competición solo en estado React y sin capturas/exportación | Se perdía contexto al recargar y no se conservaba el resultado consultado | URL, capturas locales completas/versionadas y exportación trazable |
+| Baja | Insignia IA del enlace del asistente forma parte del nombre accesible | El enlace no se identificaba como Asistente y sugería LLM en modo local | Insignia Local según modo y aria-hidden; comprobado en navegador |
+
+No se promete lenguaje natural general ni se confunden cálculos con IA generativa. La falta de calendario vigente, estadísticas detalladas y calibración real sigue abierta. No se instalaron modelos, activaron servicios ni añadieron dependencias o migraciones. Evidencia de pruebas, revisión visual y conservación en VERIFICATION.md.

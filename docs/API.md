@@ -7,6 +7,7 @@ Base: `http://localhost:8000/api/v1`; Swagger `/docs`; contrato completo `/opena
 | GET | `/health` | Modo, stored_games, configuración sin validar y disponibilidad almacenada; nunca revela claves |
 | GET | `/sports`, `/countries`, `/competitions` | Catálogo almacenado; competiciones con country/search literal/page/page_size |
 | GET | `/competitions/{id}/analysis` | season opcional, window 1–20 (defecto 5); rendimiento descriptivo, localías, forma y cobertura |
+| GET | `/competitions/{id}/explorer` | team obligatorio, season, metric, sample, venue, threshold y comparación opcional; informe descriptivo de solo lectura |
 | GET | `/competitions/{id}/games` | season, period upcoming/finished/all, team UUID, page/page_size; calendario independiente de la jornada actual |
 | GET | `/games` | date, competition UUID, country, search literal, status, sport, page/page_size; filtros SQL |
 | GET | `/games/{id}` | Identidad, marcador, fuente, actualización y fecha observada de finalización |
@@ -19,7 +20,7 @@ Base: `http://localhost:8000/api/v1`; Swagger `/docs`; contrato completo `/opena
 | GET | `/risk/{id}` | Informe guardado original, solo del modo activo |
 | GET | `/predictions/history` | Versiones y evaluación; competition, market, date de generación, page/page_size |
 | POST | `/accumulators/analyze` | Cuotas manuales y simulación aritmética, sin estimación conjunta |
-| POST | `/chat` | Responses + herramientas internas de lectura; 503 sin configuración |
+| POST | `/chat` | Consultas guiadas locales por defecto; adaptador Responses opcional, 503 si deshabilitado/no configurado |
 | GET | `/sync/status` | Últimos 20 trabajos y errores saneados |
 | POST | `/admin/sync` | Token Bearer ADMIN_TOKEN; trabajo manual, incluye `league` |
 
@@ -58,3 +59,19 @@ Administración: `{"kind":"league","league":39,"season":2024}`; valores omitidos
 Chat: `{"message":"Explica el riesgo del partido…","thread_id":null}`. Máximo 2000 caracteres, contexto 32KB, salida y herramientas presupuestadas. No se aceptan propietarios arbitrarios del navegador.
 
 Errores: `{"error":{"code":"...","message":"..."}}`. 401 token, 403 acceso/origen, 404 identidad, 413 contexto, 422 validación, 429 cuota, 502 proveedor y 503 configuración. X-Request-ID relaciona logs. Los cuerpos inválidos y secretos no se reflejan en respuestas.
+
+## Explorador y asistente local
+
+`GET /competitions/{id}/explorer?team=UUID&season=2024&metric=goals_for&sample=last10&venue=home&threshold=1.5` devuelve versión 1.0.0, kind=observed_performance, filtros resueltos, as_of/generated_at, regla del umbral, primary/comparison, fuentes, límites y modo. `metric=goals_for|goals_against|total_goals`, `sample=last5|last10|last20|season`, `venue=overall|home|away`; threshold admite solo 0.5,1.5,…,9.5 finitos. `compare_team=UUID` y `compare_venue` son opcionales; rechaza comparar un equipo consigo mismo. Equipo/temporada fuera del alcance: 404; filtros inválidos: 422.
+
+Cada muestra incluye ventana solicitada, encuentros seleccionados, válidos/excluidos, observaciones aún no disponibles, media/mediana/rango nulos sin muestra, recuentos y frecuencia observada, puntos con fuente/precisión y resumen de muestra/temporada separados. Los puntos van del más antiguo al más reciente. Primero selecciona los encuentros finalizados observados y luego excluye los no utilizables, sin relleno. No genera probabilidad ni cuota y no escribe en la base.
+
+`/health` añade `external_services_enabled` y `assistant={mode,available}`. La disponibilidad del asistente local no depende de claves. La configuración de un proveedor no prueba una conexión. El estado disabled indica un servicio bloqueado por el perfil.
+
+`POST /chat` conserva message/thread_id y añade local_query opcional. Acciones: catalog, games_today, coverage, method, performance. Ejemplo:
+
+```json
+{"message":"Explica esta muestra","local_query":{"action":"performance","competition_id":"UUID_COMPETICION","filters":{"team":"UUID_EQUIPO","season":2024,"metric":"goals_for","sample":"last5","venue":"home","threshold":1.5}}}
+```
+
+Performance requiere competición y filtros; los demás campos siguen validados. La respuesta añade `mode=local|openai`. Local usa servicios y plantillas sin SDK/red; sin consulta tipada acepta las preguntas guiadas de la interfaz y reconoce su alcance limitado. Persiste mensajes en las tablas originales y aplica LOCAL_CHAT_REQUESTS_PER_HOUR. OpenAI requiere ASSISTANT_MODE=openai, EXTERNAL_SERVICES_ENABLED=true y clave/modelo; no se activa como fallback.

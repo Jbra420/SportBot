@@ -1,5 +1,8 @@
 "use client";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { explorerFiltersSchema, type ExplorerFilters } from "@/types/explorer";
+import { z } from "zod";
 import { MessageSquare, Send, Sparkles } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import { api } from "@/services/api";
@@ -13,16 +16,37 @@ type Message = {
   text: string;
   sources?: Source[];
   updated_at?: string;
+  mode?: "local" | "openai";
+};
+type LocalQuery = {
+  action: "performance";
+  competition_id: string;
+  filters: ExplorerFilters;
 };
 export function Chat() {
+  const params = useSearchParams();
   const health = useApi("/health", healthSchema);
   const [messages, setMessages] = useState<Message[]>([]);
   const [thread, setThread] = useState<string>();
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const configured = health.data?.providers.openai === "configured";
-  async function send(text = input) {
+  const configured = health.data?.assistant.available === true;
+  const local = health.data?.assistant.mode === "local";
+  const competitionId = z.string().uuid().safeParse(params.get("competition"));
+  const context = explorerFiltersSchema.safeParse({
+    team: params.get("team"),
+    season: params.has("season") ? Number(params.get("season")) : null,
+    metric: params.get("metric") ?? undefined,
+    sample: params.get("sample") ?? undefined,
+    venue: params.get("venue") ?? undefined,
+    threshold: params.has("threshold")
+      ? Number(params.get("threshold"))
+      : undefined,
+    compare_team: params.get("compare_team") || null,
+    compare_venue: params.get("compare_venue") ?? undefined,
+  });
+  async function send(text = input, localQuery?: LocalQuery) {
     if (!text.trim() || busy || !configured) return;
     setBusy(true);
     setError(null);
@@ -34,6 +58,7 @@ export function Chat() {
         body: JSON.stringify({
           message: text.trim(),
           thread_id: thread || null,
+          ...(localQuery ? { local_query: localQuery } : {}),
         }),
       });
       setThread(result.thread_id);
@@ -44,6 +69,7 @@ export function Chat() {
           text: result.message,
           sources: result.sources,
           updated_at: result.updated_at,
+          mode: result.mode,
         },
       ]);
     } catch (e) {
@@ -79,16 +105,53 @@ export function Chat() {
         </Button>
       </div>
       {health.data?.demo && <DemoNotice />}
+      {local && competitionId.success && context.success && (
+        <Card className="mb-5 space-y-3 p-5">
+          <h2 className="font-semibold">
+            Muestra seleccionada en el explorador
+          </h2>
+          <p className="text-xs leading-5 text-slate-400">
+            El informe se calcula localmente con los filtros seleccionados. Usa
+            las observaciones disponibles al momento de consultarlo.
+          </p>
+          <Button
+            disabled={busy}
+            onClick={() =>
+              send("Explica la muestra que seleccioné en el explorador.", {
+                action: "performance",
+                competition_id: competitionId.data,
+                filters: context.data,
+              })
+            }
+          >
+            Generar informe de esta muestra
+          </Button>
+        </Card>
+      )}
       <Card className="chat-panel">
+        {local && (
+          <div className="configuration-notice">
+            <Sparkles size={19} />
+            <div>
+              <strong>Asistente local · sin APIs externas</strong>
+              <p>
+                Consultas guiadas, cálculos y plantillas sobre tus datos
+                almacenados. No es un modelo generativo. No requiere claves ni
+                envía consultas a Internet.
+              </p>
+            </div>
+          </div>
+        )}
         {!configured && (
           <div className="configuration-notice">
             <Sparkles size={19} />
             <div>
-              <strong>Configura OpenAI para empezar</strong>
+              <strong>
+                Asistente desactivado o pendiente de configuración
+              </strong>
               <p>
-                Añade OPENAI_API_KEY y un OPENAI_MODEL disponible en tu cuenta a
-                backend/.env y reinicia el backend. No se ha realizado ninguna
-                llamada a OpenAI.
+                El perfil local puede habilitar consultas guiadas sin claves.
+                Consulta el estado en Configuración.
               </p>
             </div>
           </div>
@@ -106,7 +169,7 @@ export function Chat() {
                   </p>
                   {m.sources && m.sources.length > 0 && (
                     <div className="chat-sources">
-                      <strong>Fuentes consultadas por las herramientas</strong>
+                      <strong>Fuentes de los datos consultados</strong>
                       {m.sources.map((s) => (
                         <div key={s.id}>
                           {s.url ? (
@@ -126,7 +189,10 @@ export function Chat() {
                   )}
                   {m.updated_at && (
                     <small className="mt-3 block text-[10px] text-slate-500">
-                      Respuesta: {formatDate(m.updated_at)}
+                      {m.mode === "local"
+                        ? "Informe local"
+                        : "Respuesta OpenAI"}
+                      : {formatDate(m.updated_at)}
                     </small>
                   )}
                 </div>
@@ -139,14 +205,14 @@ export function Chat() {
               </span>
               <h2>El contexto hace la diferencia.</h2>
               <p>
-                Consulta los datos del backend, comprende una probabilidad
-                <br className="hidden sm:block" /> o compara tus selecciones con
-                ayuda del asistente.
+                Consulta el catálogo, su cobertura y el método de análisis.
+                <br className="hidden sm:block" />
+                Desde el explorador puedes solicitar un informe de tu muestra.
               </p>
               <div className="suggestion-grid">
                 {[
                   "¿Qué partidos hay hoy?",
-                  "Explícame las probabilidades del próximo encuentro",
+                  "¿Qué competiciones hay?",
                   "¿Qué fuentes y cobertura tienen los datos?",
                   "¿En qué se diferencian riesgo e incertidumbre?",
                 ].map((s) => (
@@ -188,7 +254,9 @@ export function Chat() {
               id="chat-input"
               placeholder={
                 configured
-                  ? "Pregunta a SportBot…"
+                  ? local
+                    ? "Escribe una de las consultas guiadas…"
+                    : "Pregunta a SportBot…"
                   : "Asistente pendiente de configuración"
               }
               maxLength={2000}

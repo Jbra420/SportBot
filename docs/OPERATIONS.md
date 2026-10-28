@@ -1,8 +1,10 @@
 # Ingesta y operación
 
+Para el uso cotidiano de esta Mac: `python3 ops/run_local.py` desde la raíz. El lanzador sirve el frontend compilado y FastAPI solo en loopback, fuerza el perfil local sin servicios externos y conserva SQLite. `--check` es una comprobación sin escrituras ni servidores; `--skip-build` reutiliza el build. Procedimiento y límites en LOCAL_FREE_PROFILE.md. Ctrl+C cierra únicamente los procesos que inició. No hay scheduler ni instalación automática.
+
 Importación histórica offline, explícita y sin credenciales: con modo live, ejecuta `.venv/bin/python -m app.jobs.import_openfootball` desde backend. Comprueba el SHA-256, 380 encuentros/20 equipos, marcadores reglamentarios y correspondencias revisadas antes de escribir. Registra sync_runs; repetir no duplica ni retrofecha. Un fallo durante escritura deja progreso confirmado y log de error; repetir es idempotente. Detalles y licencia: REAL_DATA_PILOT.md. No se activa como fallback de API-Football.
 
-Jobs manuales desde backend con virtualenv. Cada ejecución registra sync_runs y errores saneados; no se inventa next_run_at. No hay scheduler dentro de ASGI. Las plantillas systemd se conservan sin activar.
+Los jobs de API-Football requieren habilitar deliberadamente EXTERNAL_SERVICES_ENABLED=true además de la clave; están desactivados en el perfil local. Jobs manuales desde backend con virtualenv. Cada ejecución registra sync_runs y errores saneados; no se inventa next_run_at. No hay scheduler dentro de ASGI. Las plantillas systemd se conservan sin activar.
 
 | Trabajo | Alcance |
 |---|---|

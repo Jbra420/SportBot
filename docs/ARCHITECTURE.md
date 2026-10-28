@@ -35,3 +35,13 @@ Se conserva loopback, TrustedHost, un origen CORS, guardia Origin para POST, tok
 Para una feature nueva, añade esquema en su frontera, lógica en services y SQL en repositories únicamente si persiste o consulta datos; añade una ruta pequeña y una feature frontend cohesionada. Los cálculos estadísticos pertenecen a predictions y adaptadores a providers. Reutiliza componentes cuando tengan responsabilidad propia, no para dividir JSX arbitrariamente. NBA/rosters siguen reservados.
 
 Pendiente de escala: el historial/evaluación y la selección del dataset de entrenamiento siguen leyendo colecciones completas; la búsqueda SQL SQLite usa `lower` y no ofrece todo el case folding Unicode de PostgreSQL. No se atribuye rendimiento de gran catálogo a esta implementación de una liga.
+
+## Explorador y perfil local gratuito (2026-10-28)
+
+`services/explorer.py` ofrece una consulta descriptiva independiente de proveedor/LLM y de los informes de riesgo. Reutiliza `eligible_results` y `summarize_performance` de analysis para mantener reglas de elegibilidad y resultados. Su contrato separado `schemas/explorer.py` representa filtros, puntos, exclusiones, muestra y temporada; no cambia el significado de window en el contrato anterior. Las consultas leen la temporada almacenada, tamaño aceptable para una liga; no se atribuye escalabilidad mundial.
+
+`schemas/chat.py` ahora contiene el contrato de conversación y la consulta local tipada. Se extrajo de domain porque depende de los filtros del explorador, sin ciclos ni módulos de mera reexportación. `ai/local.py` utiliza servicios de dominio y plantillas deterministas; `ai/chat.py` selecciona local/openai/disabled antes de cualquier SDK. Ambos conservan aislamiento de conversaciones; el modo local usa las tablas existentes y una cuota propia. Las 14 herramientas cloud permanecen disponibles en su adaptador desactivado por defecto.
+
+`external_services_enabled=false` bloquea API-Football antes de caché/presupuesto/red y OpenAI antes de reservar tokens. Tener claves no habilita servicios. Las lecturas públicas y el asistente local no obtienen datos de red. El lanzador stdlib en ops fuerza este perfil, SQLite y loopback, sin dependencias adicionales ni cambios a la configuración privada.
+
+`features/explorer/` agrupa controles, gráfico SVG, informe y exportación. Los hooks de URL y capturas gestionan estado del navegador; la presentación consume indicadores backend, sin duplicar fórmulas. Las capturas completas, versionadas y validadas por Zod, se guardan en localStorage: ver una captura no la recalcula; reabrir filtros inicia una consulta nueva. Páginas con searchParams se envuelven en Suspense. No se añaden tablas, migraciones ni dependencias para este bloque.

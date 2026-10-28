@@ -27,7 +27,7 @@ const links = [
   { href: "/competiciones", label: "Competiciones", icon: Trophy },
   { href: "/analisis", label: "Análisis de riesgo", icon: ChartNoAxesCombined },
   { href: "/combinadas", label: "Combinadas", icon: Layers3 },
-  { href: "/asistente", label: "Asistente IA", icon: MessageSquare },
+  { href: "/asistente", label: "Asistente", icon: MessageSquare },
   { href: "/historial", label: "Historial", icon: History },
 ];
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -78,7 +78,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <l.icon size={18} />
               {l.label}
               {l.href === "/asistente" ? (
-                <span className="ai-tag">IA</span>
+                <span className="ai-tag" aria-hidden="true">
+                  {health.data?.assistant.mode === "local" ? "Local" : "IA"}
+                </span>
               ) : currentLink?.href === l.href ? (
                 <ChevronRight className="ml-auto" size={14} />
               ) : null}
@@ -157,9 +159,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   ? "Datos demo"
                   : health.data.data.stored_games > 0
                     ? "Datos reales almacenados"
-                    : health.data.providers.football === "not_configured"
-                      ? "Datos reales pendientes"
-                      : "Acceso externo sin verificar"
+                    : !health.data.external_services_enabled
+                      ? "Perfil local · historial pendiente"
+                      : health.data.providers.football === "not_configured"
+                        ? "Datos reales pendientes"
+                        : "Acceso externo sin verificar"
                 : "Conectando API"}
             </Link>
             <span className="topbar-divider" />

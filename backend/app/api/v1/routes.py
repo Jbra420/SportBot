@@ -12,11 +12,10 @@ from app.core.errors import DomainError
 from app.jobs.runner import run_job
 from app.repositories.risk import get_report, save_reports
 from app.schemas.analysis import CompetitionAnalysis
+from app.schemas.chat import ChatInput, ChatOutput
 from app.schemas.domain import (
     AccumulatorInput,
     AccumulatorResult,
-    ChatInput,
-    ChatOutput,
     Competition,
     DetailBlock,
     Game,
@@ -24,9 +23,11 @@ from app.schemas.domain import (
     Prediction,
     Status,
 )
+from app.schemas.explorer import ExplorerFilters, ExplorerReport
 from app.schemas.risk import RiskComparison, RiskInput, RiskReport
 from app.services.accumulators import analyze_accumulator
 from app.services.analysis import analyze_competition
+from app.services.explorer import explore_competition
 from app.services.risk import analyze_risk, compare_risks
 
 router = APIRouter(prefix="/api/v1")
@@ -51,15 +52,34 @@ def health(request: Request, svc=Depends(service)) -> dict:
         "providers": {
             "football": "demo"
             if svc.settings.demo
+            else "disabled"
+            if svc.settings.api_football_key.get_secret_value()
+            and not svc.settings.external_services_enabled
             else "configured_unverified"
             if svc.settings.api_football_key.get_secret_value()
             else "not_configured",
             "openai": "configured"
+            if svc.settings.openai_api_key.get_secret_value()
+            and svc.settings.openai_model
+            and svc.settings.external_services_enabled
+            and svc.settings.assistant_mode == "openai"
+            else "disabled"
             if svc.settings.openai_api_key.get_secret_value() and svc.settings.openai_model
             else "not_configured",
             "nba": "coming_soon",
         },
         "local_only": True,
+        "external_services_enabled": svc.settings.external_services_enabled,
+        "assistant": {
+            "mode": svc.settings.assistant_mode,
+            "available": svc.settings.assistant_mode == "local"
+            or (
+                svc.settings.assistant_mode == "openai"
+                and svc.settings.external_services_enabled
+                and bool(svc.settings.openai_api_key.get_secret_value())
+                and bool(svc.settings.openai_model)
+            ),
+        },
         "data": {
             "stored_games": stored_games,
             "mode": svc.settings.data_provider_mode,
@@ -67,6 +87,10 @@ def health(request: Request, svc=Depends(service)) -> dict:
             "season": svc.settings.football_season,
             "message": "Datos ficticios de demostración."
             if svc.settings.demo
+            else "Perfil local sin servicios externos. Historial real almacenado disponible."
+            if stored_games and not svc.settings.external_services_enabled
+            else "Perfil local sin servicios externos. Importa el historial gratuito incluido para empezar."
+            if not svc.settings.external_services_enabled
             else "Datos reales almacenados disponibles. La conexión actual a API-Football sigue sin verificar."
             if stored_games
             else "Acceso externo sin verificar. Sincroniza la liga configurada."
@@ -117,6 +141,11 @@ def competition_analysis(
     svc=Depends(service),
 ):
     return analyze_competition(svc, id, season, window)
+
+
+@router.get("/competitions/{id}/explorer", response_model=ExplorerReport)
+def competition_explorer(id: UUID, filters: ExplorerFilters = Query(), svc=Depends(service)):
+    return explore_competition(svc, id, filters)
 
 
 @router.get("/competitions/{id}/games", response_model=Page[Game])

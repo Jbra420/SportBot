@@ -1,0 +1,332 @@
+{
+  "checked_at": "2026-10-28T12:41:08.975270+00:00",
+  "baseline_commit": "4eaf4f3aa63daba2c649c7d123a3d30a3784c1ca",
+  "backup": ".backups/before-local-explorer-20261027",
+  "databases": [
+    {
+      "file": "backend/sportbot.db",
+      "tables": [
+        {
+          "table": "catalog_entities",
+          "original_rows": 1123,
+          "current_rows": 1123,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "abf1c29a2125b0c5048535d96864744e3d6cec9509e94825e68df33b5ca7ee9a",
+          "current_sha256": "abf1c29a2125b0c5048535d96864744e3d6cec9509e94825e68df33b5ca7ee9a",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "provider_cache",
+          "original_rows": 1,
+          "current_rows": 1,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "973375f3f940ab8cbd4958ef60b30b40bde9871da1a126160a8e224b19f8f169",
+          "current_sha256": "973375f3f940ab8cbd4958ef60b30b40bde9871da1a126160a8e224b19f8f169",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "sync_runs",
+          "original_rows": 2,
+          "current_rows": 2,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "1cfd1ac0919e8ba94146e0811aa165b5323d77617bdb9fcdbfdabffbc0457b18",
+          "current_sha256": "1cfd1ac0919e8ba94146e0811aa165b5323d77617bdb9fcdbfdabffbc0457b18",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "usage_budgets",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "chat_threads",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "external_ids",
+          "original_rows": 401,
+          "current_rows": 401,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "db2a77ba9fc0616d145c770e0727641dd3430599d2bac81e12e5ad754ea1fc45",
+          "current_sha256": "db2a77ba9fc0616d145c770e0727641dd3430599d2bac81e12e5ad754ea1fc45",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "games",
+          "original_rows": 1084,
+          "current_rows": 1084,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "98154a003296a6aaab543f299548ab958390722eec79a0f699e6e8ded9be222c",
+          "current_sha256": "98154a003296a6aaab543f299548ab958390722eec79a0f699e6e8ded9be222c",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "chat_messages",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "game_details",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "prediction_runs",
+          "original_rows": 56,
+          "current_rows": 56,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "8eb402495754669f27e1f322ebcf6555a3fa0da82ab9499743d979694b0d1b76",
+          "current_sha256": "8eb402495754669f27e1f322ebcf6555a3fa0da82ab9499743d979694b0d1b76",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "prediction_results",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "risk_assessments",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        }
+      ],
+      "all_original_rows_unchanged": true
+    },
+    {
+      "file": "backend/sportbot.bootstrap.db",
+      "tables": [
+        {
+          "table": "catalog_entities",
+          "original_rows": 722,
+          "current_rows": 722,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "90fdcdc1a8fdc089c8c3ff26d83134a80cbfa67e285b2d1bd9e808db0c74d9d0",
+          "current_sha256": "90fdcdc1a8fdc089c8c3ff26d83134a80cbfa67e285b2d1bd9e808db0c74d9d0",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "provider_cache",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "sync_runs",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "usage_budgets",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "chat_threads",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "external_ids",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "games",
+          "original_rows": 704,
+          "current_rows": 704,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "996717d1db564f0646488d946f4a213f614d2fa8b62c13ab32e35001b1e42aa1",
+          "current_sha256": "996717d1db564f0646488d946f4a213f614d2fa8b62c13ab32e35001b1e42aa1",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "chat_messages",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "game_details",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "prediction_runs",
+          "original_rows": 28,
+          "current_rows": 28,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e9d934ed2662dad584471bd06d9651b89b04ab7a60c62ee75e246234d7f0faaf",
+          "current_sha256": "e9d934ed2662dad584471bd06d9651b89b04ab7a60c62ee75e246234d7f0faaf",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "prediction_results",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        }
+      ],
+      "all_original_rows_unchanged": true
+    },
+    {
+      "file": "frontend/sportbot.db",
+      "tables": [
+        {
+          "table": "catalog_entities",
+          "original_rows": 722,
+          "current_rows": 722,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "541d05b8fd30754b68afc420db1e3fdaf1c9d0624c5d0ba2348c0991b82b722c",
+          "current_sha256": "541d05b8fd30754b68afc420db1e3fdaf1c9d0624c5d0ba2348c0991b82b722c",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "provider_cache",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "sync_runs",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "usage_budgets",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "chat_threads",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "external_ids",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "games",
+          "original_rows": 704,
+          "current_rows": 704,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "a6991f965d310a94051349c5645d65eadc7938de953a51e5a540ec9f9eafa314",
+          "current_sha256": "a6991f965d310a94051349c5645d65eadc7938de953a51e5a540ec9f9eafa314",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "chat_messages",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "game_details",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "prediction_runs",
+          "original_rows": 28,
+          "current_rows": 28,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "f66d17e159fbd0453f1f662af3f77d9a2ce6c937b5ac835e9b5ce361266b4ae8",
+          "current_sha256": "f66d17e159fbd0453f1f662af3f77d9a2ce6c937b5ac835e9b5ce361266b4ae8",
+          "all_original_rows_unchanged": true
+        },
+        {
+          "table": "prediction_results",
+          "original_rows": 0,
+          "current_rows": 0,
+          "missing_or_changed_original_rows": 0,
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "all_original_rows_unchanged": true
+        }
+      ],
+      "all_original_rows_unchanged": true
+    }
+  ],
+  "all_original_rows_unchanged": true
+}

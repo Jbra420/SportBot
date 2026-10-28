@@ -9,7 +9,8 @@ from app.core.config import Settings
 from app.core.errors import DomainError
 from app.jobs.runner import run_job
 from app.providers.api_football import APIFootball
-from app.schemas.domain import ChatInput, Status
+from app.schemas.chat import ChatInput
+from app.schemas.domain import Status
 from app.services.sports import SportsService
 
 
@@ -41,6 +42,8 @@ async def test_responses_function_call_round_trip_with_mock(service):
             app_env="test",
             data_provider_mode="demo",
             openai_api_key="mock-key",
+            assistant_mode="openai",
+            external_services_enabled=True,
             openai_model="account-configured-model",
             chat_daily_token_budget=1000000,
             chat_requests_per_hour=1000,
@@ -97,6 +100,8 @@ async def test_chat_thread_cannot_be_read_by_another_owner(service):
             app_env="test",
             data_provider_mode="demo",
             openai_api_key="mock-key",
+            assistant_mode="openai",
+            external_services_enabled=True,
             openai_model="test",
             chat_requests_per_hour=100,
         ),

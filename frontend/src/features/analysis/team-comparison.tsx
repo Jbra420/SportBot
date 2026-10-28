@@ -33,14 +33,20 @@ function TeamColumn({
   teams,
   index,
   fixed,
+  selection,
+  onSelectionChange,
 }: {
   teams: TeamPerformance[];
   index: number;
   fixed: boolean;
+  selection?: { id: string; venue: Venue };
+  onSelectionChange?: (value: { id: string; venue: Venue }) => void;
 }) {
-  const [id, setId] = useState("");
-  const [venue, setVenue] = useState<Venue>("overall");
-  const row = teams.find((t) => t.team.id === id) ?? teams[index];
+  const [localId, setId] = useState("");
+  const [localVenue, setVenue] = useState<Venue>("overall");
+  const venue = selection?.venue ?? localVenue;
+  const row =
+    teams.find((t) => t.team.id === (selection?.id ?? localId)) ?? teams[index];
   if (!row)
     return (
       <p className="text-sm text-slate-400">
@@ -59,7 +65,11 @@ function TeamColumn({
             className="native-select min-w-0 w-full"
             aria-label={`Equipo a comparar ${index + 1}`}
             value={row.team.id}
-            onChange={(e) => setId(e.target.value)}
+            onChange={(e) =>
+              onSelectionChange
+                ? onSelectionChange({ id: e.target.value, venue })
+                : setId(e.target.value)
+            }
           >
             {teams.map((t) => (
               <option key={t.team.id} value={t.team.id}>
@@ -71,7 +81,11 @@ function TeamColumn({
       </div>
       <VenueSelect
         value={venue}
-        onChange={setVenue}
+        onChange={(value) =>
+          onSelectionChange
+            ? onSelectionChange({ id: row.team.id, venue: value })
+            : setVenue(value)
+        }
         label={`Localía del equipo ${index + 1}`}
       />
       <dl className="grid grid-cols-2 gap-3 rounded-lg bg-slate-950/40 p-4 text-sm">
@@ -141,9 +155,16 @@ function TeamColumn({
 export function TeamComparison({
   teams,
   fixed = false,
+  selections,
+  onSelectionChange,
 }: {
   teams: TeamPerformance[];
   fixed?: boolean;
+  selections?: { id: string; venue: Venue }[];
+  onSelectionChange?: (
+    index: number,
+    value: { id: string; venue: Venue },
+  ) => void;
 }) {
   return (
     <Card className="p-5 sm:p-6" data-testid="team-comparison">
@@ -158,7 +179,18 @@ export function TeamComparison({
       </div>
       <div className="grid gap-8 lg:grid-cols-2">
         {[0, 1].map((i) => (
-          <TeamColumn key={i} teams={teams} index={i} fixed={fixed} />
+          <TeamColumn
+            key={i}
+            teams={teams}
+            index={i}
+            fixed={fixed}
+            selection={selections?.[i]}
+            onSelectionChange={
+              onSelectionChange
+                ? (value) => onSelectionChange(i, value)
+                : undefined
+            }
+          />
         ))}
       </div>
       <p className="mt-5 text-xs leading-5 text-slate-400">

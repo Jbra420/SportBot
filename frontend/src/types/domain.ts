@@ -84,6 +84,13 @@ export const healthSchema = z.object({
   timezone: z.string(),
   server_time: z.string(),
   storage: z.string(),
+  external_services_enabled: z.boolean().default(false),
+  assistant: z
+    .object({
+      mode: z.enum(["local", "openai", "disabled"]),
+      available: z.boolean(),
+    })
+    .default({ mode: "disabled", available: false }),
   data: z.object({
     stored_games: z.number().default(0),
     mode: z.enum(["demo", "live"]),
@@ -197,6 +204,7 @@ export const accumulatorResultSchema = z.object({
   ),
 });
 export const chatSchema = z.object({
+  mode: z.enum(["local", "openai"]).default("openai"),
   thread_id: z.string(),
   message: z.string(),
   sources: z.array(sourceSchema),
