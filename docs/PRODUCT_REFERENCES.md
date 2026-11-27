@@ -17,3 +17,9 @@ Consulta pública y capturas oficiales: **27 de octubre de 2026**. [PropsBR](htt
 Se aplicó el explorador gráfico con goles reales, muestras 5/10/20/temporada, umbrales descriptivos, comparación, URL persistente, favoritos locales y exportación trazable. Incluye explicación guiada sin servicios externos. Jugadores, lesiones, tiros y córners siguen dependiendo de nueva cobertura. No se adopta un score de confianza sin validación ni se interpreta frecuencia histórica como probabilidad futura.
 
 Estado actualizado el **28 de octubre de 2026**. Decisiones y límites en [PROPSBR_REVIEW.md](PROPSBR_REVIEW.md), operación sin API pagada en [LOCAL_FREE_PROFILE.md](LOCAL_FREE_PROFILE.md) y pruebas ejecutadas en [VERIFICATION.md](VERIFICATION.md).
+
+## Scouter y Pronostic.io: revisión adicional solicitada
+
+Consulta: **28 de octubre de 2026**. Se revisaron fuentes públicas de [Scouter](https://scouter-app.co/) y [Pronostic.io](https://pronostic.io/como-funciona), una captura oficial y una ficha pública de partido. La recomendación es añadir una síntesis explicable al informe por equipos, comparación visual y acceso a la evidencia; mantener como prioridad la actualización gratuita de una competición.
+
+Tras la autorización posterior del usuario se aplicaron resumen con evidencia, comparación visual, tendencias fijas con denominador y contraejemplos, favoritos de parejas y exportación íntegra del informe. No se integran sus datos ni se atribuye validez a sus porcentajes comerciales. Revisión prospectiva y estadísticas avanzadas siguen pendientes. El contraste con SportBot, criterios matemáticos, dependencias y alcance de verificación están en [SCOUTER_PRONOSTIC_REVIEW.md](SCOUTER_PRONOSTIC_REVIEW.md).

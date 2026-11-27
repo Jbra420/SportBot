@@ -6,10 +6,12 @@ from app.core.errors import DomainError
 from app.schemas.domain import Status
 from app.schemas.matchup import (
     MatchupCoverage,
+    MatchupInsight,
     MatchupReport,
     MatchupSample,
     MatchupTeam,
     MatchupTeams,
+    MatchupTrend,
     MissingMatchupResult,
 )
 from app.services.analysis import eligible_results, summarize_performance
@@ -40,10 +42,31 @@ def _sample(team, games, cutoff, size=None):
     selected = finished[:size] if size is not None else finished
     usable = eligible_results(selected, cutoff)
     usable_ids = {g.id for g in usable}
+    performance = summarize_performance(team, usable, len(usable))
+    trends = []
+    for key, label, predicate in (
+        ("over_1_5", "Más de 1,5 goles totales", lambda r: r.goals_for + r.goals_against > 1.5),
+        ("over_2_5", "Más de 2,5 goles totales", lambda r: r.goals_for + r.goals_against > 2.5),
+        ("both_score", "Ambos equipos marcaron", lambda r: r.goals_for > 0 and r.goals_against > 0),
+        ("clean_sheet", "Portería a cero del equipo", lambda r: r.goals_against == 0),
+    ):
+        matching = [r.game_id for r in performance.form if predicate(r)]
+        trends.append(
+            MatchupTrend(
+                key=key,
+                label=label,
+                count=len(matching),
+                n=performance.played,
+                frequency=len(matching) / performance.played if performance.played else None,
+                matching_game_ids=matching,
+                other_game_ids=[r.game_id for r in performance.form if r.game_id not in matching],
+            )
+        )
     return MatchupSample(
         requested_size=size,
         selected_games=len(selected),
-        performance=summarize_performance(team, usable, len(usable)),
+        performance=performance,
+        trends=trends,
         games=selected,
         excluded=[
             MissingMatchupResult(
@@ -56,6 +79,55 @@ def _sample(team, games, cutoff, size=None):
             if g.id not in usable_ids
         ],
     )
+
+
+def _summary(home, away, head_to_head):
+    insights = []
+    for data in (home, away):
+        sample, name = data.recent, data.team.name
+        p = sample.performance
+        text = (
+            f"{name}: {p.played} {'resultado válido' if p.played == 1 else 'resultados válidos'} "
+            f"de {sample.selected_games} "
+            f"{'encuentro reciente seleccionado' if sample.selected_games == 1 else 'encuentros recientes seleccionados'}; "
+            f"{p.wins} {'victoria' if p.wins == 1 else 'victorias'}, "
+            f"{p.draws} {'empate' if p.draws == 1 else 'empates'} y "
+            f"{p.losses} {'derrota' if p.losses == 1 else 'derrotas'}. "
+            f"Marcó {p.goals_for} {'gol' if p.goals_for == 1 else 'goles'} "
+            f"y recibió {p.goals_against}."
+            if p.played
+            else f"{name}: sin resultados recientes utilizables; no se puede resumir su forma."
+        )
+        insights.append(
+            MatchupInsight(
+                kind="observation" if p.played else "limitation",
+                text=text,
+                game_ids=[r.game_id for r in p.form],
+            )
+        )
+    n = head_to_head.performance.played
+    insights.append(
+        MatchupInsight(
+            kind="context",
+            text=(
+                f"Duelos directos con resultado válido en el historial almacenado: {n}. "
+                "Se consideran ambas localías; el historial no confirma un próximo encuentro."
+                if n
+                else "No hay duelos directos con resultado válido en el historial almacenado."
+            ),
+            game_ids=[r.game_id for r in head_to_head.performance.form],
+        )
+    )
+    insights.append(
+        MatchupInsight(
+            kind="limitation",
+            text="Las muestras pueden tener rivales, periodos y competiciones distintos. "
+            "Las frecuencias describen el historial y no estiman probabilidades futuras. "
+            "La cobertura de lesiones y alineaciones no acredita el estado actual de las plantillas.",
+            game_ids=[],
+        )
+    )
+    return insights
 
 
 def _team_report(team, games, venue, cutoff):
@@ -134,11 +206,15 @@ def analyze_matchup(service, selection):
         key=lambda s: s.updated_at,
     ):
         sources[(source.name, source.url)] = source
+    home_report = _team_report(home, games, "home", cutoff)
+    away_report = _team_report(away, games, "away", cutoff)
+    head_to_head = _sample(home, meetings, cutoff)
     return MatchupReport(
         as_of=cutoff,
-        home=_team_report(home, games, "home", cutoff),
-        away=_team_report(away, games, "away", cutoff),
-        head_to_head=_sample(home, meetings, cutoff),
+        home=home_report,
+        away=away_report,
+        head_to_head=head_to_head,
+        summary=_summary(home_report, away_report, head_to_head),
         scheduled_meetings=sorted(
             [g for g in meetings if g.status == Status.scheduled and g.starts_at > cutoff],
             key=lambda g: (g.starts_at, str(g.id)),

@@ -269,3 +269,50 @@ def test_real_cc0_history_has_two_direct_meetings_and_five_results_each(isolated
     assert all(g.source.demo is False for g in report.home.recent.games)
     assert report.scheduled_meetings == [] and report.home.latest_result.starts_at.year == 2025
     assert svc.store.history(False) == []
+
+
+def test_fixed_trends_use_valid_regulation_results_and_link_both_sides(fixture_history):
+    svc, a, b, _, games = fixture_history
+    # Neither a high final score nor the missing fifth result may change the indicators.
+    games[6].home_score, games[6].away_score = 7, 4
+    svc.store.save_game(games[6])
+    report = analyze_matchup(svc, MatchupInput(home_team=a.id, away_team=b.id))
+    trends = {t.key: t for t in report.home.recent.trends}
+    assert list(trends) == ["over_1_5", "over_2_5", "both_score", "clean_sheet"]
+    assert [(t.count, t.n, t.frequency) for t in trends.values()] == [
+        (2, 4, 0.5),
+        (0, 4, 0),
+        (1, 4, 0.25),
+        (2, 4, 0.5),
+    ]
+    assert trends["clean_sheet"].matching_game_ids == [games[6].id, games[4].id]
+    assert trends["clean_sheet"].other_game_ids == [games[2].id, games[1].id]
+    assert all(games[8].id not in t.matching_game_ids + t.other_game_ids for t in trends.values())
+    assert "4 resultados válidos de 5" in report.summary[0].text
+    assert set(report.summary[0].game_ids) == {games[i].id for i in (6, 4, 2, 1)}
+    assert report.version == "1.1.0"
+
+
+def test_empty_trends_abstain_while_observed_zero_is_a_real_result(fixture_history):
+    svc, a, b, _, games = fixture_history
+    report = analyze_matchup(svc, MatchupInput(home_team=a.id, away_team=b.id))
+    b_clean = next(t for t in report.away.recent.trends if t.key == "clean_sheet")
+    assert b_clean.matching_game_ids == [games[5].id]  # Verified 0:0 is a clean sheet.
+    for game in games:
+        game.finished_at = None
+        svc.store.save_game(game)
+    report = analyze_matchup(svc, MatchupInput(home_team=a.id, away_team=b.id))
+    assert all(t.n == t.count == 0 and t.frequency is None for t in report.home.recent.trends)
+    assert all(not t.matching_game_ids and not t.other_game_ids for t in report.home.recent.trends)
+    assert report.summary[0].kind == "limitation" and report.summary[0].game_ids == []
+    assert "sin resultados recientes utilizables" in report.summary[0].text
+
+
+def test_clean_sheet_orientation_and_summary_evidence_do_not_merge_samples(fixture_history):
+    svc, a, b, _, games = fixture_history
+    report = analyze_matchup(svc, MatchupInput(home_team=a.id, away_team=b.id))
+    reverse = analyze_matchup(svc, MatchupInput(home_team=b.id, away_team=a.id))
+    assert next(t for t in report.head_to_head.trends if t.key == "clean_sheet").count == 1
+    assert next(t for t in reverse.head_to_head.trends if t.key == "clean_sheet").count == 0
+    assert set(report.summary[2].game_ids) == {games[0].id, games[1].id}
+    assert report.summary[-1].kind == "limitation" and not report.summary[-1].game_ids

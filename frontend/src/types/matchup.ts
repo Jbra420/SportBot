@@ -26,6 +26,17 @@ const sampleSchema = z.object({
   excluded: z.array(
     z.object({ game_id: z.string().uuid(), reason: z.string() }),
   ),
+  trends: z.array(
+    z.object({
+      key: z.enum(["over_1_5", "over_2_5", "both_score", "clean_sheet"]),
+      label: z.string(),
+      count: z.number().int().nonnegative(),
+      n: z.number().int().nonnegative(),
+      frequency: z.number().min(0).max(1).nullable(),
+      matching_game_ids: z.array(z.string().uuid()),
+      other_game_ids: z.array(z.string().uuid()),
+    }),
+  ),
 });
 const matchupTeamSchema = z.object({
   team: teamSchema,
@@ -38,7 +49,7 @@ const matchupTeamSchema = z.object({
   upcoming: z.array(gameSchema),
 });
 export const matchupReportSchema = z.object({
-  version: z.literal("1.0.0"),
+  version: z.literal("1.1.0"),
   as_of: z.string(),
   home: matchupTeamSchema,
   away: matchupTeamSchema,
@@ -54,6 +65,13 @@ export const matchupReportSchema = z.object({
     }),
   ),
   sources: z.array(sourceSchema),
+  summary: z.array(
+    z.object({
+      kind: z.enum(["observation", "context", "limitation"]),
+      text: z.string(),
+      game_ids: z.array(z.string().uuid()),
+    }),
+  ),
   limitations: z.array(z.string()),
   demo: z.boolean(),
 });
@@ -61,3 +79,15 @@ export type MatchupInput = z.infer<typeof matchupInputSchema>;
 export type MatchupReport = z.infer<typeof matchupReportSchema>;
 export type MatchupSample = z.infer<typeof sampleSchema>;
 export type MatchupTeam = z.infer<typeof matchupTeamSchema>;
+
+export const savedMatchupsSchema = z
+  .array(
+    z
+      .object({
+        selection: matchupInputSchema,
+        demo: z.boolean(),
+      })
+      .strict(),
+  )
+  .max(20);
+export type SavedMatchup = z.infer<typeof savedMatchupsSchema>[number];

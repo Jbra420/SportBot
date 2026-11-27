@@ -77,6 +77,8 @@ Desde el Dashboard pulsa **Seleccionar equipos**, o entra en **Analizar equipos*
 
 El informe reúne los últimos cinco encuentros de cada equipo, duelos directos de ambas localías, resumen de todo el historial y de la localía elegida, próximos encuentros almacenados, cobertura y fuentes. Consulta todas las temporadas y competiciones disponibles de esos equipos, sin actualizar Internet. Muestra fechas y ausencias; seleccionar rivales no crea un partido ni publica un pronóstico. Cambiar equipos retira el resultado anterior y exige otro clic. [Contrato y límites](docs/TEAM_MATCHUPS.md).
 
+Incluye lectura explicable con evidencia, comparación visual de goles por partido y cuatro tendencias fijas con sus denominadores y partidos que cumplen/no cumplen. Puedes guardar hasta 20 parejas en el navegador y exportar el informe original en Markdown o JSON. Preparar un favorito espera otro clic en Analizar; la exportación conserva el corte y no actualiza proveedores. [Referencias aplicadas](docs/SCOUTER_PRONOSTIC_REVIEW.md).
+
 ## Explorador deportivo
 
 En la vista de competición elige equipo, goles a favor/recibidos/totales, últimos 5/10/20 o temporada, localía y umbral. Las barras abren encuentros reales; el backend calcula los indicadores de esa muestra y separa el resumen de temporada. Puedes comparar otro equipo, conservar filtros en la URL, guardar capturas locales, exportar JSON/Markdown y explicar la muestra con el asistente. Se muestran denominadores y ausencias; frecuencia histórica no equivale a probabilidad futura.

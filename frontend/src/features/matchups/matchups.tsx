@@ -21,6 +21,7 @@ import {
 import { MatchupAnalysisReport } from "./matchup-report";
 import { FocusGeometry } from "@/components/focus-geometry";
 import { TeamBadge } from "@/components/game-card";
+import { MatchupFavorites } from "./matchup-favorites";
 
 export function Matchups() {
   const params = useSearchParams(),
@@ -234,6 +235,24 @@ export function Matchups() {
           </form>
         )}
       </Card>
+      {catalog.data && choices.length >= 2 && (
+        <MatchupFavorites
+          home={home}
+          away={away}
+          teams={choices}
+          demo={catalog.data.demo}
+          valid={valid}
+          onChoose={(nextHome, nextAway) => {
+            invalidate();
+            setHome(nextHome);
+            setAway(nextAway);
+            router.replace(
+              `/enfrentamientos?${new URLSearchParams({ home: nextHome, away: nextAway })}`,
+              { scroll: false },
+            );
+          }}
+        />
+      )}
       {busy && <Loading />}
       {error && <ErrorState message={error} retry={() => void analyze()} />}
       {report && <MatchupAnalysisReport report={report} />}

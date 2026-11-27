@@ -40,3 +40,10 @@ Esta fase sí incorpora historial real. No acredita calendario actual, conexión
 - [Ollama FAQ](https://docs.ollama.com/faq) y [API local oficial](https://github.com/ollama/ollama/blob/main/docs/api/introduction.mdx): ejecución en localhost y desactivación de funciones cloud. Alternativa futura para lenguaje natural; no instalado, descargado ni evaluado en esta Mac. El asistente implementado usa plantillas deterministas.
 
 La selección y sus límites prácticos están en LOCAL_FREE_PROFILE.md. No se compró acceso ni se activaron servicios externos.
+
+## Referencias adicionales de producto (consulta 2026-10-28)
+
+- [Scouter: sitio oficial](https://scouter-app.co/) y [captura oficial de Edge](https://scouter-app.co/assets/img/screens/edge-light.png): lectura de evidencia y organización de información. No se instaló la app ni se validaron funciones Pro o exactitud.
+- Pronostic.io: [portada](https://pronostic.io/home), [metodología](https://pronostic.io/como-funciona), [archivo público](https://pronostic.io/analisis) y [ficha pública revisada](https://pronostic.io/analisis/club-tijuana-vs-atlas-1550976). Referencias de explicación y revisión de resultados; sin acceso privado, importación de datos ni validación de rendimiento.
+
+Decisiones, funciones aplicadas y límites en SCOUTER_PRONOSTIC_REVIEW.md. La ampliación posterior implementa patrones de interfaz y explicación con datos propios de SportBot; estas referencias no se utilizan como proveedores ni alteran los datos históricos.

@@ -8,9 +8,15 @@ Implementado el 28 de octubre de 2026, para el mismo perfil local sin API pagada
 2. En Dashboard pulsa **Seleccionar equipos**, o entra en **Analizar equipos** del menú.
 3. Elige **Equipo local** y **Equipo visitante**. El catálogo incluye solo identidades de fútbol con encuentros observados en el modo activo; no hay que elegir una liga previamente.
 4. Pulsa **Analizar enfrentamiento**. Cambiar/intercambiar equipos retira el informe y requiere otro clic; una respuesta pendiente anterior no puede sustituir la nueva selección. Recargar conserva la pareja iniciada en la URL y espera otro clic.
+5. Lee **Qué dicen los datos**, cambia la muestra de **Los equipos, frente a frente** y abre las evidencias de **Patrones de los últimos cinco**. La navegación interna permite saltar al detalle.
+6. **Guardar pareja** conserva solo los dos IDs y el modo en este navegador (hasta 20 parejas en total). **Preparar** restaura las localías y espera otro clic en Analizar. **Retirar favorito** no elimina partidos ni informes. Datos locales incompatibles se conservan y se muestra error, sin sobrescribirlos.
+7. **Exportar informe** descarga Markdown y **Exportar JSON** el resultado completo recibido, con corte, versión, fuentes, evidencias y exclusiones. Son archivos del informe original; consultar otra vez produce otro corte, sin reescribir el archivo descargado.
 
 ## Qué reúne el informe
 
+- Lectura local con cuatro bloques: resumen observado de cada equipo, contexto de duelos directos y límites. Los hechos tienen enlaces a los partidos utilizados; no interviene un LLM ni se inventa una conclusión predictiva.
+- Comparación de GF/GC por partido y G/E/P con muestra reciente, historial completo o local/visitante. Las barras usan la misma escala por métrica para ambos equipos, con valor y tamaño de muestra legibles. Sin resultados se muestra ausencia, no cero.
+- Indicadores fijos: más de 1,5/2,5 goles totales, ambos equipos marcaron y portería a cero del equipo. Muestran casos/partidos válidos, período y evidencia tanto de cumplimiento como de incumplimiento. No se selecciona la tendencia más favorable ni se rankean selecciones.
 - Últimos cinco encuentros finalizados de cada equipo: fecha, rival, competición/temporada, localía, resultado reglamentario, fuente y observación. Resumen G/E/P, GF/GC y promedios calculados sobre los resultados válidos de esos cinco.
 - Todos los enfrentamientos directos finalizados entre ambas identidades, con ambas localías y todas las temporadas almacenadas; resumen desde el primer equipo elegido. Si no existen, lo dice expresamente.
 - Resumen de todo el historial y de la localía seleccionada, separado de la muestra reciente. Las competiciones/temporadas incluidas se muestran para no confundir contextos.
@@ -31,3 +37,5 @@ La próxima mejora de datos sigue siendo una liga más reciente desde una fuente
 ## Integridad y comprobación
 
 Contratos: GET /api/v1/matchups/teams y POST /api/v1/matchups/analyze. Nuevo servicio y esquemas, reutilizando las reglas descriptivas; sin nuevas dependencias, tablas o migraciones. Base de respaldo: .backups/before-matchups-20261028-095007, con fuentes y tres SQLite consistentes. Todas las pruebas utilizan bases temporales; la comparación de filas originales está en matchup-data-preservation.json. Resultados de ejecución en VERIFICATION.md.
+
+La ampliación inspirada en Scouter/Pronostic.io utiliza contrato descriptivo 1.1.0, manteniendo la selección de los cinco antes de excluir ausencias. No modifica las versiones del modelo probabilístico ni del método de riesgo, sus publicaciones ni sus fuentes. La exportación completa no se sube a ningún servicio. Los favoritos no son capturas de informes: solo accesos para preparar otra consulta explícita. Decisiones en SCOUTER_PRONOSTIC_REVIEW.md.

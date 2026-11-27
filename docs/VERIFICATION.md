@@ -1,4 +1,60 @@
-# Verificación ejecutada — rediseño claro
+# Verificación ejecutada — referencias aplicadas al enfrentamiento
+
+Fecha: **28 de octubre de 2026**, America/Guayaquil. Base funcional: `05a53dd`; al comenzar solo estaban pendientes los documentos de investigación Scouter/Pronostic.io de la conversación anterior, que se conservan y actualizan. No hay instrucciones AGENTS.md adicionales aplicables.
+
+## Línea base y resultados
+
+Antes de modificar código se ejecutaron pytest (**104 passed, 7 skipped**) y Vitest (**25 passed**, 9 archivos). Esta ampliación no utiliza servicios externos ni modifica el esquema SQL.
+
+| Comprobación | Resultado ejecutado |
+|---|---|
+| pytest completo, SQLite temporal | **107 passed, 7 skipped**, 36.46s; aviso previo Starlette/httpx |
+| Backend por equipos después de ajustar textos | **12 passed**, 4.43s |
+| PostgreSQL | 7 pruebas omitidas al no configurar su URL en esta ejecución; no se presenta la validación de otra fase como nueva |
+| Ruff | Check correcto y format --check: **51 archivos** ya formateados |
+| Vitest final | **30 passed**, 9 archivos, 3.93s |
+| TypeScript / ESLint | Salida 0 |
+| Build final | Next.js 16.4.3, Webpack, todas las rutas previas; TypeScript incluido |
+| Chromium, historial real | **11 passed**, 30.9s: los 10 recorridos anteriores y uno nuevo de síntesis/comparación/evidencia/favoritos/exportación |
+| Chromium, equipos sobre build final | **4 passed**, 12.8s; repetidos tras ajustar plurales y regenerar capturas |
+| Chromium, demo | **6 passed**, 18.6s; incluye riesgo/cuotas, combinadas, historial y preferencias |
+| Chromium, real vacío | **1 passed**, 11.5s; sin sustitución por demo |
+| Conservación | Hash de archivo y todas las filas/tablas de tres SQLite idénticos; **112 publicaciones** originales intactas |
+| Compatibilidad | Dependencias, ambos lockfiles y migraciones sin cambios; git diff --check correcto |
+
+Los recorridos de historial/demo/vacío suman **18 casos distintos**. Los cuatro por equipos se repitieron después sobre el build final; no se suman como casos nuevos. No se ejecutaron integraciones remotas reales.
+
+## Flujo y evidencia
+
+Historia comprobada: **selección de dos equipos → clic explícito → POST /matchups/analyze → SQLite temporal con los 380 partidos CC0 → contrato descriptivo 1.1.0 → resumen, comparación y tendencias → evidencia/exportación/favoritos**.
+
+| Frontera | Evidencia |
+|---|---|
+| Interfaz → API | UUID de ambos equipos y POST explícito; cambiar/restaurar/recargar no analiza automáticamente |
+| API → datos | Pruebas con importación CC0 y fixtures identificados; HTTP externo bloqueado en pruebas del servicio |
+| Datos → contrato | Exclusión posterior a seleccionar los cinco, goles reglamentarios, nulos sin muestra, cero real, localías invertidas y referencias de evidencia |
+| Contrato → interfaz | Síntesis del backend, tres alcances de comparación, cuatro indicadores fijos y enlaces a partidos; se mantienen errores/reintento y protección contra respuesta tardía |
+| Exportación | JSON descargado idéntico al cuerpo original del POST; Markdown conserva corte, identidad, fuentes y evidencia |
+| Favoritos | Persistencia al recargar, conservación de localías y modo, límite de 20 sin descartar entradas, datos incompatibles conservados |
+| Red | Recorrido nuevo bloquea peticiones HTTP no loopback y comprueba cero solicitudes externas y cero errores de página |
+
+Se revisaron visualmente `reference-summary-desktop.png`, `reference-comparison-desktop.png` y `reference-trends-mobile.png`. Tema claro consistente, valores y tamaños de muestra legibles, evidencia desplegable y ancho móvil de 390px sin desbordamiento. El recorrido de diseño previo comprueba también los anchos 320/390/768/1024/1440px. Las capturas de componentes ocultan la cabecera únicamente durante la captura; no se altera su comportamiento habitual. Se corrigieron plurales de los textos nuevos y se repitieron sus recorridos. No se declara una auditoría WCAG completa.
+
+Revisión React aplicada: componentes por responsabilidad, hooks superiores y suscripciones con limpieza, almacenamiento mínimo/versionado y validado, botones con estados accesibles, gráficas decorativas con valores textuales y ausencia de nuevas consultas o dependencias de gráficos. Las reglas estadísticas se mantienen en backend; el cliente solo escala barras y formatea valores.
+
+## Entorno, conservación y límites
+
+El primer intento de navegador no pudo abrir el puerto 8000 dentro del sandbox. Tras autorizar servidores locales, se detectó un servidor ajeno a las pruebas en 3000 y se conservó. Se añadió `SPORTBOT_E2E_WEB_PORT`: las verificaciones usaron **3001** y un backend temporal en **8000**, con CORS limitado al origen de prueba, SQLite separados, claves vacías y servicios externos desactivados. No se reutilizó el servidor del usuario ni se modificó su `.env`. Los servidores de pruebas se cerraron al finalizar. Los avisos previos Starlette/httpx y NO_COLOR no se ocultaron.
+
+`reference-data-preservation.json` conserva hashes antes/después y recuentos por tabla. Partidos: **1084/704/704**; publicaciones: **56/28/28**. La base principal sigue con 380 resultados reales de Premier League 2024/25 y 704 demo etiquetados. Los respaldos anteriores permanecen. No hubo descarga de datos nuevos, cuentas, compras, push, despliegue, dependencias ni migraciones. Los favoritos de prueba residen en contextos temporales del navegador.
+
+Implementado: lectura explicable, comparación visual, cuatro tendencias con denominador y contraejemplos, navegación interna, favoritos de parejas y exportación trazable. Pendiente de ingesta/validación: temporada reciente, jugadores/xG/córners/bajas actuales, evaluación prospectiva y revisión del informe frente al resultado. API-Football/OpenAI reales, adaptador football-data.org y Ollama no se activan por este cambio. APP_ENV=production sigue bloqueado.
+
+Uso en TEAM_MATCHUPS.md, contrato en API.md y decisiones de referencia en SCOUTER_PRONOSTIC_REVIEW.md.
+
+---
+
+# Fase anterior — rediseño claro
 
 Fecha: **28 de octubre de 2026**, America/Guayaquil. Base inicial limpia: `097bbe1`. La modificación de esta fase se limita a presentación/navegación frontend, recursos SVG y documentación; backend, contratos, migraciones, dependencias, configuración privada y datos no cambian.
 

@@ -4,10 +4,10 @@ SportBot es una plataforma local de análisis deportivo. La etapa actual funcion
 
 | Bloque | Implementado y comprobado | Pendiente |
 |---|---|---|
-| Análisis por equipos | Selección directa local/visitante, botón explícito, últimos cinco, duelos directos, historial/localía, calendario y cobertura | Actualización de datos y detalles según disponibilidad real |
+| Análisis por equipos | Selección directa local/visitante, botón explícito, resumen explicable, comparación visual, cuatro tendencias con evidencia, últimos cinco, duelos directos, historial/localía, calendario y cobertura | Actualización de datos y detalles según disponibilidad real |
 | Historial real | Premier League 2024/25, 380 partidos/20 equipos CC0, hash/identidades, importación idempotente | Temporada más reciente y horas de inicio acreditadas |
 | Explorador | GF/GC/total, 5/10/20/temporada, localía, umbral, barras enlazadas, muestra/temporada separadas, comparación | Métricas detalladas solo con fuente real |
-| Trabajo recurrente | Filtros URL, hasta 20 capturas locales, original congelado y exportación JSON/Markdown | Importar capturas, sincronización entre dispositivos si se necesita |
+| Trabajo recurrente | Filtros URL, hasta 20 capturas del explorador, hasta 20 parejas favoritas por navegador separadas por modo, exportación JSON/Markdown de explorador y enfrentamiento con corte original | Importar capturas, revisión prospectiva del informe frente a resultado y sincronización entre dispositivos si se necesita |
 | Asistente | Consultas guiadas/plantillas, fuentes y explicación de muestras, sin clave ni red | LLM local opcional después de medir hardware y evaluar respuestas |
 | Perfil gratuito | Guardias de proveedores por defecto, lanzador SQLite/loopback, sin dependencias nuevas | Adaptador gratuito para actualizar una liga, sin scheduler todavía |
 | Riesgo y cuotas | Informes inmutables, cuota backend 1/p, evidencia/insuficiencia separadas | Observaciones prospectivas, calibración e incertidumbre; sin modelo conjunto |

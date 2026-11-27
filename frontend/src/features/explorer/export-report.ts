@@ -4,6 +4,7 @@ import {
   venueLabels,
 } from "@/types/explorer";
 import { formatEventDate } from "@/lib/utils";
+import { downloadText } from "@/lib/download";
 
 const cell = (value: unknown) =>
   String(value ?? "Sin muestra").replace(/[|\r\n]/g, " ");
@@ -61,17 +62,11 @@ export function downloadReport(report: ExplorerReport, format: "json" | "md") {
     format === "json"
       ? JSON.stringify(report, null, 2)
       : reportMarkdown(report);
-  const url = URL.createObjectURL(
-    new Blob([data], {
-      type:
-        format === "json"
-          ? "application/json;charset=utf-8"
-          : "text/markdown;charset=utf-8",
-    }),
+  downloadText(
+    data,
+    `sportbot-${report.season}-${report.primary.team.id}-${report.filters.sample}.${format}`,
+    format === "json"
+      ? "application/json;charset=utf-8"
+      : "text/markdown;charset=utf-8",
   );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `sportbot-${report.season}-${report.primary.team.id}-${report.filters.sample}.${format}`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

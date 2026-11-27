@@ -11,6 +11,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Matchups } from "@/features/matchups/matchups";
 import { matchupFixture } from "./matchup-fixture";
 import { game } from "./fixtures";
+import { matchupMarkdown } from "@/features/matchups/export-matchup";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -168,4 +169,136 @@ it("muestra base vacía sin inventar equipos y exige dos selecciones distintas",
   expect(
     screen.getByRole("button", { name: "Analizar enfrentamiento" }),
   ).toBeDisabled();
+});
+
+it("muestra lectura y tendencias, distingue cero de ausencia y permite cambiar la comparación", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      response(url.endsWith("/teams") ? catalog : matchupFixture),
+    ),
+  );
+  render(<Matchups />);
+  await selectTeams();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Analizar enfrentamiento" }),
+  );
+  const summary = await screen.findByTestId("matchup-summary");
+  expect(
+    within(summary).getByText(matchupFixture.summary[0].text),
+  ).toBeVisible();
+  const trends = screen.getByTestId("matchup-trends");
+  expect(within(trends).getAllByText("0 de 1 partidos")).toHaveLength(3);
+  expect(within(trends).getAllByText("Sin muestra")).toHaveLength(4);
+  const comparison = screen.getByTestId("matchup-comparison");
+  expect(
+    within(comparison).getByLabelText(
+      `${game.away.name} · Goles a favor por partido`,
+    ),
+  ).toHaveTextContent("Sin muestra");
+  fireEvent.click(
+    within(comparison).getByRole("button", { name: "Historial completo" }),
+  );
+  expect(
+    within(comparison).getByLabelText(
+      `${game.away.name} · Goles a favor por partido`,
+    ),
+  ).toHaveTextContent("0.00");
+  expect(
+    within(comparison).getByRole("button", { name: "Historial completo" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+it("conserva favoritos y prepara una pareja sin ejecutar el análisis", async () => {
+  const fetchMock = vi.fn(async (url: string) =>
+    response(url.endsWith("/teams") ? catalog : matchupFixture),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  const view = render(<Matchups />);
+  await selectTeams();
+  fireEvent.click(screen.getByRole("button", { name: "Guardar pareja" }));
+  const name = `Preparar ${game.home.name} vs ${game.away.name}`;
+  expect(screen.getByRole("button", { name })).toBeVisible();
+  view.unmount();
+  render(<Matchups />);
+  await screen.findByLabelText("Equipo local");
+  fireEvent.click(screen.getByRole("button", { name }));
+  expect(screen.getByLabelText("Equipo local")).toHaveValue(game.home.id);
+  expect(screen.getByLabelText("Equipo visitante")).toHaveValue(game.away.id);
+  expect(
+    fetchMock.mock.calls.filter(([url]) => url.endsWith("/analyze")),
+  ).toHaveLength(0);
+  expect(screen.queryByTestId("matchup-report")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: `Retirar favorito ${game.home.name} vs ${game.away.name}`,
+    }),
+  );
+  expect(screen.queryByRole("button", { name })).toBeNull();
+});
+
+it("conserva almacenamiento incompatible y separa favoritos demo de reales", async () => {
+  const key = "sportbot.saved-matchups.v1";
+  localStorage.setItem(key, "contenido incompatible");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => response(catalog)),
+  );
+  const view = render(<Matchups />);
+  await selectTeams();
+  fireEvent.click(screen.getByRole("button", { name: "Guardar pareja" }));
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "se conserva su contenido original",
+  );
+  expect(localStorage.getItem(key)).toBe("contenido incompatible");
+  view.unmount();
+  localStorage.setItem(
+    key,
+    JSON.stringify([
+      {
+        demo: false,
+        selection: { home_team: game.home.id, away_team: game.away.id },
+      },
+    ]),
+  );
+  render(<Matchups />);
+  await selectTeams();
+  expect(screen.queryByRole("button", { name: /^Preparar/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Guardar pareja" }));
+  expect(JSON.parse(localStorage.getItem(key)!)).toHaveLength(2);
+});
+
+it("exporta el contexto original con fuentes, evidencias, ceros y ausencia de muestra", () => {
+  const text = matchupMarkdown(matchupFixture);
+  expect(text).toContain(matchupFixture.as_of);
+  expect(text).toContain("Método: 1.1.0");
+  expect(text).toContain(game.id);
+  expect(text).toContain(game.source.name);
+  expect(text).toContain("0 : 0");
+  expect(text).toContain("Sin muestra");
+  expect(text).toContain(matchupFixture.summary[0].text);
+  expect(text).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it("respeta el límite de 20 parejas sin eliminar favoritos anteriores", async () => {
+  const key = "sportbot.saved-matchups.v1";
+  const original = JSON.stringify(
+    Array.from({ length: 20 }, (_, i) => ({
+      demo: true,
+      selection: {
+        home_team: game.home.id,
+        away_team: `00000000-0000-4000-8000-${String(1000 + i).padStart(12, "0")}`,
+      },
+    })),
+  );
+  localStorage.setItem(key, original);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => response(catalog)),
+  );
+  render(<Matchups />);
+  await selectTeams();
+  fireEvent.click(screen.getByRole("button", { name: "Guardar pareja" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("hasta 20 parejas");
+  expect(localStorage.getItem(key)).toBe(original);
 });

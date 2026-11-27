@@ -24,6 +24,8 @@ La instalación inicial de paquetes y Chromium de pruebas puede necesitar Intern
 
 El flujo principal empieza por los equipos: **Dashboard → Seleccionar equipos** o **Analizar equipos**. Elige local/visitante y pulsa **Analizar enfrentamiento**. Reúne últimos cinco, duelos directos e historial sin tener que elegir una liga previamente. Las lecturas no actualizan proveedores, crean encuentros ni publican pronósticos. Detalles en [TEAM_MATCHUPS.md](TEAM_MATCHUPS.md).
 
+El informe incluye resumen explicable, comparación visual, tendencias con evidencia y exportación Markdown/JSON. Las parejas favoritas se guardan únicamente en el navegador, separadas por modo; restaurarlas no ejecuta consultas. Todo funciona con SQLite y los resultados almacenados, sin servicios externos, modelos descargados ni API de pago. El dataset histórico no se vuelve actual al pulsar Analizar.
+
 En **Competiciones → Premier League → Analizar competición**, el explorador permite:
 
 - Elegir goles a favor, recibidos o totales, localía y últimos 5/10/20 encuentros o temporada.

@@ -29,12 +29,29 @@ class MissingMatchupResult(StrictModel):
     reason: str
 
 
+class MatchupTrend(StrictModel):
+    key: Literal["over_1_5", "over_2_5", "both_score", "clean_sheet"]
+    label: str
+    count: int
+    n: int
+    frequency: float | None
+    matching_game_ids: list[UUID]
+    other_game_ids: list[UUID]
+
+
+class MatchupInsight(StrictModel):
+    kind: Literal["observation", "context", "limitation"]
+    text: str
+    game_ids: list[UUID]
+
+
 class MatchupSample(StrictModel):
     requested_size: int | None
     selected_games: int
     performance: Performance
     games: list[Game]
     excluded: list[MissingMatchupResult]
+    trends: list[MatchupTrend]
 
 
 class MatchupTeam(StrictModel):
@@ -57,7 +74,7 @@ class MatchupCoverage(StrictModel):
 
 
 class MatchupReport(StrictModel):
-    version: Literal["1.0.0"] = "1.0.0"
+    version: Literal["1.1.0"] = "1.1.0"
     as_of: AwareDatetime
     home: MatchupTeam
     away: MatchupTeam
@@ -65,5 +82,6 @@ class MatchupReport(StrictModel):
     scheduled_meetings: list[Game]
     coverage: list[MatchupCoverage]
     sources: list[Source]
+    summary: list[MatchupInsight]
     limitations: list[str]
     demo: bool

@@ -1,4 +1,6 @@
+"use client";
 import Link from "next/link";
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { TeamBadge } from "@/components/game-card";
 import { formatDate, formatEventDate } from "@/lib/utils";
@@ -8,6 +10,13 @@ import type {
   MatchupSample,
   MatchupTeam,
 } from "@/types/matchup";
+import {
+  MatchupSummary,
+  MatchupComparison,
+  MatchupTrends,
+} from "./matchup-insights";
+import { Button } from "@/components/ui/button";
+import { downloadMatchup } from "./export-matchup";
 
 function MatchList({ sample }: { sample: MatchupSample }) {
   return (
@@ -178,6 +187,7 @@ function ScheduledList({ games }: { games: Game[] }) {
 }
 
 export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
+  const [exportError, setExportError] = useState<string | null>(null);
   const h2h = report.head_to_head,
     p = h2h.performance;
   return (
@@ -212,8 +222,74 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
           selección no confirma un partido programado. Estos resultados no
           estiman probabilidades futuras.
         </p>
+        <div className="flex flex-wrap gap-2 pt-2">
+          {(["md", "json"] as const).map((format) => (
+            <Button
+              key={format}
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                try {
+                  downloadMatchup(report, format);
+                  setExportError(null);
+                } catch {
+                  setExportError(
+                    "No se pudo descargar el informe. Intenta de nuevo en este navegador.",
+                  );
+                }
+              }}
+            >
+              {format === "md" ? "Exportar informe" : "Exportar JSON"}
+            </Button>
+          ))}
+        </div>
+        <p className="text-xs text-muted">
+          La exportación conserva este corte y sus fuentes; no actualiza los
+          datos.
+        </p>
+        {exportError && (
+          <p role="alert" className="text-xs text-warning">
+            {exportError}
+          </p>
+        )}
       </Card>
-      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+      <nav
+        aria-label="Secciones del informe"
+        className="flex flex-wrap gap-3 text-xs text-primary"
+      >
+        <a
+          href="#lectura"
+          className="rounded-lg border border-border bg-surface px-4 py-3"
+        >
+          Resumen
+        </a>
+        <a
+          href="#comparacion"
+          className="rounded-lg border border-border bg-surface px-4 py-3"
+        >
+          Comparación
+        </a>
+        <a
+          href="#tendencias"
+          className="rounded-lg border border-border bg-surface px-4 py-3"
+        >
+          Tendencias
+        </a>
+        <a
+          href="#historial-equipos"
+          className="rounded-lg border border-border bg-surface px-4 py-3"
+        >
+          Partidos y fuentes
+        </a>
+      </nav>
+      <MatchupSummary report={report} />
+      <MatchupComparison key={report.as_of} report={report} />
+      <MatchupTrends report={report} />
+      <div
+        className="grid min-w-0 scroll-mt-44 gap-5 xl:grid-cols-2"
+        id="historial-equipos"
+      >
         <RecentTeam data={report.home} side="home" />
         <RecentTeam data={report.away} side="away" />
       </div>

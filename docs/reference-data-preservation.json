@@ -1,0 +1,311 @@
+{
+  "date": "2026-10-28",
+  "description": "Comparaci\u00f3n antes/despu\u00e9s de aplicar referencias Scouter/Pronostic.io; pruebas con SQLite temporales",
+  "identical": true,
+  "before": {
+    "backend/sportbot.db": {
+      "file_sha256": "332f4a001712d5f026401756245f9c88e79366c1ca9de8081ac622de2baf402a",
+      "tables": {
+        "catalog_entities": {
+          "rows": 1123,
+          "sha256": "b9850c3d31759a413a14ead909dd130b27a89e8370eab096342c2c048d816888"
+        },
+        "chat_messages": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "chat_threads": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "external_ids": {
+          "rows": 401,
+          "sha256": "19ecccf347245499bfd1abdbb5a10730c18c1064a843a54089e82ceb94b643fb"
+        },
+        "game_details": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "games": {
+          "rows": 1084,
+          "sha256": "15d7d59fa2adb11836e78a921f13bd7189a5e0ab47aeda06a1d93d274f7c70c3"
+        },
+        "prediction_results": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "prediction_runs": {
+          "rows": 56,
+          "sha256": "bb864fefa2c646b5fda846a167bc9477b5d02009a652928aa6dd9ffd6d4e6f95"
+        },
+        "provider_cache": {
+          "rows": 1,
+          "sha256": "210a21a4606613f0d8a02eecf6c39730e47f0493f4252e128eb1c9359ecbeb6b"
+        },
+        "risk_assessments": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sync_runs": {
+          "rows": 2,
+          "sha256": "16efea1aa64c1f74455b42b098cfd55ec9aa67334bb92f855a0ce610eca5b535"
+        },
+        "usage_budgets": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "backend/sportbot.bootstrap.db": {
+      "file_sha256": "24fc8b153ba5eb13a80a8ce9a67b449c59a98c2de9c4a80cd8280f785a18311e",
+      "tables": {
+        "catalog_entities": {
+          "rows": 722,
+          "sha256": "424f88a33857c59ff3c9f45f5793c8f35e6145494ea10757cd6469c9903bc759"
+        },
+        "chat_messages": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "chat_threads": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "external_ids": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "game_details": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "games": {
+          "rows": 704,
+          "sha256": "e8fa5b309fa20420eafcf6d2c6fc970f04c1355ca2525a08de03ffe403711d44"
+        },
+        "prediction_results": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "prediction_runs": {
+          "rows": 28,
+          "sha256": "fbaee6b9c60ab162e26e8d3499fbac25a786d5bfd422ad69b253b095c59b41da"
+        },
+        "provider_cache": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sync_runs": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "usage_budgets": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "frontend/sportbot.db": {
+      "file_sha256": "2c24a90f81646543eb9fe9912ea8ed501124be0a28259a19826785a31421e53b",
+      "tables": {
+        "catalog_entities": {
+          "rows": 722,
+          "sha256": "7dbf45fb13d679aa1e49504a7f8ac8efbfce65b44bf6a6127b6e478c33ffbf36"
+        },
+        "chat_messages": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "chat_threads": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "external_ids": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "game_details": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "games": {
+          "rows": 704,
+          "sha256": "226664135cdb2446ad604727ba8bff1f91d72fd7835a14582f238204db7be7fb"
+        },
+        "prediction_results": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "prediction_runs": {
+          "rows": 28,
+          "sha256": "caf697966bbd2510f1a8889b21b729722b4f318d7edcd87fa5d05433d0f2b7b3"
+        },
+        "provider_cache": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sync_runs": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "usage_budgets": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "after": {
+    "backend/sportbot.db": {
+      "file_sha256": "332f4a001712d5f026401756245f9c88e79366c1ca9de8081ac622de2baf402a",
+      "tables": {
+        "catalog_entities": {
+          "rows": 1123,
+          "sha256": "b9850c3d31759a413a14ead909dd130b27a89e8370eab096342c2c048d816888"
+        },
+        "chat_messages": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "chat_threads": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "external_ids": {
+          "rows": 401,
+          "sha256": "19ecccf347245499bfd1abdbb5a10730c18c1064a843a54089e82ceb94b643fb"
+        },
+        "game_details": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "games": {
+          "rows": 1084,
+          "sha256": "15d7d59fa2adb11836e78a921f13bd7189a5e0ab47aeda06a1d93d274f7c70c3"
+        },
+        "prediction_results": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "prediction_runs": {
+          "rows": 56,
+          "sha256": "bb864fefa2c646b5fda846a167bc9477b5d02009a652928aa6dd9ffd6d4e6f95"
+        },
+        "provider_cache": {
+          "rows": 1,
+          "sha256": "210a21a4606613f0d8a02eecf6c39730e47f0493f4252e128eb1c9359ecbeb6b"
+        },
+        "risk_assessments": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sync_runs": {
+          "rows": 2,
+          "sha256": "16efea1aa64c1f74455b42b098cfd55ec9aa67334bb92f855a0ce610eca5b535"
+        },
+        "usage_budgets": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "backend/sportbot.bootstrap.db": {
+      "file_sha256": "24fc8b153ba5eb13a80a8ce9a67b449c59a98c2de9c4a80cd8280f785a18311e",
+      "tables": {
+        "catalog_entities": {
+          "rows": 722,
+          "sha256": "424f88a33857c59ff3c9f45f5793c8f35e6145494ea10757cd6469c9903bc759"
+        },
+        "chat_messages": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "chat_threads": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "external_ids": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "game_details": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "games": {
+          "rows": 704,
+          "sha256": "e8fa5b309fa20420eafcf6d2c6fc970f04c1355ca2525a08de03ffe403711d44"
+        },
+        "prediction_results": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "prediction_runs": {
+          "rows": 28,
+          "sha256": "fbaee6b9c60ab162e26e8d3499fbac25a786d5bfd422ad69b253b095c59b41da"
+        },
+        "provider_cache": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sync_runs": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "usage_budgets": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "frontend/sportbot.db": {
+      "file_sha256": "2c24a90f81646543eb9fe9912ea8ed501124be0a28259a19826785a31421e53b",
+      "tables": {
+        "catalog_entities": {
+          "rows": 722,
+          "sha256": "7dbf45fb13d679aa1e49504a7f8ac8efbfce65b44bf6a6127b6e478c33ffbf36"
+        },
+        "chat_messages": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "chat_threads": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "external_ids": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "game_details": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "games": {
+          "rows": 704,
+          "sha256": "226664135cdb2446ad604727ba8bff1f91d72fd7835a14582f238204db7be7fb"
+        },
+        "prediction_results": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "prediction_runs": {
+          "rows": 28,
+          "sha256": "caf697966bbd2510f1a8889b21b729722b4f318d7edcd87fa5d05433d0f2b7b3"
+        },
+        "provider_cache": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sync_runs": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "usage_budgets": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  }
+}

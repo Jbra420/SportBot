@@ -5,6 +5,10 @@ import { join } from "node:path";
 const database = join(mkdtempSync(join(tmpdir(), "sportbot-e2e-")), "test.db");
 const live = process.env.SPORTBOT_E2E_LIVE === "1";
 const historical = process.env.SPORTBOT_E2E_HISTORICAL === "1";
+const webPort = Number(process.env.SPORTBOT_E2E_WEB_PORT ?? 3000);
+if (!Number.isInteger(webPort) || webPort < 1 || webPort > 65535)
+  throw new Error("SPORTBOT_E2E_WEB_PORT debe ser un puerto válido");
+const webURL = `http://localhost:${webPort}`;
 export default defineConfig({
   testDir: "./e2e",
   testMatch: historical
@@ -20,7 +24,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   timeout: 30000,
-  use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
+  use: { baseURL: webURL, trace: "retain-on-failure" },
   projects: [
     {
       name: "chromium",
@@ -44,11 +48,12 @@ export default defineConfig({
         OPENAI_MODEL: "",
         EXTERNAL_SERVICES_ENABLED: "false",
         ASSISTANT_MODE: "local",
+        FRONTEND_ORIGIN: webURL,
       },
     },
     {
-      command: "npm run start",
-      url: "http://localhost:3000",
+      command: `npm run start -- --port ${webPort}`,
+      url: webURL,
       reuseExistingServer: false,
       timeout: 60000,
     },

@@ -4,6 +4,7 @@ import {
   type Page,
   type APIRequestContext,
 } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 async function teams(request: APIRequestContext) {
   const catalog = await (
@@ -194,4 +195,123 @@ test("análisis recupera error sin perder los dos equipos", async ({
   await page.unroute("**/matchups/analyze");
   await page.getByRole("button", { name: "Reintentar", exact: true }).click();
   await expect(page.getByTestId("matchup-report")).toBeVisible();
+});
+
+test("lectura explicable, comparación, evidencia, favoritos y exportación completa sin red externa", async ({
+  page,
+  request,
+}) => {
+  const s = await teams(request);
+  const outside: string[] = [],
+    errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (
+      ["http:", "https:"].includes(url.protocol) &&
+      !["localhost", "127.0.0.1"].includes(url.hostname)
+    ) {
+      outside.push(url.hostname);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  let analyses = 0;
+  page.on("request", (r) => {
+    if (r.url().endsWith("/matchups/analyze")) analyses++;
+  });
+  await page.goto("/enfrentamientos");
+  await choose(page, s.home, s.away);
+  await page
+    .getByRole("button", { name: "Guardar pareja", exact: true })
+    .click();
+  const saved = page.getByRole("button", {
+    name: "Preparar Liverpool FC vs Arsenal FC",
+    exact: true,
+  });
+  await expect(saved).toBeVisible();
+  const received = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/matchups/analyze") && r.request().method() === "POST",
+  );
+  await page
+    .getByRole("button", { name: "Analizar enfrentamiento", exact: true })
+    .click();
+  const body = await (await received).json();
+  expect(body.version).toBe("1.1.0");
+  await expect(
+    page
+      .getByTestId("matchup-summary")
+      .getByText(body.summary[0].text, { exact: true }),
+  ).toBeVisible();
+  const comparison = page.getByTestId("matchup-comparison");
+  await comparison
+    .getByRole("button", { name: "Local / visitante", exact: true })
+    .click();
+  await expect(
+    comparison.getByText("19 resultados válidos", { exact: true }),
+  ).toHaveCount(2);
+  const trends = page.getByTestId("matchup-trends");
+  await expect(trends.getByRole("heading", { level: 3 })).toHaveCount(4);
+  await trends.locator("summary").first().click();
+  const evidence = trends.getByRole("link").first();
+  await expect(evidence).toBeVisible();
+  expect(await evidence.getAttribute("href")).toMatch(
+    /^\/partidos\/[0-9a-f-]+$/,
+  );
+  const jsonDownload = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Exportar JSON", exact: true })
+    .click();
+  const jsonPath = await (await jsonDownload).path();
+  expect(JSON.parse(await readFile(jsonPath!, "utf-8"))).toEqual(body);
+  const mdDownload = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Exportar informe", exact: true })
+    .click();
+  const mdPath = await (await mdDownload).path();
+  const markdown = await readFile(mdPath!, "utf-8");
+  expect(markdown).toContain(body.as_of);
+  expect(markdown).toContain(body.home.recent.games[0].id);
+  expect(markdown).toContain("OpenFootball");
+  await page.getByTestId("matchup-summary").screenshot({
+    path: "../docs/reference-summary-desktop.png",
+    animations: "disabled",
+    style: ".site-header { visibility: hidden; }",
+  });
+  await comparison.screenshot({
+    path: "../docs/reference-comparison-desktop.png",
+    animations: "disabled",
+    style: ".site-header { visibility: hidden; }",
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await trends.screenshot({
+    path: "../docs/reference-trends-mobile.png",
+    animations: "disabled",
+    style: ".site-header { visibility: hidden; }",
+  });
+  await page
+    .getByLabel("Equipo visitante", { exact: true })
+    .selectOption(s.other);
+  await expect(page.getByTestId("matchup-report")).toHaveCount(0);
+  await saved.click();
+  await expect(
+    page.getByLabel("Equipo visitante", { exact: true }),
+  ).toHaveValue(s.away);
+  expect(analyses).toBe(1);
+  await page.reload();
+  await expect(
+    page.getByRole("button", {
+      name: "Preparar Liverpool FC vs Arsenal FC",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByTestId("matchup-report")).toHaveCount(0);
+  expect(outside).toEqual([]);
+  expect(errors).toEqual([]);
 });

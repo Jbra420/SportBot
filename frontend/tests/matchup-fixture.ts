@@ -1,4 +1,4 @@
-import type { MatchupReport } from "@/types/matchup";
+import type { MatchupReport, MatchupSample } from "@/types/matchup";
 import { game } from "./fixtures";
 
 // Explicit synthetic report for UI behavior. Backend/integration tests verify arithmetic.
@@ -26,10 +26,74 @@ const performance = {
     },
   ],
 };
+const trends: MatchupSample["trends"] = [
+  {
+    key: "over_1_5",
+    label: "Más de 1,5 goles totales",
+    count: 0,
+    n: 1,
+    frequency: 0,
+    matching_game_ids: [],
+    other_game_ids: [game.id],
+  },
+  {
+    key: "over_2_5",
+    label: "Más de 2,5 goles totales",
+    count: 0,
+    n: 1,
+    frequency: 0,
+    matching_game_ids: [],
+    other_game_ids: [game.id],
+  },
+  {
+    key: "both_score",
+    label: "Ambos equipos marcaron",
+    count: 0,
+    n: 1,
+    frequency: 0,
+    matching_game_ids: [],
+    other_game_ids: [game.id],
+  },
+  {
+    key: "clean_sheet",
+    label: "Portería a cero del equipo",
+    count: 1,
+    n: 1,
+    frequency: 1,
+    matching_game_ids: [game.id],
+    other_game_ids: [],
+  },
+];
+const emptyTrends = trends.map((t) => ({
+  ...t,
+  count: 0,
+  n: 0,
+  frequency: null,
+  matching_game_ids: [],
+  other_game_ids: [],
+}));
 export const matchupFixture: MatchupReport = {
-  version: "1.0.0",
+  version: "1.1.0",
   as_of: "2026-10-28T12:00:00Z",
   demo: true,
+  summary: [
+    {
+      kind: "observation",
+      text: "Fixture: un empate observado, cero goles marcados y recibidos.",
+      game_ids: [game.id],
+    },
+    {
+      kind: "limitation",
+      text: "Sin resultados recientes utilizables del segundo equipo.",
+      game_ids: [],
+    },
+    { kind: "context", text: "Sin duelos directos observados.", game_ids: [] },
+    {
+      kind: "limitation",
+      text: "Las frecuencias no estiman probabilidades futuras.",
+      game_ids: [],
+    },
+  ],
   home: {
     team: game.home,
     recent: {
@@ -46,6 +110,7 @@ export const matchupFixture: MatchupReport = {
         },
       ],
       excluded: [],
+      trends,
     },
     overall: performance,
     at_venue: performance,
@@ -70,6 +135,7 @@ export const matchupFixture: MatchupReport = {
       },
       games: [],
       excluded: [],
+      trends: emptyTrends,
     },
     overall: performance,
     at_venue: performance,
@@ -91,6 +157,7 @@ export const matchupFixture: MatchupReport = {
     },
     games: [],
     excluded: [],
+    trends: emptyTrends,
   },
   scheduled_meetings: [],
   coverage: [
