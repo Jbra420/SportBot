@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { TeamBadge } from "@/components/game-card";
+import { FormStrip } from "@/components/form-strip";
 import { formatDate, formatEventDate } from "@/lib/utils";
 import type { Game } from "@/types/domain";
 import type {
@@ -45,9 +46,20 @@ function MatchList({ sample }: { sample: MatchupSample }) {
               {game.competition.season}
             </p>
             <p className="mt-2 text-xs text-muted">
-              {result
-                ? `${result.result === "win" ? "Victoria" : result.result === "draw" ? "Empate" : "Derrota"} · ${result.venue === "home" ? "en casa" : "fuera de casa"}`
-                : missing?.reason}
+              {result ? (
+                <>
+                  <span className={`result-tag ${result.result}`}>
+                    {result.result === "win"
+                      ? "Victoria"
+                      : result.result === "draw"
+                        ? "Empate"
+                        : "Derrota"}
+                  </span>{" "}
+                  · {result.venue === "home" ? "en casa" : "fuera de casa"}
+                </>
+              ) : (
+                missing?.reason
+              )}
             </p>
             <p className="mt-2 text-[11px] text-muted">
               {game.source.name} · observado{" "}
@@ -80,6 +92,7 @@ function RecentTeam({
           </p>
         </div>
       </div>
+      <FormStrip form={p.form} />
       <div className="grid grid-cols-2 gap-3 rounded-lg bg-surface-muted p-4 text-sm">
         {[
           ["Resultados válidos", `${p.played} de ${recent.selected_games}`],

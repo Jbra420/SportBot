@@ -51,3 +51,11 @@ No se añadieron dependencias. El backend, las migraciones, los lockfiles y la c
 Pruebas reproducibles en VERIFICATION.md. El nuevo recorrido design.spec.ts comprueba tema, carga del logo local, rutas, foco, menú, Escape, movimiento reducido y anchos 320/390/768/1024/1440. Los recorridos de datos reales, demo y base vacía preservan los comportamientos anteriores. Las capturas completas se toman desde el inicio; las de componentes ocultan solo la cabecera superpuesta durante la captura para inspeccionar sus bordes y controles completos.
 
 Capturas de referencia: light-dashboard-desktop.png, light-navigation-mobile.png, light-matchup-form-mobile.png, matchup-desktop.png y local-explorer-desktop.png. Los datos de los informes siguen siendo historial real de Premier League 2024/25; las capturas demo mantienen su aviso explícito.
+
+## Mejoras rápidas (27 de noviembre de 2026)
+
+- Dashboard sin partidos en la fecha: oculta los contadores en cero y muestra los últimos cinco resultados almacenados de la primera competición con historial, rotulados como historial y no como jornada actual. La columna lateral ofrece las parejas favoritas guardadas en el navegador (hasta cinco, filtradas por modo real/demo).
+- Racha G/E/P (FormStrip) en «Últimos 5» del enfrentamiento, del más reciente al más antiguo. La letra transmite el resultado; el color solo lo refuerza. Cada ficha incluye texto accesible con marcador, localía, rival y fecha. El resultado de cada partido se resalta con color semántico.
+- Navegación: Análisis de riesgo y Combinadas pasan a un grupo «Experimental» (details/summary nativo, cierre con Escape o clic exterior), con la nota «Modelo experimental · validación insuficiente». El selector Fútbol/NBA de la cabecera se retira; sigue en el Dashboard.
+- Aviso de datos global: solo en el Dashboard o cuando no hay partidos almacenados; el estado sigue visible en la cabecera. La configuración API (liga/temporada) solo se menciona si los servicios externos están habilitados.
+- Playwright arranca uvicorn con `python -m`, para que el entorno no dependa de la ruta absoluta en la que se creó el venv.

@@ -34,8 +34,8 @@ export default defineConfig({
   webServer: [
     {
       command: historical
-        ? "PYTHONPATH=../backend ../backend/.venv/bin/python -m app.jobs.import_openfootball && ../backend/.venv/bin/uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000"
-        : "../backend/.venv/bin/uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000",
+        ? "PYTHONPATH=../backend ../backend/.venv/bin/python -m app.jobs.import_openfootball && ../backend/.venv/bin/python -m uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000"
+        : "../backend/.venv/bin/python -m uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000",
       url: "http://127.0.0.1:8000/api/v1/health",
       reuseExistingServer: false,
       timeout: 60000,

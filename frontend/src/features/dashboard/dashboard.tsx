@@ -46,6 +46,7 @@ import {
 } from "@/components/states";
 import { GameCard, TeamBadge } from "@/components/game-card";
 import { FocusGeometry } from "@/components/focus-geometry";
+import { FavoriteShortcuts, LatestStoredResults } from "./stored-context";
 
 function Featured({ game }: { game: Game }) {
   const { data } = useApi(`/games/${game.id}/predictions`, predictionSchema);
@@ -243,49 +244,51 @@ export function Dashboard() {
         </div>
         <span className="hero-annotation">DATOS · CONTEXTO · PERSPECTIVA</span>
       </div>
-      <div className="metrics-grid">
-        {[
-          {
-            label: "Partidos encontrados",
-            value: games.data?.total ?? "—",
-            icon: CalendarDays,
-            foot: "Según filtros seleccionados",
-            color: "blue",
-          },
-          {
-            label: "En juego",
-            value: items.filter((g) => g.status === "live").length,
-            icon: Activity,
-            foot: "En esta página de resultados",
-            color: "green",
-          },
-          {
-            label: "Próximos encuentros",
-            value: items.filter((g) => g.status === "scheduled").length,
-            icon: Clock3,
-            foot: "Pendientes de comenzar",
-            color: "purple",
-          },
-          {
-            label: "Competiciones",
-            value: Object.keys(groups).length,
-            icon: Trophy,
-            foot: "Ligas en esta selección",
-            color: "amber",
-          },
-        ].map((m) => (
-          <Card key={m.label} className="metric-card">
-            <div className="flex items-center justify-between">
-              <span>{m.label}</span>
-              <span className={`metric-icon ${m.color}`}>
-                <m.icon size={16} />
-              </span>
-            </div>
-            <strong>{m.value}</strong>
-            <small>{m.foot}</small>
-          </Card>
-        ))}
-      </div>
+      {items.length > 0 && (
+        <div className="metrics-grid">
+          {[
+            {
+              label: "Partidos encontrados",
+              value: games.data?.total ?? "—",
+              icon: CalendarDays,
+              foot: "Según filtros seleccionados",
+              color: "blue",
+            },
+            {
+              label: "En juego",
+              value: items.filter((g) => g.status === "live").length,
+              icon: Activity,
+              foot: "En esta página de resultados",
+              color: "green",
+            },
+            {
+              label: "Próximos encuentros",
+              value: items.filter((g) => g.status === "scheduled").length,
+              icon: Clock3,
+              foot: "Pendientes de comenzar",
+              color: "purple",
+            },
+            {
+              label: "Competiciones",
+              value: Object.keys(groups).length,
+              icon: Trophy,
+              foot: "Ligas en esta selección",
+              color: "amber",
+            },
+          ].map((m) => (
+            <Card key={m.label} className="metric-card">
+              <div className="flex items-center justify-between">
+                <span>{m.label}</span>
+                <span className={`metric-icon ${m.color}`}>
+                  <m.icon size={16} />
+                </span>
+              </div>
+              <strong>{m.value}</strong>
+              <small>{m.foot}</small>
+            </Card>
+          ))}
+        </div>
+      )}
       <div className="dashboard-grid">
         <section className="min-w-0">
           <div className="section-title">
@@ -445,12 +448,19 @@ export function Dashboard() {
                 <ErrorState message={games.error} retry={games.reload} />
               </div>
             ) : items.length === 0 ? (
-              <div className="pb-6 text-center">
-                <EmptyState />
-                <Link href="/competiciones" className="text-sm text-primary">
-                  Explorar historial y competiciones →
-                </Link>
-              </div>
+              <>
+                <div className="pb-6 text-center">
+                  <EmptyState />
+                  <Link href="/competiciones" className="text-sm text-primary">
+                    Explorar historial y competiciones →
+                  </Link>
+                </div>
+                {!search && !status && !country && !league && (
+                  <LatestStoredResults
+                    competitions={competitions.data?.items ?? []}
+                  />
+                )}
+              </>
             ) : (
               Object.entries(groups).map(
                 ([id, rows]) =>
@@ -520,12 +530,7 @@ export function Dashboard() {
           {featured ? (
             <Featured key={featured.id} game={featured} />
           ) : (
-            <Card className="p-6">
-              <EmptyState
-                title="Sin encuentro destacado"
-                message="Selecciona una jornada con partidos programados para explorar sus probabilidades."
-              />
-            </Card>
+            <FavoriteShortcuts demo={games.data?.demo ?? false} />
           )}
           <Card className="assistant-promo">
             <span className="assistant-icon">

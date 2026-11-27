@@ -18,6 +18,7 @@ test("perfil local sin credenciales muestra historial pendiente y catálogo vac�
   ).toHaveCount(0);
   const health = await page.request.get("http://127.0.0.1:8000/api/v1/health");
   expect((await health.json()).demo).toBe(false);
+  await page.getByText("Experimental", { exact: true }).click();
   await page
     .getByRole("link", { name: "Análisis de riesgo", exact: true })
     .click();

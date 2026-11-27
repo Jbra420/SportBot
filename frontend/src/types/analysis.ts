@@ -80,4 +80,5 @@ export const competitionAnalysisSchema = z.object({
 });
 export type CompetitionAnalysis = z.infer<typeof competitionAnalysisSchema>;
 export type TeamPerformance = z.infer<typeof teamPerformanceSchema>;
+export type Performance = z.infer<typeof performanceSchema>;
 export type Venue = "overall" | "home" | "away";

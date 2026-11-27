@@ -6,8 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ChartNoAxesCombined,
+  ChevronDown,
   ChevronRight,
-  CircleDot,
+  FlaskConical,
   History,
   LayoutDashboard,
   Layers3,
@@ -23,21 +24,27 @@ import { useApi } from "@/hooks/use-api";
 import { useCompactPreference } from "@/hooks/use-preferences";
 import { healthSchema } from "@/types/domain";
 
-const links = [
+const primaryLinks = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/enfrentamientos", label: "Analizar equipos", icon: ArrowLeftRight },
   { href: "/competiciones", label: "Competiciones", icon: Trophy },
-  { href: "/analisis", label: "Análisis de riesgo", icon: ChartNoAxesCombined },
-  { href: "/combinadas", label: "Combinadas", icon: Layers3 },
   { href: "/asistente", label: "Asistente", icon: MessageSquare },
   { href: "/historial", label: "Historial", icon: History },
 ];
+// Complementary modules with an experimental model: reachable, but kept apart
+// from the core sports analysis in the navigation.
+const experimentalLinks = [
+  { href: "/analisis", label: "Análisis de riesgo", icon: ChartNoAxesCombined },
+  { href: "/combinadas", label: "Combinadas", icon: Layers3 },
+];
+const links = [...primaryLinks, ...experimentalLinks];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [compact] = useCompactPreference();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const experimental = useRef<HTMLDetailsElement>(null);
   const health = useApi("/health", healthSchema);
   const current = links.find(
     (l) =>
@@ -50,6 +57,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.compact = String(compact);
   }, [compact]);
+  useEffect(() => {
+    function closeGroup(event: MouseEvent | KeyboardEvent) {
+      const group = experimental.current;
+      if (!group?.open) return;
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== "Escape") return;
+        group.open = false;
+        group.querySelector("summary")?.focus();
+      } else if (!group.contains(event.target as Node)) group.open = false;
+    }
+    document.addEventListener("click", closeGroup);
+    document.addEventListener("keydown", closeGroup);
+    return () => {
+      document.removeEventListener("click", closeGroup);
+      document.removeEventListener("keydown", closeGroup);
+    };
+  }, []);
   useEffect(() => {
     if (!open) return;
     function closeOnEscape(event: KeyboardEvent) {
@@ -130,7 +154,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           id="main-navigation"
         >
           <nav aria-label="Navegación principal">
-            {links.map((l) => (
+            {primaryLinks.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
@@ -147,35 +171,65 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 )}
               </Link>
             ))}
+            <details className="nav-group" ref={experimental}>
+              <summary
+                className={cn(
+                  "nav-link",
+                  experimentalLinks.some((l) => l.href === current?.href) &&
+                    "active",
+                )}
+              >
+                <FlaskConical size={16} />
+                Experimental
+                <ChevronDown size={14} className="nav-group-chevron" />
+              </summary>
+              <div className="nav-group-panel">
+                <p>Modelo experimental · validación insuficiente</p>
+                {experimentalLinks.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className={cn(
+                      "nav-link",
+                      current?.href === l.href && "active",
+                    )}
+                    aria-current={current?.href === l.href ? "page" : undefined}
+                    onClick={() => {
+                      setOpen(false);
+                      if (experimental.current)
+                        experimental.current.open = false;
+                    }}
+                  >
+                    <l.icon size={16} />
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+            </details>
           </nav>
-          <div className="sport-switch">
-            <Link href="/" className="sport-link">
-              <CircleDot size={14} />
-              Fútbol
-            </Link>
-            <Link href="/?sport=basketball" className="sport-link">
-              NBA<span className="soon-tag">Pronto</span>
-            </Link>
-          </div>
         </div>
       </header>
       <div className="main-shell">
         <main className="content" id="main-content" tabIndex={-1}>
-          {health.data && !health.data.demo && (
-            <div role="status" className="data-notice">
-              <ShieldCheck size={17} />
-              <p>
-                {health.data.data.message}
-                <span>
-                  Configuración API: liga {health.data.data.league} · temporada{" "}
-                  {health.data.data.season}.
-                </span>
-              </p>
-              <Link href="/configuracion">
-                Ver fuentes <ChevronRight size={13} />
-              </Link>
-            </div>
-          )}
+          {health.data &&
+            !health.data.demo &&
+            (pathname === "/" || health.data.data.stored_games === 0) && (
+              <div role="status" className="data-notice">
+                <ShieldCheck size={17} />
+                <p>
+                  {health.data.data.message}
+                  {health.data.external_services_enabled && (
+                    <span>
+                      Configuración API: liga {health.data.data.league} ·
+                      temporada {health.data.data.season}.
+                    </span>
+                  )}
+                </p>
+                <Link href="/configuracion">
+                  Ver fuentes <ChevronRight size={13} />
+                </Link>
+              </div>
+            )}
           {children}
         </main>
         <footer className="app-footer">

@@ -91,7 +91,7 @@ test("preferencias persistentes y módulo NBA reservado", async ({ page }) => {
   await expect(compact).toBeChecked();
   await page.getByRole("link", { name: "Dashboard", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-compact", "true");
-  await page.getByRole("link", { name: "NBA Pronto" }).click();
+  await page.getByRole("button", { name: /NBA/ }).click();
   await expect(
     page.getByRole("heading", { name: "NBA · Próximamente" }),
   ).toBeVisible();
