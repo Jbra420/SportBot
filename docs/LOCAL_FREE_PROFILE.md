@@ -7,7 +7,7 @@ Estado: 28 de octubre de 2026. El perfil local utiliza SQLite, el historial real
 Desde la raíz del proyecto, con las dependencias de README ya instaladas:
 
 ```bash
-cd "$HOME/Desktop/sportbot"
+cd "$HOME/Desktop/Proyectos personales/sportbot"
 python3 ops/run_local.py --check
 python3 ops/run_local.py
 ```

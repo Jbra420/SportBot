@@ -9,7 +9,7 @@ El modo predeterminado es **real**. Consulta las observaciones reales almacenada
 En esta Mac, con las dependencias ya instaladas:
 
 ```bash
-cd "$HOME/Desktop/sportbot"
+cd "$HOME/Desktop/Proyectos personales/sportbot"
 python3 ops/run_local.py --check
 python3 ops/run_local.py
 ```
@@ -23,7 +23,7 @@ Abre [SportBot](http://localhost:3000). Ctrl+C cierra ambos servicios. El lanzad
 Requisitos: Python >=3.12, Node >=20.9, npm y uv. Versiones y dependencias exactas en los lockfiles; no hay dependencias nuevas en esta evolución. Desde dos terminales:
 
 ```bash
-cd "$HOME/Desktop/sportbot/backend"
+cd "$HOME/Desktop/Proyectos personales/sportbot/backend"
 UV_CACHE_DIR=../.uv-cache uv sync --frozen --python /opt/homebrew/bin/python3.12
 # Solo si no existe un .env propio:
 cp -n .env.example .env
@@ -31,7 +31,7 @@ cp -n .env.example .env
 ```
 
 ```bash
-cd "$HOME/Desktop/sportbot/frontend"
+cd "$HOME/Desktop/Proyectos personales/sportbot/frontend"
 npm ci
 cp -n .env.example .env.local
 npm run dev
@@ -46,7 +46,7 @@ Ya se incorporó un historial real verificable: **Premier League 2024/25, 380 en
 Para reproducir la importación explícita, con `DATA_PROVIDER_MODE=live`:
 
 ```bash
-cd "$HOME/Desktop/sportbot/backend"
+cd "$HOME/Desktop/Proyectos personales/sportbot/backend"
 .venv/bin/python -m app.jobs.import_openfootball
 ```
 
@@ -55,7 +55,7 @@ No necesita clave ni realiza peticiones de red: verifica el dataset fijado que a
 Opcional para una conexión futura, fuera del perfil sin servicios externos: habilita `EXTERNAL_SERVICES_ENABLED=true` y configura localmente `API_FOOTBALL_KEY`, `DATA_PROVIDER_MODE=live`, `FOOTBALL_LEAGUE_ID` y `FOOTBALL_SEASON`. No compartas secretos por chat. El ejemplo selecciona **Premier League, ID 39, temporada 2024/25**, como alcance histórico inicial; no representa calendario vigente. Debe verificarse su acceso con la cuenta. Para próximos encuentros necesitarás una temporada vigente admitida por el plan.
 
 ```bash
-cd "$HOME/Desktop/sportbot/backend"
+cd "$HOME/Desktop/Proyectos personales/sportbot/backend"
 .venv/bin/python -m app.jobs.runner league
 .venv/bin/python -m app.jobs.runner fixtures --date 2026-10-27
 .venv/bin/python -m app.jobs.runner predictions
@@ -114,10 +114,10 @@ supabase/migrations/ docs/ ops/
 ```
 
 ```bash
-cd "$HOME/Desktop/sportbot/backend"
+cd "$HOME/Desktop/Proyectos personales/sportbot/backend"
 .venv/bin/pytest -q
 .venv/bin/ruff check app tests
-cd "$HOME/Desktop/sportbot/frontend"
+cd "$HOME/Desktop/Proyectos personales/sportbot/frontend"
 npm run test
 npm run typecheck
 npm run lint
