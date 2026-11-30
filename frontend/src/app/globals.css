@@ -2590,3 +2590,78 @@ html[data-compact="true"] .game-row {
     transition: none;
   }
 }
+
+/* On-demand refresh summary (football-data.org) */
+.refresh-summary {
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+}
+.refresh-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.refresh-summary-head h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.refresh-summary-head span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.refresh-summary > ul {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.refresh-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+.refresh-row svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.refresh-row.updated svg {
+  color: var(--success);
+}
+.refresh-row.unlinked svg,
+.refresh-row.skipped svg,
+.refresh-row.error svg {
+  color: var(--warning);
+}
+.refresh-row strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.refresh-row p {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.refresh-summary details {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.refresh-summary summary {
+  cursor: pointer;
+  color: var(--warning);
+}
+.refresh-skipped {
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: disc;
+  line-height: 1.7;
+}

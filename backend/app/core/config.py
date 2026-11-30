@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     football_season: int = Field(default=2024, ge=2000, le=2100)
     admin_token: SecretStr = SecretStr("")
     api_daily_budget: int = Field(default=80, gt=0)
+    # football-data.org: separate, explicit opt-in. It is the only provider this flag
+    # enables; EXTERNAL_SERVICES_ENABLED keeps governing API-Football and OpenAI.
+    football_data_enabled: bool = False
+    football_data_token: SecretStr = SecretStr("")
+    football_data_daily_budget: int = Field(default=200, gt=0, le=10000)
+    football_data_cache_hours: int = Field(default=6, ge=1, le=72)
     chat_requests_per_hour: int = Field(default=10, gt=0)
     chat_daily_token_budget: int = Field(default=100000, gt=0)
     chat_max_tool_calls: int = Field(default=6, ge=1, le=12)

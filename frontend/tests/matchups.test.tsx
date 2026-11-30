@@ -29,6 +29,15 @@ const catalog = {
   updated_at: game.source.updated_at,
   demo: true,
 };
+const providerOff = {
+  provider: "football-data",
+  available: false,
+  message: "football-data.org no está activado (FOOTBALL_DATA_ENABLED=false)",
+  linked_teams: 0,
+  daily_budget: 200,
+  used_today: 0,
+  cache_hours: 6,
+};
 async function selectTeams() {
   fireEvent.change(await screen.findByLabelText("Equipo local"), {
     target: { value: game.home.id },
@@ -115,6 +124,7 @@ it("conserva la selección y permite reintentar tras un error", async () => {
     "fetch",
     vi.fn(async (url: string) => {
       if (url.endsWith("/teams")) return response(catalog);
+      if (url.includes("/providers/")) return response(providerOff);
       if (first) {
         first = false;
         return response(
@@ -301,4 +311,90 @@ it("respeta el límite de 20 parejas sin eliminar favoritos anteriores", async (
   fireEvent.click(screen.getByRole("button", { name: "Guardar pareja" }));
   expect(screen.getByRole("alert")).toHaveTextContent("hasta 20 parejas");
   expect(localStorage.getItem(key)).toBe(original);
+});
+
+it("actualiza la forma bajo demanda, resume la fuente y vuelve a analizar", async () => {
+  const realCatalog = { ...catalog, demo: false };
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? "GET"} ${url.split("/api/v1")[1]}`);
+      if (url.endsWith("/teams")) return response(realCatalog);
+      if (url.includes("/providers/"))
+        return response({ ...providerOff, available: true, message: "activo" });
+      if (url.endsWith("/matchups/refresh"))
+        return response({
+          provider: "football-data",
+          teams: [
+            {
+              team_id: game.home.id,
+              name: game.home.name,
+              status: "updated",
+              message: "Partidos recientes y próximos actualizados",
+              observed_at: game.source.updated_at,
+              games_saved: 4,
+              already_stored: 1,
+              skipped: ["Rival X: existe en tu catálogo sin correspondencia"],
+            },
+            {
+              team_id: game.away.id,
+              name: game.away.name,
+              status: "unlinked",
+              message: "Sin correspondencia verificada con football-data.org",
+              observed_at: null,
+              games_saved: 0,
+              already_stored: 0,
+              skipped: [],
+            },
+          ],
+          head_to_head: {
+            status: "skipped",
+            message: "Los duelos directos requieren ambos equipos vinculados",
+            observed_at: null,
+            games_saved: 0,
+            already_stored: 0,
+          },
+          requests_used: 1,
+          daily_budget: 200,
+          cache_hours: 6,
+          finished_at: game.source.updated_at,
+        });
+      return response({ ...matchupFixture, demo: false });
+    }),
+  );
+  render(<Matchups />);
+  await selectTeams();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Actualizar forma" }),
+  );
+  const summary = await screen.findByTestId("refresh-summary");
+  expect(summary).toHaveTextContent("4 encuentros guardados o actualizados");
+  expect(summary).toHaveTextContent("Sin correspondencia verificada");
+  expect(summary).toHaveTextContent("1 avisos de correspondencia o datos");
+  expect(await screen.findByTestId("matchup-report")).toBeVisible();
+  expect(calls).toContain("POST /matchups/refresh");
+  expect(calls.indexOf("POST /matchups/refresh")).toBeLessThan(
+    calls.indexOf("POST /matchups/analyze"),
+  );
+});
+
+it("explica cuando la actualización en línea está desactivada", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      response(
+        url.endsWith("/teams")
+          ? { ...catalog, demo: false }
+          : url.includes("/providers/")
+            ? providerOff
+            : matchupFixture,
+      ),
+    ),
+  );
+  render(<Matchups />);
+  expect(
+    await screen.findByText(/Actualización en línea desactivada/),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Actualizar forma" })).toBeNull();
 });

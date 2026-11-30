@@ -10,6 +10,8 @@ from pydantic import BaseModel
 from app.ai.chat import respond
 from app.core.errors import DomainError
 from app.jobs.runner import run_job
+from app.providers.football_data import PROVIDER as FOOTBALL_DATA
+from app.providers.football_data import FootballData
 from app.repositories.risk import get_report, save_reports
 from app.schemas.analysis import CompetitionAnalysis
 from app.schemas.chat import ChatInput, ChatOutput
@@ -25,11 +27,13 @@ from app.schemas.domain import (
 )
 from app.schemas.explorer import ExplorerFilters, ExplorerReport
 from app.schemas.matchup import MatchupInput, MatchupReport, MatchupTeams
+from app.schemas.refresh import ProviderStatus, RefreshReport
 from app.schemas.risk import RiskComparison, RiskInput, RiskReport
 from app.services.accumulators import analyze_accumulator
 from app.services.analysis import analyze_competition
 from app.services.explorer import explore_competition
 from app.services.matchup import analyze_matchup, matchup_teams
+from app.services.refresh import refresh_matchup
 from app.services.risk import analyze_risk, compare_risks
 
 router = APIRouter(prefix="/api/v1")
@@ -153,6 +157,25 @@ def matchup_catalog(svc=Depends(service)):
 @router.post("/matchups/analyze", response_model=MatchupReport)
 def matchup_analysis(data: MatchupInput, svc=Depends(service)):
     return analyze_matchup(svc, data)
+
+
+@router.post("/matchups/refresh", response_model=RefreshReport)
+async def matchup_refresh(data: MatchupInput, svc=Depends(service)):
+    return await refresh_matchup(svc, data)
+
+
+@router.get("/providers/football-data", response_model=ProviderStatus)
+def football_data_status(svc=Depends(service)):
+    settings = svc.settings
+    reason = FootballData.availability(settings)
+    return ProviderStatus(
+        available=reason is None,
+        message=reason or "football-data.org activo: actualización bajo demanda con caché",
+        linked_teams=svc.store.linked_count(FOOTBALL_DATA, "team"),
+        daily_budget=settings.football_data_daily_budget,
+        used_today=svc.store.budget_used(f"{FOOTBALL_DATA}:{datetime.now(UTC).date()}"),
+        cache_hours=settings.football_data_cache_hours,
+    )
 
 
 @router.get("/competitions/{id}/explorer", response_model=ExplorerReport)

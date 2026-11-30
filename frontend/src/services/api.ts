@@ -10,7 +10,7 @@ export async function api<T>(
   const controller = new AbortController();
   const timer = setTimeout(
     () => controller.abort(),
-    path === "/chat" ? 120000 : 15000,
+    path === "/chat" ? 120000 : path === "/matchups/refresh" ? 90000 : 15000,
   );
   try {
     const response = await fetch(`${API_BASE}${path}`, {

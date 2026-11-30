@@ -83,6 +83,44 @@ class Store:
                     )
                 )
 
+    def external_id_for(self, provider: str, kind: str, entity_id: UUID) -> str | None:
+        """Reverse lookup of a verified link: canonical entity -> provider ID."""
+        with self.sessions() as db:
+            return db.scalar(
+                select(ExternalID.external_id).where(
+                    ExternalID.provider == provider,
+                    ExternalID.kind == kind,
+                    ExternalID.entity_id == str(entity_id),
+                )
+            )
+
+    def linked_entity(self, provider: str, kind: str, external_id: str | int) -> UUID | None:
+        """Existing link only; unlike canonical_id it never creates an identity."""
+        with self.sessions() as db:
+            found = db.scalar(
+                select(ExternalID.entity_id).where(
+                    ExternalID.provider == provider,
+                    ExternalID.kind == kind,
+                    ExternalID.external_id == str(external_id),
+                )
+            )
+            return UUID(found) if found else None
+
+    def game_between_on(self, home_id: UUID, away_id: UUID, day) -> Game | None:
+        """A stored real game with the same verified teams and calendar day, any source."""
+        start = datetime.combine(day, datetime.min.time(), tzinfo=UTC)
+        with self.sessions() as db:
+            row = db.scalar(
+                select(GameRecord).where(
+                    GameRecord.provider != "demo",
+                    GameRecord.home_id == str(home_id),
+                    GameRecord.away_id == str(away_id),
+                    GameRecord.starts_at >= start - timedelta(hours=14),
+                    GameRecord.starts_at < start + timedelta(hours=38),
+                )
+            )
+            return Game.model_validate(row.payload) if row else None
+
     def canonical_id(self, provider: str, kind: str, external_id: str | int) -> UUID:
         with self.sessions.begin() as db:
             found = db.scalar(
@@ -488,6 +526,19 @@ class Store:
             )
             if changed.rowcount != 1:
                 raise DomainError("Presupuesto de solicitudes agotado", 429, "budget_exhausted")
+
+    def budget_used(self, key: str) -> int:
+        with self.sessions() as db:
+            row = db.get(Budget, key)
+            return row.used if row else 0
+
+    def linked_count(self, provider: str, kind: str) -> int:
+        with self.sessions() as db:
+            return db.scalar(
+                select(func.count())
+                .select_from(ExternalID)
+                .where(ExternalID.provider == provider, ExternalID.kind == kind)
+            )
 
     def start_sync(self, kind: str) -> str:
         with self.sessions.begin() as db:

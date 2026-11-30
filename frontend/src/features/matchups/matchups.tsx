@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Search } from "lucide-react";
+import { ArrowLeftRight, RefreshCw, Search } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import { api } from "@/services/api";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,12 @@ import { MatchupAnalysisReport } from "./matchup-report";
 import { FocusGeometry } from "@/components/focus-geometry";
 import { TeamBadge } from "@/components/game-card";
 import { MatchupFavorites } from "./matchup-favorites";
+import { RefreshSummary } from "./refresh-summary";
+import {
+  providerStatusSchema,
+  refreshReportSchema,
+  type RefreshReport,
+} from "@/types/refresh";
 
 export function Matchups() {
   const params = useSearchParams(),
@@ -32,6 +38,10 @@ export function Matchups() {
   const [report, setReport] = useState<MatchupReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const provider = useApi("/providers/football-data", providerStatusSchema);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshed, setRefreshed] = useState<RefreshReport | null>(null);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
   const revision = useRef(0);
   useEffect(
     () => () => {
@@ -44,6 +54,8 @@ export function Matchups() {
     setBusy(false);
     setError(null);
     setReport(null);
+    setRefreshed(null);
+    setRefreshError(null);
   }
   const choices = catalog.data?.items ?? [];
   const valid =
@@ -51,7 +63,32 @@ export function Matchups() {
       .success &&
     choices.some((t) => t.id === home) &&
     choices.some((t) => t.id === away);
-  async function analyze() {
+  async function refresh() {
+    if (!valid || busy || refreshing) return;
+    const current = ++revision.current;
+    setRefreshing(true);
+    setRefreshError(null);
+    setRefreshed(null);
+    try {
+      const result = await api("/matchups/refresh", refreshReportSchema, {
+        method: "POST",
+        body: JSON.stringify({ home_team: home, away_team: away }),
+      });
+      if (current !== revision.current) return;
+      setRefreshed(result);
+      provider.reload();
+      setRefreshing(false);
+      await analyze(true);
+    } catch (e) {
+      if (current === revision.current)
+        setRefreshError(
+          e instanceof Error ? e.message : "No se pudo actualizar la forma.",
+        );
+    } finally {
+      if (current === revision.current) setRefreshing(false);
+    }
+  }
+  async function analyze(keepRefresh = false) {
     if (!valid || busy) return;
     const selection = matchupInputSchema.parse({
       home_team: home,
@@ -61,6 +98,7 @@ export function Matchups() {
     setBusy(true);
     setError(null);
     setReport(null);
+    if (!keepRefresh) setRefreshed(null);
     router.replace(`/enfrentamientos?${new URLSearchParams({ home, away })}`, {
       scroll: false,
     });
@@ -227,11 +265,41 @@ export function Matchups() {
                 <Search size={16} />
                 {busy ? "Analizando datos…" : "Analizar enfrentamiento"}
               </Button>
+              {provider.data?.available && !catalog.data?.demo && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full md:w-auto"
+                  disabled={!valid || busy || refreshing}
+                  onClick={() => void refresh()}
+                >
+                  <RefreshCw
+                    size={16}
+                    className={refreshing ? "animate-spin" : undefined}
+                  />
+                  {refreshing ? "Actualizando forma…" : "Actualizar forma"}
+                </Button>
+              )}
               <span className="text-xs text-muted">
                 Historial completo · duelos directos · últimos 5 · fuentes y
                 ausencias
               </span>
             </div>
+            {provider.data &&
+              !provider.data.available &&
+              !catalog.data?.demo && (
+                <p className="mt-3 text-xs text-muted">
+                  Actualización en línea desactivada: {provider.data.message}.
+                  Se analiza solo lo almacenado.
+                </p>
+              )}
+            {provider.data?.available && (
+              <p className="mt-3 text-xs text-muted">
+                Actualizar consulta football-data.org (hasta 3 solicitudes,
+                caché de {provider.data.cache_hours} h) · hoy{" "}
+                {provider.data.used_today}/{provider.data.daily_budget}.
+              </p>
+            )}
           </form>
         )}
       </Card>
@@ -253,6 +321,16 @@ export function Matchups() {
           }}
         />
       )}
+      {refreshing && (
+        <p role="status" className="mb-4 text-sm text-muted">
+          Consultando los últimos partidos de ambos equipos y sus duelos
+          directos…
+        </p>
+      )}
+      {refreshError && (
+        <ErrorState message={refreshError} retry={() => void refresh()} />
+      )}
+      {refreshed && <RefreshSummary report={refreshed} />}
       {busy && <Loading />}
       {error && <ErrorState message={error} retry={() => void analyze()} />}
       {report && <MatchupAnalysisReport report={report} />}

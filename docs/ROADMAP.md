@@ -15,6 +15,10 @@ SportBot es una plataforma local de análisis deportivo. La etapa actual funcion
 | Seguridad | Espacio único loopback, secretos servidor y bloqueo de producción | Auth/JWT solo antes de exponer o compartir entre usuarios |
 | Conservación | Respaldo previo y comparación de todas las filas originales; commits locales | Copia externa al disco y ejercicio de restauración |
 
+## Fase 1 de forma actual (30 de noviembre de 2026)
+
+Adaptador football-data.org implementado y probado con transporte simulado: actualización bajo demanda por pareja, vínculo de equipos revisado, caché, ventana de 10/minuto, tope diario, deduplicación con el historial CC0 y resumen en la interfaz. Falta validar con un token real. Siguen la pasarela Gemini (fase 2) y la lectura del partido con citas (fase 3). Ver FOOTBALL_DATA.md.
+
 ## Siguiente tarea y motivo
 
 **Actualizar una sola competición desde una fuente gratuita verificable.** El explorador ya permite investigar; el límite principal es la antigüedad y cobertura de los datos, no la capacidad de redactar respuestas. La importación de 2024/25 no aporta calendario actual ni evidencia prospectiva.
