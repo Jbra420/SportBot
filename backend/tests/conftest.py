@@ -15,6 +15,7 @@ from app.services.sports import SportsService
 def service(tmp_path_factory):
     directory = tmp_path_factory.mktemp("sportbot")
     settings = Settings(
+        _env_file=None,  # never depend on the developer's backend/.env
         app_env="test",
         data_provider_mode="demo",
         database_url=f"sqlite:///{directory}/test.db",

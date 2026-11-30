@@ -15,6 +15,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def configured_assistant() -> str:
+    """ASSISTANT_MODE chosen in backend/.env (environment wins), without loading secrets."""
+    if os.environ.get("ASSISTANT_MODE"):
+        return os.environ["ASSISTANT_MODE"].strip().lower()
+    try:
+        lines = (ROOT / "backend/.env").read_text().splitlines()
+    except OSError:
+        return "local"
+    for line in lines:
+        key, _, value = line.partition("=")
+        if key.strip() == "ASSISTANT_MODE":
+            return value.strip().strip("'\"").lower()
+    return "local"
+
+
 def stop(process):
     if process.poll() is not None:
         return
@@ -60,7 +75,7 @@ def main():
                     "ready": all(checks.values()),
                     "checks": checks,
                     "external_services_enabled": False,
-                    "assistant_mode": "local",
+                    "assistant_mode": "gemini" if configured_assistant() == "gemini" else "local",
                 },
                 indent=2,
             )
@@ -85,7 +100,8 @@ def main():
     env = {
         **os.environ,
         "EXTERNAL_SERVICES_ENABLED": "false",
-        "ASSISTANT_MODE": "local",
+        # Gemini is an explicit opt-in with its own quota; anything else stays local.
+        "ASSISTANT_MODE": "gemini" if configured_assistant() == "gemini" else "local",
         "APP_ENV": "development",
         "DATA_PROVIDER_MODE": "live",
         "FRONTEND_ORIGIN": "http://localhost:3000",

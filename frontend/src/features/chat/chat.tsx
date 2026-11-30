@@ -165,7 +165,7 @@ export function Chat() {
             </div>
           </div>
         )}
-        {!configured && (
+        {health.data && !configured && (
           <div className="configuration-notice">
             <Sparkles size={19} />
             <div>

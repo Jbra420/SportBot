@@ -282,3 +282,19 @@ def test_linking_stores_only_provider_crests(setup):
     games = svc.store.team_games(False, [teams["Arsenal FC"].id])
     arsenal = {(g.home if g.home.name == "Arsenal FC" else g.away).crest for g in games}
     assert arsenal == {"https://crests.football-data.org/57.png"}
+
+
+def test_import_team_picks_one_unambiguous_team():
+    from app.jobs.import_team import pick
+
+    teams = [
+        {"id": 610, "name": "Galatasaray SK"},
+        {"id": 65, "name": "Manchester City FC"},
+        {"id": 66, "name": "Manchester United FC"},
+    ]
+    assert pick(teams, "galatasaray")["id"] == 610
+    assert pick(teams, "Manchester City")["id"] == 65
+    with pytest.raises(DomainError, match="un solo equipo"):
+        pick(teams, "Manchester")
+    with pytest.raises(DomainError, match="ninguno"):
+        pick(teams, "Besiktas")

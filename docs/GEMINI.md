@@ -75,7 +75,7 @@ Los motivos de descarte se muestran en la propia tarjeta.
 
 ## Fase 5: asistente conversacional
 
-Actívalo con `ASSISTANT_MODE=gemini` en `backend/.env`, además de `GEMINI_ENABLED` y la clave.
+Actívalo con `ASSISTANT_MODE=gemini` en `backend/.env`, además de `GEMINI_ENABLED` y la clave. El lanzador `ops/run_local.py` respeta `gemini` (activación explícita con cupo propio); cualquier otro modo queda en local.
 
 **Cómo responde:** Gemini decide qué herramientas de solo lectura consultar y redacta la respuesta solo con esos datos. Las herramientas son pocas y enfocadas, porque cada esquema cuesta tokens en cada solicitud:
 

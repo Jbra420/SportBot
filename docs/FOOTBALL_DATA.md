@@ -29,6 +29,17 @@ Objetivo: que **Analizar equipos** use los últimos cinco partidos reales de cad
 
    `--season 2024` ayuda con equipos de la temporada importada que hoy están en otra categoría. Si el plan gratuito no permite temporadas pasadas, devolverá un error claro.
 
+## Añadir un equipo de otra liga
+
+Si el equipo juega una competición incluida en tu plan (por ejemplo, la Champions), se añade con:
+
+```bash
+cd "$HOME/Desktop/Proyectos personales/sportbot/backend"
+.venv/bin/python -m app.jobs.import_team Galatasaray --competition CL
+```
+
+Usa como máximo 2 solicitudes (lista de la competición y partidos del equipo), guarda el escudo y aplica las mismas reglas que **Actualizar forma**. El plan gratuito solo devuelve los partidos de las competiciones que incluye, sin ligas como la Süper Lig, y no permite temporadas pasadas.
+
 ## Uso
 
 En **Analizar equipos** elige local y visitante y pulsa **Actualizar forma**. El backend hace lo siguiente:
