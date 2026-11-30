@@ -14,6 +14,7 @@ import { healthSchema } from "@/types/domain";
 import { API_BASE } from "@/services/api";
 import { formatDate } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
+import { ExternalServicesCard } from "@/components/ai-quota";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Loading } from "@/components/states";
 const syncSchema = z.object({
@@ -205,6 +206,7 @@ export function Settings() {
             almacenan por separado.
           </p>
         </Card>
+        <ExternalServicesCard />
       </div>
       <Card className="mt-5 overflow-hidden">
         <h2 className="flex items-center gap-2 p-5 font-semibold">

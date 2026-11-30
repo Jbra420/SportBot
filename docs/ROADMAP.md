@@ -19,6 +19,10 @@ SportBot es una plataforma local de análisis deportivo. La etapa actual funcion
 
 Adaptador football-data.org implementado y probado con transporte simulado: actualización bajo demanda por pareja, vínculo de equipos revisado, caché, ventana de 10/minuto, tope diario, deduplicación con el historial CC0 y resumen en la interfaz. Falta validar con un token real. Siguen la pasarela Gemini (fase 2) y la lectura del partido con citas (fase 3). Ver FOOTBALL_DATA.md.
 
+## Fase 2: pasarela Gemini (30 de noviembre de 2026)
+
+Pasarela backend con interruptor, tope diario atómico por fecha del Pacífico, ventana por minuto, tope de tokens, detección de cuota agotada, caché, JSON con esquema y validación Pydantic, estado en `/ai/status` y medidor en la interfaz. Probada con transporte simulado; falta la comprobación real con `app.jobs.gemini_check`. Siguiente: fase 3, lectura del partido con citas. Ver GEMINI.md.
+
 ## Siguiente tarea y motivo
 
 **Actualizar una sola competición desde una fuente gratuita verificable.** El explorador ya permite investigar; el límite principal es la antigüedad y cobertura de los datos, no la capacidad de redactar respuestas. La importación de 2024/25 no aporta calendario actual ni evidencia prospectiva.

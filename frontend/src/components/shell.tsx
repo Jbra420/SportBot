@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AIQuotaBadge } from "@/components/ai-quota";
 import { useApi } from "@/hooks/use-api";
 import { useCompactPreference } from "@/hooks/use-preferences";
 import { healthSchema } from "@/types/domain";
@@ -125,6 +126,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <strong>{title}</strong>
           </div>
           <div className="header-actions">
+            <AIQuotaBadge />
             <Link href="/configuracion" className="connection-status">
               <span className={cn("connection-dot", health.data && "ready")} />
               {connection}

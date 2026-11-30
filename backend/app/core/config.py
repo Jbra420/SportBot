@@ -31,6 +31,18 @@ class Settings(BaseSettings):
     football_data_token: SecretStr = SecretStr("")
     football_data_daily_budget: int = Field(default=200, gt=0, le=10000)
     football_data_cache_hours: int = Field(default=6, ge=1, le=72)
+    # Gemini (Google AI Studio, free tier). Explicit opt-in; only public sports data is
+    # sent because free-tier content may be used to improve Google products.
+    gemini_enabled: bool = False
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_thinking_level: Literal["", "MINIMAL", "LOW", "MEDIUM", "HIGH"] = ""
+    # Keep these below the limits AI Studio shows for your project.
+    gemini_daily_requests: int = Field(default=15, ge=1, le=10000)
+    gemini_requests_per_minute: int = Field(default=4, ge=1, le=1000)
+    gemini_daily_tokens: int = Field(default=200000, ge=1000)
+    gemini_max_output_tokens: int = Field(default=1024, ge=64, le=8192)
+    gemini_cache_hours: int = Field(default=24, ge=1, le=168)
     chat_requests_per_hour: int = Field(default=10, gt=0)
     chat_daily_token_budget: int = Field(default=100000, gt=0)
     chat_max_tool_calls: int = Field(default=6, ge=1, le=12)

@@ -83,6 +83,10 @@ Incluye lectura explicable con evidencia, comparación visual de goles por parti
 
 Con `FOOTBALL_DATA_ENABLED=true` y un token gratuito de football-data.org, **Analizar equipos** muestra **Actualizar forma**: trae los últimos partidos de cada equipo y sus duelos directos (máximo 3 solicitudes, caché de 6 h, tope diario propio) y vuelve a analizar. Los equipos deben vincularse antes con revisión explícita. Sin token, todo sigue funcionando con lo almacenado. [Activación, límites y reglas](docs/FOOTBALL_DATA.md).
 
+## Gemini con cupo controlado
+
+Opcional y desactivado por defecto. Con `GEMINI_ENABLED=true` y una clave gratuita de Google AI Studio, el backend dispone de una pasarela con tope diario y por minuto, caché, salida JSON validada y medidor de cupo en la cabecera. Solo envía datos deportivos públicos. [Activación, modelo y protecciones](docs/GEMINI.md).
+
 ## Explorador deportivo
 
 En la vista de competición elige equipo, goles a favor/recibidos/totales, últimos 5/10/20 o temporada, localía y umbral. Las barras abren encuentros reales; el backend calcula los indicadores de esa muestra y separa el resumen de temporada. Puedes comparar otro equipo, conservar filtros en la URL, guardar capturas locales, exportar JSON/Markdown y explicar la muestra con el asistente. Se muestran denominadores y ausencias; frecuencia histórica no equivale a probabilidad futura.

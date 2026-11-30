@@ -39,3 +39,19 @@ export const providerStatusSchema = z.object({
 
 export type RefreshReport = z.infer<typeof refreshReportSchema>;
 export type ProviderStatus = z.infer<typeof providerStatusSchema>;
+
+export const aiStatusSchema = z.object({
+  provider: z.literal("gemini"),
+  available: z.boolean(),
+  message: z.string(),
+  model: z.string(),
+  day: z.string(),
+  requests_used: z.number().int(),
+  requests_limit: z.number().int(),
+  requests_per_minute: z.number().int(),
+  tokens_used: z.number().int(),
+  tokens_limit: z.number().int(),
+  remote_exhausted: z.boolean(),
+  resets_at: z.string(),
+});
+export type AIStatus = z.infer<typeof aiStatusSchema>;

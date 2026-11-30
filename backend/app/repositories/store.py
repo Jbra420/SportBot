@@ -527,6 +527,18 @@ class Store:
             if changed.rowcount != 1:
                 raise DomainError("Presupuesto de solicitudes agotado", 429, "budget_exhausted")
 
+    def add_usage(self, key: str, amount: int):
+        """Unconditional atomic increment, for usage only known after a call (tokens)."""
+        with self.sessions.begin() as db:
+            if db.get(Budget, key) is None:
+                try:
+                    with db.begin_nested():
+                        db.add(Budget(key=key, used=0))
+                        db.flush()
+                except IntegrityError:
+                    pass
+            db.execute(update(Budget).where(Budget.key == key).values(used=Budget.used + amount))
+
     def budget_used(self, key: str) -> int:
         with self.sessions() as db:
             row = db.get(Budget, key)

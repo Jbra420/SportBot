@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request
 from pydantic import BaseModel
 
 from app.ai.chat import respond
+from app.ai.gemini import GeminiGateway
 from app.core.errors import DomainError
 from app.jobs.runner import run_job
 from app.providers.football_data import PROVIDER as FOOTBALL_DATA
@@ -27,7 +28,7 @@ from app.schemas.domain import (
 )
 from app.schemas.explorer import ExplorerFilters, ExplorerReport
 from app.schemas.matchup import MatchupInput, MatchupReport, MatchupTeams
-from app.schemas.refresh import ProviderStatus, RefreshReport
+from app.schemas.refresh import AIStatus, ProviderStatus, RefreshReport
 from app.schemas.risk import RiskComparison, RiskInput, RiskReport
 from app.services.accumulators import analyze_accumulator
 from app.services.analysis import analyze_competition
@@ -175,6 +176,38 @@ def football_data_status(svc=Depends(service)):
         daily_budget=settings.football_data_daily_budget,
         used_today=svc.store.budget_used(f"{FOOTBALL_DATA}:{datetime.now(UTC).date()}"),
         cache_hours=settings.football_data_cache_hours,
+    )
+
+
+@router.get("/ai/status", response_model=AIStatus)
+async def ai_status(svc=Depends(service)):
+    settings = svc.settings
+    reason = GeminiGateway.availability(settings)
+    gateway = GeminiGateway(settings, svc.store)
+    try:
+        usage = gateway.usage()
+    finally:
+        await gateway.close()
+    exhausted = (
+        usage["remote_exhausted"] or usage["requests_used"] >= settings.gemini_daily_requests
+    )
+    return AIStatus(
+        available=reason is None and not exhausted,
+        message=reason
+        or (
+            "Cupo diario agotado; se reanuda a medianoche (Pacífico)"
+            if exhausted
+            else "Gemini activo"
+        ),
+        model=settings.gemini_model,
+        day=usage["day"],
+        requests_used=usage["requests_used"],
+        requests_limit=settings.gemini_daily_requests,
+        requests_per_minute=settings.gemini_requests_per_minute,
+        tokens_used=usage["tokens_used"],
+        tokens_limit=settings.gemini_daily_tokens,
+        remote_exhausted=usage["remote_exhausted"],
+        resets_at=usage["resets_at"],
     )
 
 

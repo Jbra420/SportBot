@@ -43,3 +43,18 @@ class ProviderStatus(StrictModel):
     daily_budget: int
     used_today: int
     cache_hours: int
+
+
+class AIStatus(StrictModel):
+    provider: Literal["gemini"] = "gemini"
+    available: bool
+    message: str
+    model: str
+    day: str
+    requests_used: int
+    requests_limit: int
+    requests_per_minute: int
+    tokens_used: int
+    tokens_limit: int
+    remote_exhausted: bool
+    resets_at: AwareDatetime

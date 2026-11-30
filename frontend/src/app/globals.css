@@ -2665,3 +2665,37 @@ html[data-compact="true"] .game-row {
   list-style: disc;
   line-height: 1.7;
 }
+
+/* Daily AI quota (header badge and settings meter) */
+.ai-quota {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.ai-quota.low {
+  color: var(--warning);
+}
+.ai-quota.empty {
+  color: var(--danger);
+}
+.quota-meter {
+  margin-top: 8px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+.quota-meter span {
+  display: block;
+  height: 100%;
+  background: var(--chart-blue);
+  border-radius: 5px;
+}
