@@ -7,6 +7,7 @@ duplicated or overwritten.
 """
 
 import re
+import unicodedata
 from datetime import UTC, datetime, timedelta
 
 from app.core.errors import DomainError
@@ -19,9 +20,12 @@ LOOKAHEAD_DAYS = 60
 
 
 def normalize(name: str) -> str:
-    text = name.casefold().replace("&", " and ")
+    # Accent-insensitive (Fenerbahçe = Fenerbahce, Beşiktaş = Besiktas, ı = i).
+    text = unicodedata.normalize("NFKD", name.replace("ı", "i").replace("İ", "I"))
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = text.casefold().replace("&", " and ")
     text = re.sub(r"[^a-z0-9 ]+", " ", text)
-    words = [w for w in text.split() if w not in {"fc", "afc", "cf", "sc"}]
+    words = [w for w in text.split() if w not in {"fc", "afc", "cf", "sc", "sk", "jk"}]
     return " ".join(words)
 
 

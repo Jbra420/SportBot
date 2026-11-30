@@ -40,3 +40,11 @@ Resultados exactos y capturas en VERIFICATION.md. Se prueba el dataset real fija
 Bloqueos externos: falta API_FOOTBALL_KEY para verificar plan/temporada/cobertura y calendario actualizado; falta configurar y validar OpenAI; Supabase/Auth remotos siguen pendientes. No se han contratado servicios, activado scheduler, hecho push ni desplegado.
 
 Siguiente paso: conectar una única liga y temporada admitida por API-Football, contrastar identidades/fechas/resultados, confirmar reimportación idempotente y sincronizar encuentros próximos. Después, acumular predicciones publicadas antes del inicio y evaluar resultados prospectivos por versión. Ese orden aporta evidencia medible antes de mejorar o ampliar modelos.
+
+
+## Süper Lig 2025/26 (dataset parcial, 30 de noviembre de 2026)
+
+- **Fuente:** `openfootball/football.json`, archivo `2025-26/tr.1.json`, commit `0d15b452ab561042631ae2f9f94ea7a5eaa0ef4a` (29 de mayo de 2026), CC0-1.0. El blob de git (`538e940…`) coincide con el publicado por GitHub. SHA-256 en `backend/data/openfootball/tr-2025-26/manifest.json`.
+- **Cobertura:** 306 partidos y 18 equipos con calendario íntegro (34 por equipo). Solo **90** tienen marcador estándar `{"ft": [l, v]}`, hasta noviembre de 2025. Otros 9 traen una lista `[0, 0]` en formato no estándar y 207 no tienen marcador: ninguno de esos 216 se importa ni se rellena. El manifiesto exige exactamente 90 resultados verificables.
+- **Identidades:** Galatasaray (football-data 610) y Fenerbahçe (613) ya existían por la Champions. Se vinculan en `verified_links` tras revisión manual, no por nombre. El resto, Beşiktaş incluido, son identidades nuevas.
+- **Limitaciones:** es historial de la temporada anterior y no hay datos turcos gratuitos de 2026/27. football-data.org no incluye la Süper Lig en el plan gratuito ni tiene a Beşiktaş en sus competiciones accesibles, así que Beşiktaş no tiene escudo oficial (se muestra el monograma BJK).

@@ -130,6 +130,9 @@ def test_scores_keep_ninety_minutes_and_never_invent():
 def test_normalize_does_not_merge_different_clubs():
     assert normalize("Brighton & Hove Albion FC") == normalize("Brighton and Hove Albion")
     assert normalize("Manchester United FC") != normalize("Manchester City FC")
+    assert normalize("Fenerbahçe SK") == normalize("Fenerbahce")
+    assert normalize("Beşiktaş") == normalize("Besiktas")
+    assert normalize("İstanbul Başakşehir") == normalize("istanbul basaksehir")
 
 
 def test_disabled_provider_is_explicit(setup, tmp_path):

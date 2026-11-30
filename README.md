@@ -43,6 +43,8 @@ Abre [SportBot](http://localhost:3000) y [Swagger](http://localhost:8000/docs). 
 
 Ya se incorporó un historial real verificable: **Premier League 2024/25, 380 encuentros y 20 equipos**, de OpenFootball con licencia CC0. Abre **Competiciones → Premier League → Analizar competición**. Incluye resultados de 90 minutos, comparación de equipos, tabla descriptiva, calendario paginado y trazabilidad. Es historial; no representa partidos actuales. Sin zona horaria acreditada, muestra solo fechas y no genera pronósticos retroactivos.
 
+También incluye la **Süper Lig turca 2025/26** (OpenFootball CC0, commit fijado y SHA-256 verificado). La fuente es parcial: tiene 90 de 306 partidos con resultado verificable, hasta noviembre de 2025. Solo se importan esos 90; los demás no se rellenan. Galatasaray y Fenerbahçe se vinculan de forma explícita en el manifiesto con sus identidades de football-data.org, que también aporta sus partidos de Champions. Importación: `.venv/bin/python -m app.jobs.import_openfootball --dataset tr-2025-26`.
+
 Para reproducir la importación explícita, con `DATA_PROVIDER_MODE=live`:
 
 ```bash
