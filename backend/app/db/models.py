@@ -100,6 +100,19 @@ class RiskAssessment(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+class MatchupReadingRecord(Base):
+    """AI readings are append-only: same data fingerprint is reused, never edited."""
+
+    __tablename__ = "matchup_readings"
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True)
+    home_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), index=True)
+    away_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), index=True)
+    fingerprint: Mapped[str] = mapped_column(String, index=True)
+    method_version: Mapped[str] = mapped_column(String)
+    payload: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class CacheEntry(Base):
     __tablename__ = "provider_cache"
     key: Mapped[str] = mapped_column(String, primary_key=True)

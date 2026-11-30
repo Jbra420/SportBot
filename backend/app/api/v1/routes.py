@@ -28,12 +28,14 @@ from app.schemas.domain import (
 )
 from app.schemas.explorer import ExplorerFilters, ExplorerReport
 from app.schemas.matchup import MatchupInput, MatchupReport, MatchupTeams
+from app.schemas.reading import MatchupReading
 from app.schemas.refresh import AIStatus, ProviderStatus, RefreshReport
 from app.schemas.risk import RiskComparison, RiskInput, RiskReport
 from app.services.accumulators import analyze_accumulator
 from app.services.analysis import analyze_competition
 from app.services.explorer import explore_competition
 from app.services.matchup import analyze_matchup, matchup_teams
+from app.services.reading import read_matchup
 from app.services.refresh import refresh_matchup
 from app.services.risk import analyze_risk, compare_risks
 
@@ -163,6 +165,11 @@ def matchup_analysis(data: MatchupInput, svc=Depends(service)):
 @router.post("/matchups/refresh", response_model=RefreshReport)
 async def matchup_refresh(data: MatchupInput, svc=Depends(service)):
     return await refresh_matchup(svc, data)
+
+
+@router.post("/matchups/reading", response_model=MatchupReading)
+async def matchup_reading(data: MatchupInput, svc=Depends(service)):
+    return await read_matchup(svc, data)
 
 
 @router.get("/providers/football-data", response_model=ProviderStatus)

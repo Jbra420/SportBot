@@ -23,6 +23,10 @@ Adaptador football-data.org implementado y probado con transporte simulado: actu
 
 Pasarela backend con interruptor, tope diario atómico por fecha del Pacífico, ventana por minuto, tope de tokens, detección de cuota agotada, caché, JSON con esquema y validación Pydantic, estado en `/ai/status` y medidor en la interfaz. Probada con transporte simulado; falta la comprobación real con `app.jobs.gemini_check`. Siguiente: fase 3, lectura del partido con citas. Ver GEMINI.md.
 
+## Fase 3: lectura del partido con IA (30 de noviembre de 2026)
+
+Gemini redacta 3–5 claves desde un JSON compacto del informe. SportBot valida citas, cifras y lenguaje, descarta lo que no cumple, guarda las lecturas sin modificarlas y las reutiliza por huella de datos. Interfaz con resaltado de los partidos citados. Probado con la API real (`gemini-3.5-flash-lite`, unos 2.300 tokens por lectura). Ver GEMINI.md.
+
 ## Siguiente tarea y motivo
 
 **Actualizar una sola competición desde una fuente gratuita verificable.** El explorador ya permite investigar; el límite principal es la antigüedad y cobertura de los datos, no la capacidad de redactar respuestas. La importación de 2024/25 no aporta calendario actual ni evidencia prospectiva.

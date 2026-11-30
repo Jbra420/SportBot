@@ -2699,3 +2699,154 @@ html[data-compact="true"] .game-row {
   background: var(--chart-blue);
   border-radius: 5px;
 }
+
+/* AI matchup reading */
+.reading-card {
+  padding: 20px;
+  border-color: #cfdceb;
+  background:
+    radial-gradient(ellipse at 100% 0%, #eaf1f7, transparent 60%),
+    #fff;
+}
+.reading-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+.reading-head > div {
+  flex: 1 1 260px;
+}
+.reading-head h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.reading-head p {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.reading-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--primary);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+.reading-note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.reading-error {
+  margin-top: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--warning);
+}
+.reading-body {
+  margin-top: 16px;
+}
+.reading-headline {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+.reading-keys {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+.reading-key {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.reading-key:hover {
+  border-color: var(--primary);
+}
+.reading-key[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: #eaf1f7;
+}
+.reading-key strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.reading-key > span:not(.reading-kind) {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.reading-key small {
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--primary);
+}
+.reading-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.reading-limit {
+  margin-top: 14px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.reading-discarded {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.reading-discarded summary {
+  cursor: pointer;
+  color: var(--warning);
+}
+.reading-discarded ul {
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: disc;
+  line-height: 1.7;
+}
+.reading-meta {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.matchup-game[data-cited] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #345f8422;
+  background: #f5f9fc;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-key {
+    transition: none;
+  }
+}
