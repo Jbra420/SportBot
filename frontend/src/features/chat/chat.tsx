@@ -11,12 +11,13 @@ import { formatDate } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DemoNotice } from "@/components/states";
+import { aiStatusSchema } from "@/types/refresh";
 type Message = {
   role: "user" | "assistant";
   text: string;
   sources?: Source[];
   updated_at?: string;
-  mode?: "local" | "openai";
+  mode?: "local" | "openai" | "gemini";
 };
 type LocalQuery = {
   action: "performance";
@@ -33,6 +34,8 @@ export function Chat() {
   const [error, setError] = useState<string | null>(null);
   const configured = health.data?.assistant.available === true;
   const local = health.data?.assistant.mode === "local";
+  const gemini = health.data?.assistant.mode === "gemini";
+  const aiStatus = useApi(gemini ? "/ai/status" : null, aiStatusSchema);
   const competitionId = z.string().uuid().safeParse(params.get("competition"));
   const context = explorerFiltersSchema.safeParse({
     team: params.get("team"),
@@ -79,6 +82,7 @@ export function Chat() {
       setInput(text);
     } finally {
       setBusy(false);
+      if (gemini) aiStatus.reload();
     }
   }
   return (
@@ -142,6 +146,25 @@ export function Chat() {
             </div>
           </div>
         )}
+        {gemini && (
+          <div className="configuration-notice">
+            <Sparkles size={19} />
+            <div>
+              <strong>
+                Asistente con Gemini · {aiStatus.data?.model ?? "…"}
+              </strong>
+              <p>
+                Responde en lenguaje natural consultando solo tus datos
+                almacenados. Cada pregunta suele usar 2 solicitudes
+                {aiStatus.data
+                  ? ` (hoy ${aiStatus.data.requests_used}/${aiStatus.data.requests_limit})`
+                  : ""}
+                . Si se agota el cupo, responde el asistente local. No
+                pronostica ni da consejos de apuestas.
+              </p>
+            </div>
+          </div>
+        )}
         {!configured && (
           <div className="configuration-notice">
             <Sparkles size={19} />
@@ -191,7 +214,9 @@ export function Chat() {
                     <small className="mt-3 block text-[10px] text-muted">
                       {m.mode === "local"
                         ? "Informe local"
-                        : "Respuesta OpenAI"}
+                        : m.mode === "gemini"
+                          ? "Respuesta Gemini · generada por IA"
+                          : "Respuesta OpenAI"}
                       : {formatDate(m.updated_at)}
                     </small>
                   )}
@@ -211,6 +236,9 @@ export function Chat() {
               </p>
               <div className="suggestion-grid">
                 {[
+                  ...(gemini
+                    ? ["Compara la forma reciente de Liverpool y Arsenal"]
+                    : []),
                   "¿Qué partidos hay hoy?",
                   "¿Qué competiciones hay?",
                   "¿Qué fuentes y cobertura tienen los datos?",

@@ -180,6 +180,26 @@ class GeminiGateway:
                 output_tokens=cached.get("output_tokens", 0),
                 created_at=datetime.fromisoformat(cached["created_at"]),
             )
+        payload = await self._send(body)
+        return self._parse(payload, output, key, model)
+
+    async def complete(self, body: dict) -> dict:
+        """Raw generateContent under the same kill switch, quotas and retries.
+
+        Used by the assistant (function calling). Returns the first candidate.
+        """
+        if reason := self.availability(self.settings):
+            raise GeminiError(reason, 503, "gemini_unavailable")
+        payload = await self._send(body)
+        if (payload.get("promptFeedback") or {}).get("blockReason"):
+            raise GeminiError("Gemini bloqueó la solicitud", 422, "gemini_blocked")
+        candidates = payload.get("candidates") or []
+        if not candidates:
+            raise GeminiError("Gemini no devolvió respuesta", 502)
+        return {**candidates[0], "modelVersion": payload.get("modelVersion")}
+
+    async def _send(self, body: dict) -> dict:
+        model = self.settings.gemini_model
         day = quota_day()
         keys = self.keys(day)
         if self.store.cache_get(keys["exhausted"]):
@@ -245,17 +265,23 @@ class GeminiGateway:
                 raise GeminiError(f"Modelo {model} no disponible; revisa GEMINI_MODEL", 502)
             if response.status_code >= 400:
                 raise GeminiError(f"Gemini devolvió HTTP {response.status_code}")
-            return self._parse(payload, output, keys, key, model)
+            self._record_tokens(payload, keys)
+            return payload
         raise GeminiError("Gemini no pudo completar la solicitud")
 
-    def _parse(self, payload, output, keys, cache_key, model) -> GeminiResult:
+    def _record_tokens(self, payload, keys):
+        usage = payload.get("usageMetadata") or {}
+        total = int(usage.get("totalTokenCount") or 0) or int(
+            usage.get("promptTokenCount") or 0
+        ) + int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
+        self.store.add_usage(keys["tokens"], total)
+
+    def _parse(self, payload, output, cache_key, model) -> GeminiResult:
         usage = payload.get("usageMetadata") or {}
         prompt_tokens = int(usage.get("promptTokenCount") or 0)
         output_tokens = int(usage.get("candidatesTokenCount") or 0) + int(
             usage.get("thoughtsTokenCount") or 0
         )
-        total = int(usage.get("totalTokenCount") or prompt_tokens + output_tokens)
-        self.store.add_usage(keys["tokens"], total)
         if (payload.get("promptFeedback") or {}).get("blockReason"):
             raise GeminiError("Gemini bloqueó la solicitud", 422, "gemini_blocked")
         candidates = payload.get("candidates") or []

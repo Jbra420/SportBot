@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     app_env: Literal["development", "test", "production"] = "development"
     external_services_enabled: bool = False
-    assistant_mode: Literal["local", "openai", "disabled"] = "local"
+    assistant_mode: Literal["local", "openai", "gemini", "disabled"] = "local"
     local_chat_requests_per_hour: int = Field(default=120, ge=1, le=1000)
     api_football_key: SecretStr = SecretStr("")
     supabase_url: str = ""

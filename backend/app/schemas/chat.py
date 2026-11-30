@@ -31,4 +31,4 @@ class ChatOutput(StrictModel):
     sources: list[Source]
     tool_calls: int
     updated_at: AwareDatetime
-    mode: Literal["local", "openai"] = "openai"
+    mode: Literal["local", "openai", "gemini"] = "openai"

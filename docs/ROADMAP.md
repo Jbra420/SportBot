@@ -27,6 +27,10 @@ Pasarela backend con interruptor, tope diario atómico por fecha del Pacífico, 
 
 Gemini redacta 3–5 claves desde un JSON compacto del informe. SportBot valida citas, cifras y lenguaje, descarta lo que no cumple, guarda las lecturas sin modificarlas y las reutiliza por huella de datos. Interfaz con resaltado de los partidos citados. Probado con la API real (`gemini-3.5-flash-lite`, unos 2.300 tokens por lectura). Ver GEMINI.md.
 
+## Fase 5: asistente con Gemini (30 de noviembre de 2026)
+
+`ASSISTANT_MODE=gemini`: llamadas a funciones con 7 herramientas de solo lectura enfocadas en enfrentamientos. Unas 2 solicitudes por pregunta, respuesta final forzada en la última ronda, respaldo local sin cupo y fuentes agrupadas. Probado con la API real. Ver GEMINI.md.
+
 ## Siguiente tarea y motivo
 
 **Actualizar una sola competición desde una fuente gratuita verificable.** El explorador ya permite investigar; el límite principal es la antigüedad y cobertura de los datos, no la capacidad de redactar respuestas. La importación de 2024/25 no aporta calendario actual ni evidencia prospectiva.

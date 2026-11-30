@@ -85,7 +85,7 @@ Con `FOOTBALL_DATA_ENABLED=true` y un token gratuito de football-data.org, **Ana
 
 ## Gemini con cupo controlado
 
-Opcional y desactivado por defecto. Con `GEMINI_ENABLED=true` y una clave gratuita de Google AI Studio, el backend dispone de una pasarela con tope diario y por minuto, caché, salida JSON validada y medidor de cupo en la cabecera. Solo envía datos deportivos públicos. En **Analizar equipos**, **Generar lectura** redacta de 3 a 5 claves verificadas (cifras y partidos citados), resaltables y reutilizadas mientras los datos no cambien. [Activación, modelo y protecciones](docs/GEMINI.md).
+Opcional y desactivado por defecto. Con `GEMINI_ENABLED=true` y una clave gratuita de Google AI Studio, el backend dispone de una pasarela con tope diario y por minuto, caché, salida JSON validada y medidor de cupo en la cabecera. Solo envía datos deportivos públicos. En **Analizar equipos**, **Generar lectura** redacta de 3 a 5 claves verificadas (cifras y partidos citados), resaltables y reutilizadas mientras los datos no cambien. Con `ASSISTANT_MODE=gemini`, el **Asistente** responde en lenguaje natural usando solo tus datos (unas 2 solicitudes por pregunta) y vuelve al asistente local si se agota el cupo. [Activación, modelo y protecciones](docs/GEMINI.md).
 
 ## Explorador deportivo
 

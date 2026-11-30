@@ -66,6 +66,10 @@ async def respond(data, service, owner: str = "local", client=None):
         )
     if settings.assistant_mode == "local":
         return respond_local(data, service, owner)
+    if settings.assistant_mode == "gemini":
+        from app.ai.gemini_chat import respond_gemini
+
+        return await respond_gemini(data, service, owner)
     if settings.assistant_mode == "disabled":
         raise DomainError("Asistente desactivado en la configuración local", 503)
     if not settings.openai_api_key.get_secret_value() or not settings.openai_model:

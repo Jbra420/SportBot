@@ -87,7 +87,7 @@ export const healthSchema = z.object({
   external_services_enabled: z.boolean().default(false),
   assistant: z
     .object({
-      mode: z.enum(["local", "openai", "disabled"]),
+      mode: z.enum(["local", "openai", "gemini", "disabled"]),
       available: z.boolean(),
     })
     .default({ mode: "disabled", available: false }),
@@ -204,7 +204,7 @@ export const accumulatorResultSchema = z.object({
   ),
 });
 export const chatSchema = z.object({
-  mode: z.enum(["local", "openai"]).default("openai"),
+  mode: z.enum(["local", "openai", "gemini"]).default("openai"),
   thread_id: z.string(),
   message: z.string(),
   sources: z.array(sourceSchema),

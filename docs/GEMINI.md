@@ -73,6 +73,25 @@ Los motivos de descarte se muestran en la propia tarjeta.
 
 **Límite conocido:** el validador comprueba cifras y citas, no el sentido completo de cada frase. Por eso los datos se envían sin ambigüedades (duelos por equipo) y el prompt prohíbe reinterpretar cifras. La primera versión confundió «derrotas» de un lado con las del otro; con `lectura-2` quedó corregido. Revisa siempre las claves junto a los partidos citados.
 
-## Siguiente: fase 5
+## Fase 5: asistente conversacional
 
-Asistente conversacional con Gemini sobre las herramientas de lectura existentes.
+Actívalo con `ASSISTANT_MODE=gemini` en `backend/.env`, además de `GEMINI_ENABLED` y la clave.
+
+**Cómo responde:** Gemini decide qué herramientas de solo lectura consultar y redacta la respuesta solo con esos datos. Las herramientas son pocas y enfocadas, porque cada esquema cuesta tokens en cada solicitud:
+
+| Herramienta | Uso |
+|---|---|
+| `get_matchup_analysis` | Últimos 5 de cada equipo, duelos directos y próximos encuentros. Acepta nombres («Liverpool») y resuelve en el servidor; si el nombre es ambiguo o no existe, lo explica |
+| `find_teams` | Búsqueda de equipos por nombre |
+| `get_competitions`, `get_competition_analysis` | Catálogo y rendimiento de una liga |
+| `get_today_games`, `get_games_by_date`, `get_game_details` | Partidos almacenados |
+
+Riesgo, combinadas y comparador de cuotas quedan fuera del asistente con Gemini.
+
+**Coste:** una pregunta típica usa 2 solicitudes (herramienta + respuesta). Como máximo se permiten 4 rondas, y en la última se desactivan las herramientas (`toolConfig` `NONE`) para que siempre responda. Gemini recibe un resumen compacto de unos 5 KB, sin fuentes por partido. La interfaz muestra las fuentes agrupadas por proveedor.
+
+**Conversación:** guarda los últimos 6 mensajes de cada hilo. Devuelve tal cual el turno del modelo, incluidas sus firmas de razonamiento (`thoughtSignature`, necesarias en Gemini 3).
+
+**Respaldo:** si Gemini está desactivado o sin cupo, o limita las solicitudes por minuto, responde el asistente local con el motivo. Las consultas guiadas del explorador siempre se resuelven en local, sin gastar cupo.
+
+**Prueba real (30 nov 2026):** «Compara la forma reciente de Liverpool y Arsenal y sus duelos directos». Usó 2 solicitudes y 1 herramienta, y sus cifras coinciden con los partidos almacenados. Una primera versión agotó las rondas porque el resultado incluía 70 fuentes y superaba el límite de tamaño; ya está corregido.

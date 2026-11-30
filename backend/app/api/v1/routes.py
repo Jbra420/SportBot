@@ -81,7 +81,7 @@ def health(request: Request, svc=Depends(service)) -> dict:
         "external_services_enabled": svc.settings.external_services_enabled,
         "assistant": {
             "mode": svc.settings.assistant_mode,
-            "available": svc.settings.assistant_mode == "local"
+            "available": svc.settings.assistant_mode in ("local", "gemini")
             or (
                 svc.settings.assistant_mode == "openai"
                 and svc.settings.external_services_enabled
