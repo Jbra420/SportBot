@@ -15,6 +15,7 @@ from app.core.errors import DomainError
 from app.db.session import make_database
 from app.providers.football_data import PROVIDER, FootballData
 from app.repositories.store import Store
+from app.schemas.domain import Team
 from app.services.matchup import _known_teams
 from app.services.refresh import normalize
 
@@ -65,19 +66,25 @@ async def run(code: str, season: int | None, apply: bool) -> dict:
     try:
         payload, observed, cached = await client.competition_teams(code, season)
         result = propose(store, payload.get("teams") or [])
-        applied = []
+        applied, crests = [], 0
         if apply:
             for item in result["proposals"]:
                 store.bind_external_id(
                     PROVIDER, "team", str(item["football_data_id"]), item["entity_id"]
                 )
                 applied.append(item["catalog"])
+            for node in payload.get("teams") or []:
+                crest = Team.provider_crest_only(node.get("crest"))
+                entity = store.linked_entity(PROVIDER, "team", node.get("id"))
+                if crest and entity and store.set_team_crest(str(entity), crest):
+                    crests += 1
         return {
             "competition": code,
             "season": season,
             "observed_at": observed.isoformat(),
             "from_cache": cached,
             "applied": applied,
+            "crests": crests,
             "dry_run": not apply,
             **result,
         }

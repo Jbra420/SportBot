@@ -9,12 +9,14 @@ test("tema claro, logo local, navegación superior y teclado en escritorio y mó
   await expect(
     page.getByRole("link", { name: "SportBot · Inicio", exact: true }),
   ).toBeVisible();
-  const symbol = page.locator(".brand img");
-  await expect(symbol).toHaveJSProperty("naturalWidth", 96);
-  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  await expect(page.locator(".brand .prisma-mark")).toBeVisible();
+  await expect(page.locator(".brand .prisma-ray")).toHaveCount(5);
+  const favicon = await page.request.get("/brand-symbol.svg");
+  expect(favicon.ok()).toBe(true);
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(247, 248, 250)",
+    "rgb(7, 6, 15)",
   );
   await expect(
     page.getByRole("navigation", { name: "Navegación principal" }),
@@ -33,6 +35,11 @@ test("tema claro, logo local, navegación superior y teclado en escritorio y mó
     "animation-name",
     "none",
   );
+  await expect(page.locator(".brand .prisma-ray").first()).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await expect(page.locator(".lattice")).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "../docs/light-dashboard-desktop.png",

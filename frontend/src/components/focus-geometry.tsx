@@ -1,5 +1,13 @@
-/** Original ornamental geometry: a field of observation, never a data chart. */
+/**
+ * Prisma halo: original ornamental geometry (seed-of-life petals, orbits and a
+ * prism splitting a beam into five rays). Decoration only, never a data chart.
+ */
 export function FocusGeometry({ className = "" }: { className?: string }) {
+  const petals = Array.from({ length: 6 }, (_, i) => {
+    const angle = (i * Math.PI) / 3;
+    return { cx: 160 + 56 * Math.cos(angle), cy: 160 + 56 * Math.sin(angle) };
+  });
+  const rays = ["#ffc857", "#ff4fd8", "#8b6cff", "#39e6ff", "#42f5b3"];
   return (
     <svg
       viewBox="0 0 320 320"
@@ -9,41 +17,56 @@ export function FocusGeometry({ className = "" }: { className?: string }) {
       fill="none"
     >
       <g
-        stroke="currentColor"
-        strokeWidth="0.7"
-        opacity="0.45"
         className="geometry-orbit"
+        stroke="#a9a4d6"
+        strokeWidth="0.6"
+        opacity="0.5"
       >
-        <circle cx="160" cy="160" r="146" strokeDasharray="2 7" />
-        <circle cx="160" cy="160" r="130" />
-        <circle cx="160" cy="160" r="112" />
-        {Array.from({ length: 8 }, (_, i) => (
-          <ellipse
-            key={i}
-            cx="160"
-            cy="160"
-            rx="49"
-            ry="111"
-            transform={`rotate(${i * 22.5} 160 160)`}
+        <circle cx="160" cy="160" r="150" strokeDasharray="1 6" />
+        <circle cx="160" cy="160" r="132" />
+        <circle cx="160" cy="160" r="112" strokeDasharray="3 9" />
+      </g>
+      <g
+        className="geometry-petals"
+        stroke="#8b6cff"
+        strokeWidth="0.8"
+        opacity="0.55"
+      >
+        <circle cx="160" cy="160" r="56" />
+        {petals.map((p) => (
+          <circle key={`${p.cx}-${p.cy}`} cx={p.cx} cy={p.cy} r="56" />
+        ))}
+      </g>
+      <line
+        x1="40"
+        y1="176"
+        x2="140"
+        y2="160"
+        stroke="#edebff"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="geometry-beam"
+      />
+      <polygon
+        points="160,118 196,182 124,182"
+        fill="rgba(237,235,255,.05)"
+        stroke="#edebff"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <g strokeWidth="2.4" strokeLinecap="round">
+        {rays.map((color, i) => (
+          <line
+            key={color}
+            className="geometry-ray"
+            style={{ animationDelay: `${i * 0.15}s` }}
+            x1="174"
+            y1="158"
+            x2="300"
+            y2={104 + i * 26}
+            stroke={color}
           />
         ))}
-        <path d="M14 160H306M160 14V306M57 57L263 263M57 263L263 57" />
-      </g>
-      <g stroke="currentColor" strokeWidth="1.2">
-        <path d="M54 160Q160 57 266 160Q160 263 54 160Z" />
-        <path d="M66 160Q160 85 254 160Q160 235 66 160Z" opacity="0.4" />
-        <circle cx="160" cy="160" r="49" />
-        <circle cx="160" cy="160" r="39" opacity="0.45" />
-        <path
-          d="M160 133L186 151L176 181H144L134 151Z"
-          fill="currentColor"
-          fillOpacity="0.12"
-        />
-        <path d="M160 133V111M186 151L207 145M176 181L189 199M144 181L131 199M134 151L113 145" />
-        <circle cx="30" cy="160" r="4" fill="currentColor" />
-        <circle cx="290" cy="160" r="4" fill="currentColor" />
-        <circle cx="160" cy="30" r="4" />
-        <circle cx="160" cy="290" r="4" />
       </g>
     </svg>
   );

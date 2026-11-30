@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import type { Game, Team } from "@/types/domain";
 import { formatTime, formatEventDate } from "@/lib/utils";
+import { TeamCrest } from "@/components/prisma/team-crest";
 export const statusLabels = {
   scheduled: "Programado",
   live: "En vivo",
@@ -16,15 +17,7 @@ export function TeamBadge({
   team: Team;
   size?: "sm" | "md" | "lg";
 }) {
-  return (
-    <span
-      className={`team-badge ${size}`}
-      style={{ "--team-color": team.color } as React.CSSProperties}
-      aria-hidden="true"
-    >
-      <span>{team.short_name}</span>
-    </span>
-  );
+  return <TeamCrest team={team} size={size} />;
 }
 export function StatusBadge({ game }: { game: Game }) {
   return (

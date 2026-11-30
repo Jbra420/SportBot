@@ -76,6 +76,10 @@ test("equipos primero: botón explícito, últimos cinco y dos duelos reales, es
   expect(body.head_to_head.selected_games).toBe(2);
   expect(body.head_to_head.performance.draws).toBe(2);
   const report = page.getByTestId("matchup-report");
+  const hero = page.getByTestId("matchup-hero");
+  await expect(hero).toBeVisible();
+  await expect(hero.locator(".form-aura")).toHaveCount(2);
+  await expect(hero.getByText(/DUELOS DIRECTOS/)).toBeVisible();
   await expect(report).toBeVisible();
   await expect(
     page.getByTestId("matchup-home").getByText("5 de 5", { exact: true }),

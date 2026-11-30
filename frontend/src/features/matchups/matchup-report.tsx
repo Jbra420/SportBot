@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { TeamBadge } from "@/components/game-card";
 import { FormStrip } from "@/components/form-strip";
+import { FormAura } from "@/components/prisma/form-aura";
+import { Meridians } from "@/components/prisma/meridians";
 import { formatDate, formatEventDate } from "@/lib/utils";
 import type { Game } from "@/types/domain";
 import type {
@@ -207,6 +209,75 @@ function ScheduledList({ games }: { games: Game[] }) {
   );
 }
 
+function MatchupHero({ report }: { report: MatchupReport }) {
+  const h = report.head_to_head.performance;
+  const sides = [
+    { data: report.home, role: "LOCAL ELEGIDO", reverse: false },
+    { data: report.away, role: "VISITANTE ELEGIDO", reverse: true },
+  ] as const;
+  const side = (s: (typeof sides)[number]) => {
+    const p = s.data.recent.performance;
+    return (
+      <div className="matchup-side" key={s.role}>
+        <FormAura
+          team={s.data.team}
+          form={p.form}
+          reverse={s.reverse}
+          size={210}
+        />
+        <p>{s.role}</p>
+        <h3>{s.data.team.name}</h3>
+        <p>
+          GF {p.goals_for} · GC {p.goals_against} · {p.wins}G {p.draws}E{" "}
+          {p.losses}P
+        </p>
+      </div>
+    );
+  };
+  return (
+    <section
+      className="matchup-hero"
+      aria-label="Forma y duelos directos de un vistazo"
+      data-testid="matchup-hero"
+    >
+      {side(sides[0])}
+      <div className="matchup-center">
+        <Meridians
+          games={report.head_to_head.games}
+          homeId={report.home.team.id}
+        />
+        {h.played > 0 ? (
+          <>
+            <div className="h2h-counts">
+              <div>
+                <strong style={{ color: "var(--win)" }}>{h.wins}</strong>
+                <span>{report.home.team.short_name}</span>
+              </div>
+              <div>
+                <strong style={{ color: "var(--draw-ink)", fontWeight: 300 }}>
+                  {h.draws}
+                </strong>
+                <span>EMPATES</span>
+              </div>
+              <div>
+                <strong style={{ color: "#ff7fe3" }}>{h.losses}</strong>
+                <span>{report.away.team.short_name}</span>
+              </div>
+            </div>
+            <p className="h2h-caption">
+              {h.played} DUELOS DIRECTOS · {h.goals_for}–{h.goals_against} EN
+              GOLES
+            </p>
+          </>
+        ) : (
+          <p className="h2h-caption">SIN DUELOS DIRECTOS ALMACENADOS</p>
+        )}
+      </div>
+      {side(sides[1])}
+    </section>
+  );
+}
+
 export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
   const [exportError, setExportError] = useState<string | null>(null);
   const [cited, setCited] = useState<ReadonlySet<string>>(new Set());
@@ -280,6 +351,7 @@ export function MatchupAnalysisReport({ report }: { report: MatchupReport }) {
             </p>
           )}
         </Card>
+        <MatchupHero report={report} />
         {!report.demo && (
           <MatchupReadingCard
             key={`${report.home.team.id}:${report.away.team.id}:${report.as_of}`}

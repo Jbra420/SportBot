@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class StrictModel(BaseModel):
@@ -26,12 +26,26 @@ class Source(StrictModel):
     demo: bool
 
 
+CREST_HOST = "https://crests.football-data.org/"
+
+
 class Team(StrictModel):
     id: UUID
     name: str
     short_name: str
     color: str = "#3b82f6"
     external_id: int | None = None
+    # Official crest served by the provider's CDN; never stored in the repository.
+    crest: str | None = None
+
+    @field_validator("crest")
+    @classmethod
+    def provider_crest_only(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not value.startswith(CREST_HOST) or not value.lower().endswith((".png", ".svg")):
+            return None
+        return value
 
 
 class Competition(StrictModel):

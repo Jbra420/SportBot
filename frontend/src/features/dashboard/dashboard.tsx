@@ -90,7 +90,7 @@ function Featured({ game }: { game: Game }) {
                   background: [
                     "var(--primary)",
                     "var(--chart-neutral)",
-                    "#739caa",
+                    "var(--magenta)",
                   ][i],
                 }}
               />
@@ -431,7 +431,7 @@ export function Dashboard() {
                   }}
                 >
                   {v === "live" && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
                   )}
                   {l}
                 </button>
@@ -486,7 +486,7 @@ export function Dashboard() {
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    stale ? "bg-amber-400" : "bg-slate-500",
+                    stale ? "bg-warning" : "bg-muted",
                   )}
                 />
                 {games.data?.updated_at

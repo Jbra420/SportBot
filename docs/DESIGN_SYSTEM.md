@@ -1,4 +1,45 @@
-# SportBot — cuaderno de observación
+# SportBot · Prisma (sistema visual vigente)
+
+Rediseño aplicado el 30 de noviembre de 2026. Sustituye al «cuaderno de observación» claro (descrito más abajo como historial). Dirección visionaria y retro-futurista: luz espectral sobre un vacío profundo y geometría sagrada, inspirada en la luminosidad de Alex Grey sin reproducir ninguna obra. Prototipo y hoja de identidad en el lienzo de diseño privado del proyecto.
+
+## Logo «Prisma»
+
+Un hexágono (el gajo del balón) contiene un prisma. Por un lado entra un haz de datos y por el otro salen **cinco rayos: los últimos cinco partidos**. `public/brand-symbol.svg` es el favicon estático; `PrismaMark` es la versión en línea (`live` anima el haz y los rayos y sirve también de indicador de carga). Wordmark: SPORTBOT en Unbounded con espaciado ancho; lema «La forma, en espectro».
+
+## Paleta y tipografía
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--background` | #07060F | Vacío |
+| `--surface` / `--surface-solid` | rgba(20,17,46,.82) / #120F2A | Tarjetas |
+| `--foreground` | #EDEBFF | Texto (17:1) |
+| `--muted` | #A9A4D6 | Secundario (8,5:1) |
+| `--primary` | #39E6FF | Acciones e IA; texto sobre él `--on-primary` #07060F |
+| `--win` / `--draw` / `--loss` | #FFC857 / #8B6CFF / #FF4FD8 | Resultados, siempre con letra G/E/P |
+| `--violet`, `--magenta`, `--gold`, `--teal` | espectro | Geometría y acentos |
+
+Tipografías autoalojadas por `next/font` en el build: **Unbounded** (títulos), **Inter** (texto) e **IBM Plex Mono** (cifras y etiquetas). El primer `npm run build` necesita red para descargarlas; después quedan en `.next/cache`.
+
+## Movimiento con significado (solo SVG + CSS)
+
+| Componente | Qué muestra |
+|---|---|
+| `FormAura` | Anillo de 5 arcos coloreados por la racha (el más reciente arriba) y resplandor según los puntos; `aria-label` con la racha en texto |
+| `Meridians` | Un arco de luz por duelo directo, con el color del ganador; juntos dibujan una vesica |
+| `Lattice` | Retícula de semilla de la vida visible solo alrededor del puntero (una máscara CSS y un `requestAnimationFrame`); textura estática en pantallas táctiles |
+| Barrido de fósforo | Barrido tipo CRT una sola vez al cargar |
+| `PrismaMark live` | Logo animado e indicador de carga; esqueletos con barrido espectral |
+| Citas iluminadas | Las claves de la IA encienden sus partidos |
+
+Todo se detiene con `prefers-reduced-motion`; la retícula y el barrido desaparecen. Sin librerías nuevas, WebGL ni vídeo. CSS compilado: ~78 KB (15 KB comprimido).
+
+## Escudos
+
+`Team.crest` solo acepta URLs de `https://crests.football-data.org/` (PNG/SVG). El backend las toma de football-data.org al actualizar y del comando de vínculo, y las propaga a todos los partidos del equipo verificado, incluido el historial CC0. El navegador las carga en diferido (`loading="lazy"`, sin referrer, caché de 30 días del CDN). `TeamCrest` muestra un monograma si no hay escudo o falla la carga. Los escudos son marcas de los clubes: **no se guardan en el repositorio**.
+
+---
+
+# Historial · cuaderno de observación (tema claro anterior)
 
 Rediseño implementado el 28 de octubre de 2026. La nueva instrucción del usuario sustituye el tema oscuro anterior por una interfaz clara, creativa y tranquila en azul, blanco y gris. El producto sigue siendo una plataforma de análisis deportivo local.
 

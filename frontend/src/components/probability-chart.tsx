@@ -49,7 +49,7 @@ export function ProbabilityChart({ prediction }: { prediction: Prediction }) {
           <Tooltip
             cursor={{ fill: "var(--surface-muted)" }}
             contentStyle={{
-              background: "#ffffff",
+              background: "var(--surface-solid)",
               color: "var(--foreground)",
               border: "1px solid var(--border)",
               borderRadius: 8,
@@ -65,7 +65,7 @@ export function ProbabilityChart({ prediction }: { prediction: Prediction }) {
             {data.map((_, i) => (
               <Cell
                 key={i}
-                fill={["var(--chart-blue)", "var(--chart-label)", "#739caa"][i]}
+                fill={["var(--chart-blue)", "var(--chart-label)", "var(--magenta)"][i]}
               />
             ))}
           </Bar>

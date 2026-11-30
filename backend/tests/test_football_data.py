@@ -50,11 +50,16 @@ def match(identity, home, away, when, status="FINISHED", ft=(1, 0), **score):
     }
 
 
-LIV = {"id": 64, "name": "Liverpool FC", "tla": "LIV"}
+LIV = {
+    "id": 64,
+    "name": "Liverpool FC",
+    "tla": "LIV",
+    "crest": "https://crests.football-data.org/64.png",
+}
 ARS = {"id": 57, "name": "Arsenal FC", "tla": "ARS"}
 CRY = {"id": 354, "name": "Crystal Palace FC", "tla": "CRY"}
 BRE = {"id": 402, "name": "Brentford FC", "tla": "BRE"}
-SUN = {"id": 71, "name": "Sunderland AFC", "tla": "SUN"}
+SUN = {"id": 71, "name": "Sunderland AFC", "tla": "SUN", "crest": "https://evil.example/x.png"}
 
 
 @pytest.fixture
@@ -207,7 +212,17 @@ async def test_refresh_ingests_recent_form_h2h_and_reuses_cache(setup):
     ]
     assert len(palace) == 1 and palace[0].source.name.startswith("OpenFootball")
 
+    assert stored[9001].home.crest == "https://crests.football-data.org/64.png"
+    assert stored[9001].away.crest is None  # only the provider CDN is accepted
     analysis = analyze_matchup(svc, selection)
+    assert analysis.home.team.crest == "https://crests.football-data.org/64.png"
+    history = [
+        g
+        for g in svc.store.team_games(False, [teams["Liverpool FC"].id])
+        if g.source.name.startswith("OpenFootball")
+    ]
+    liverpool = [g.home if g.home.name == "Liverpool FC" else g.away for g in history]
+    assert {t.crest for t in liverpool} == {"https://crests.football-data.org/64.png"}
     assert analysis.home.recent.games[0].external_id == 9001
     assert any(g.external_id == 9005 for g in analysis.head_to_head.games)
     assert any(g.external_id == 9100 for g in analysis.scheduled_meetings)
@@ -255,3 +270,15 @@ def test_status_endpoint_and_refresh_route(setup, monkeypatch):
         body = response.json()
         assert response.status_code == 200
         assert {t["status"] for t in body["teams"]} == {"unlinked"}
+
+
+def test_linking_stores_only_provider_crests(setup):
+    svc, teams = setup
+    link(svc, teams, ARS)
+    assert svc.store.set_team_crest(
+        str(teams["Arsenal FC"].id), "https://crests.football-data.org/57.png"
+    )
+    assert not svc.store.set_team_crest("00000000-0000-4000-8000-000000000000", "x")
+    games = svc.store.team_games(False, [teams["Arsenal FC"].id])
+    arsenal = {(g.home if g.home.name == "Arsenal FC" else g.away).crest for g in games}
+    assert arsenal == {"https://crests.football-data.org/57.png"}

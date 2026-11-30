@@ -67,9 +67,9 @@ cd "$HOME/Desktop/Proyectos personales/sportbot/backend"
 
 Para explorar ficción explícita, usa `DATA_PROVIDER_MODE=demo` y preferiblemente `DATABASE_URL=sqlite:///./sportbot.demo.db`, conservando cualquier base anterior.
 
-## Interfaz clara
+## Interfaz Prisma
 
-Tema claro en azul, blanco y gris, navegación superior adaptable al móvil y símbolo propio de ojo/compás/balón. La selección de equipos guía el flujo en tres pasos. Gráficos e informes conservan sus datos, filtros y fuentes. [Sistema visual y revisión](docs/DESIGN_SYSTEM.md).
+Tema oscuro visionario y retro-futurista con logo «Prisma»: un prisma que descompone un haz en cinco rayos, los últimos cinco partidos. Muestra los escudos oficiales de los equipos desde el CDN de football-data.org, con monogramas como respaldo y sin guardarlos en el repositorio. Las animaciones representan datos (aura de forma, meridianos de duelos directos, retícula sagrada) y usan solo SVG y CSS. Respetan «reducir movimiento». [Sistema visual](docs/DESIGN_SYSTEM.md).
 
 ## Analizar dos equipos
 

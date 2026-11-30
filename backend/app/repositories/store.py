@@ -119,7 +119,7 @@ class Store:
                     GameRecord.starts_at < start + timedelta(hours=38),
                 )
             )
-            return Game.model_validate(row.payload) if row else None
+            return Game.model_validate(row.payload) if row else None  # dedupe only
 
     def canonical_id(self, provider: str, kind: str, external_id: str | int) -> UUID:
         with self.sessions.begin() as db:
@@ -158,6 +158,17 @@ class Store:
                 )
             )
             return UUID(linked)
+
+    def set_team_crest(self, identity: str, crest: str) -> bool:
+        """Attach a verified provider crest to an existing canonical team."""
+        with self.sessions.begin() as db:
+            entity = db.get(Entity, str(identity))
+            if entity is None or entity.kind != "team":
+                return False
+            entity.payload = {**(entity.payload or {}), "crest": crest}
+            entity.updated_at = now()
+        self._crest_cache = None
+        return True
 
     def save_entity(self, identity: str, kind: str, payload: dict):
         with self.sessions.begin() as db:
@@ -226,7 +237,7 @@ class Store:
     def competition_games(self, identity, season: int, demo: bool) -> list[Game]:
         with self.sessions() as db:
             return [
-                Game.model_validate(row.payload)
+                self._game(row.payload)
                 for row in db.scalars(
                     select(GameRecord)
                     .where(
@@ -253,10 +264,40 @@ class Store:
             )
             return [(kind, DetailBlock.model_validate(payload)) for kind, payload in rows]
 
+    def team_crests(self) -> dict[str, str]:
+        """Verified provider crest per canonical team (cached briefly per store)."""
+        cached = getattr(self, "_crest_cache", None)
+        if cached and cached[0] > time.monotonic():
+            return cached[1]
+        with self.sessions() as db:
+            crests = {
+                row.id: row.payload["crest"]
+                for row in db.scalars(select(Entity).where(Entity.kind == "team"))
+                if isinstance(row.payload, dict) and row.payload.get("crest")
+            }
+        self._crest_cache = (time.monotonic() + 30, crests)
+        return crests
+
+    def _game(self, payload: dict) -> Game:
+        game = Game.model_validate(payload)
+        crests = self.team_crests()
+        updates = {}
+        for side in ("home", "away"):
+            team = getattr(game, side)
+            if not team.crest and str(team.id) in crests:
+                updates[side] = team.model_copy(update={"crest": crests[str(team.id)]})
+        return game.model_copy(update=updates) if updates else game
+
     def save_game(self, game: Game):
         self.save_competition(game.competition)
+        crests = self.team_crests()
         for team in (game.home, game.away):
-            self.save_entity(str(team.id), "team", team.model_dump(mode="json"))
+            payload = team.model_dump(mode="json")
+            # A source without crests never erases a verified one.
+            if not payload.get("crest") and str(team.id) in crests:
+                payload["crest"] = crests[str(team.id)]
+            self.save_entity(str(team.id), "team", payload)
+        self._crest_cache = None
         self.save_entity(str(game.id), "game", {})
         with self.sessions.begin() as db:
             values = dict(
@@ -274,7 +315,7 @@ class Store:
     def games(self, demo: bool) -> list[Game]:
         with self.sessions() as db:
             return [
-                Game.model_validate(row.payload)
+                self._game(row.payload)
                 for row in db.scalars(
                     select(GameRecord)
                     .where(self._provider_filter(demo))
@@ -292,7 +333,7 @@ class Store:
             conditions.append(or_(GameRecord.home_id.in_(ids), GameRecord.away_id.in_(ids)))
         with self.sessions() as db:
             return [
-                Game.model_validate(row.payload)
+                self._game(row.payload)
                 for row in db.scalars(
                     select(GameRecord)
                     .where(*conditions)
@@ -317,7 +358,7 @@ class Store:
             row = db.get(GameRecord, str(identity))
             if not row or row.payload["source"]["demo"] != demo:
                 raise DomainError("Partido no encontrado", 404, "not_found")
-            return Game.model_validate(row.payload)
+            return self._game(row.payload)
 
     def save_detail(self, game_id: UUID, kind: str, detail: DetailBlock):
         with self.sessions.begin() as db:
@@ -477,7 +518,7 @@ class Store:
                 .limit(page_size)
             )
             return (
-                list(Game.model_validate(row.payload) for row in rows),
+                list(self._game(row.payload) for row in rows),
                 total,
                 datetime.fromisoformat(latest) if latest else None,
             )

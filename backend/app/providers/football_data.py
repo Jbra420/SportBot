@@ -200,6 +200,7 @@ class FootballData:
             name=name,
             short_name=(tla or "".join(p[0] for p in name.split())[:3]).upper()[:4],
             external_id=node.get("id") if type(node.get("id")) is int else None,
+            crest=node.get("crest") if isinstance(node.get("crest"), str) else None,
         )
 
     def competition(self, match: dict) -> Competition:

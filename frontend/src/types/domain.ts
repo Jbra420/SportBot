@@ -13,6 +13,7 @@ export const teamSchema = z.object({
   short_name: z.string(),
   color: z.string(),
   external_id: z.number().nullable(),
+  crest: z.string().url().nullable().optional(),
 });
 export const competitionSchema = z.object({
   id: z.string().uuid(),

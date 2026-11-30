@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +20,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AIQuotaBadge } from "@/components/ai-quota";
+import { PrismaMark } from "@/components/prisma/prisma-mark";
+import { Lattice } from "@/components/prisma/lattice";
 import { useApi } from "@/hooks/use-api";
 import { useCompactPreference } from "@/hooks/use-preferences";
 import { healthSchema } from "@/types/domain";
@@ -97,6 +98,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           : "Acceso externo sin verificar";
   return (
     <div className="app-shell">
+      <Lattice />
+      <div className="phosphor-scan" aria-hidden="true" />
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>
@@ -108,16 +111,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             aria-label="SportBot · Inicio"
             onClick={() => setOpen(false)}
           >
-            <Image
-              src="/brand-symbol.svg"
-              width={50}
-              height={50}
-              alt=""
-              priority
-            />
+            <PrismaMark size={46} live />
             <span className="brand-wordmark">
-              Sport<span>Bot</span>
-              <small>EL JUEGO, EN PERSPECTIVA</small>
+              SPORTBOT
+              <small>LA FORMA, EN ESPECTRO</small>
             </span>
           </Link>
           <div className="header-context">
@@ -236,7 +233,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </main>
         <footer className="app-footer">
           <span>
-            <Image src="/brand-symbol.svg" width={24} height={24} alt="" />
+            <PrismaMark size={24} />
             SportBot <span className="footer-separator">/</span> Datos.
             Contexto. Criterio.
           </span>

@@ -21,6 +21,10 @@ def _known_teams(games):
     teams = {}
     for game in sorted(games, key=lambda g: (g.source.updated_at, str(g.id))):
         for team in (game.home, game.away):
+            previous = teams.get(team.id)
+            # Keep a verified crest even when a later source does not carry one.
+            if previous and previous.crest and not team.crest:
+                team = team.model_copy(update={"crest": previous.crest})
             teams[team.id] = team
     return teams
 

@@ -273,7 +273,7 @@ export function PredictionHistory() {
                 <Tooltip
                   cursor={{ strokeDasharray: "3 3" }}
                   contentStyle={{
-                    background: "#ffffff",
+                    background: "var(--surface-solid)",
                     color: "var(--foreground)",
                     borderColor: "var(--border)",
                   }}
