@@ -191,3 +191,19 @@ def test_status_endpoint_reports_quota_without_network(setup, monkeypatch):
     assert body["available"] is True
     assert (body["requests_used"], body["requests_limit"]) == (2, 3)
     assert body["model"] == "gemini-3.5-flash-lite"
+
+
+async def test_free_tier_unavailable_is_explained(setup):
+    settings, store = setup
+    seen = []
+    body = {
+        "error": {
+            "code": 403,
+            "status": "PERMISSION_DENIED",
+            "message": "The Gemini API free tier is not available for this project.",
+        }
+    }
+    gw = gateway(settings, store, [(403, body)], seen)
+    with pytest.raises(GeminiError, match="plan gratuito") as exc:
+        await generate(gw)
+    assert exc.value.code == "gemini_access"

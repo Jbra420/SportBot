@@ -87,6 +87,21 @@ def _daily_exhausted(body: dict) -> bool:
     return "perday" in text or "per_day" in text or "quota_exceeded" in text or "daily" in text
 
 
+def _access_message(body: dict) -> str:
+    """Actionable reason for 401/403 without echoing credentials."""
+    remote = str((body.get("error") or {}).get("message") or "")[:300]
+    if "free tier is not available" in remote.lower():
+        return (
+            "Google no habilita el plan gratuito de Gemini para este proyecto. "
+            "Verifica el proyecto en aistudio.google.com/projects (código QR con el móvil) "
+            "o usa una clave de un proyecto creado desde AI Studio; SportBot no activa "
+            "facturación"
+        )
+    if "verif" in remote.lower():
+        return "Google requiere verificar el proyecto en AI Studio antes de usar Gemini"
+    return "Gemini rechazó la clave o el proyecto" + (f": {remote}" if remote else "")
+
+
 class GeminiGateway:
     def __init__(self, settings, store, transport=None, sleep=asyncio.sleep, window=None):
         self.settings, self.store, self.sleep = settings, store, sleep
@@ -225,10 +240,7 @@ class GeminiGateway:
                 await self.sleep(2)
                 continue
             if response.status_code in (401, 403):
-                raise GeminiError(
-                    "Gemini rechazó la clave o el proyecto no tiene acceso al plan gratuito",
-                    502,
-                )
+                raise GeminiError(_access_message(payload), 502, "gemini_access")
             if response.status_code == 404:
                 raise GeminiError(f"Modelo {model} no disponible; revisa GEMINI_MODEL", 502)
             if response.status_code >= 400:
