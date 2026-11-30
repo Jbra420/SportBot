@@ -13,31 +13,31 @@
     "test:e2e:live": "SPORTBOT_E2E_LIVE=1 playwright test"
   },
   "dependencies": {
-    "next": "16.4.3",
+    "@radix-ui/react-slot": "^1",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "lucide-react": "1.62.0",
+    "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "recharts": "^3",
-    "lucide-react": "1.62.0",
-    "zod": "^4",
-    "clsx": "^2",
     "tailwind-merge": "^3",
-    "class-variance-authority": "^0.7",
-    "@radix-ui/react-slot": "^1"
+    "zod": "^4"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@playwright/test": "^1.56",
+    "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6",
+    "@testing-library/react": "^16",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "tailwindcss": "^4",
-    "@tailwindcss/postcss": "^4",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
-    "vitest": "^3",
+    "eslint-config-next": "16.4.6",
     "jsdom": "^26",
-    "@testing-library/react": "^16",
-    "@testing-library/jest-dom": "^6",
-    "@playwright/test": "^1.56",
-    "prettier": "^3"
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^3"
   }
 }
